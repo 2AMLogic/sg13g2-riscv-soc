@@ -95,8 +95,9 @@ Subordinates: boot ROM, instruction SRAM, data SRAM, peripheral window. Rules,
 from `rtl/obi_xbar.sv` and `rtl/soc_fabric.sv` at the pin:
 
 - **Timing contract.** A request is answered exactly one cycle after its
-  grant, so responses return in order with no id tracking. With one
-  exception, next, a request is granted in the cycle it is made.
+  grant, so responses return in order with no id tracking. A request is
+  granted in the cycle it is made except when it loses arbitration for the
+  instruction SRAM or boot ROM, as described below.
 - **Single-port instruction SRAM (`ISRAM_1RW = 1`).** The data side and the
   fetch share one memory port. The data side wins with fixed priority; the
   fetch's grant is held low for as long as a data access targets the
@@ -386,7 +387,7 @@ From `macro.lef` at the pin, abstract mode `coarse`.
 | Class and size | `CLASS BLOCK`, 417.88 × 616.395 µm |
 | Signal pins | 76, all `Metal2` squares 0.5 × 0.5 µm on the boundary. West edge at 1 µm pitch: `A[7:0]`, `CEN`, `CLK`, `GWEN`, `WEN`. South edge: `D[31:0]` and `Q[31:0]`, x = 232.27 to 413.21 µm |
 | Power pins | `VDD` (`USE POWER`, `INOUT`) and `VSS` (`USE GROUND`, `INOUT`): one `Metal2` square each, on the west edge at y = 13.71 µm and y = 14.71 µm |
-| Obstructions | `Metal1`, `Metal3` and `Metal4`: the whole macro. `Metal2`: the whole macro except the pin squares. `Metal5`: a 2.2 µm strip along the east edge, x = 415.68 to 417.88 µm, where the supply trunks run |
+| Obstructions | `Metal1`, `Metal3` and `Metal4` have rectangles covering most of the footprint. `Metal2` has a polygon with cutouts for the pin squares. `Metal5` has a 2.2 µm-wide east-edge rectangle, x = 415.68 to 417.88 µm, where the supply trunks run |
 | Free over the macro | `TopMetal1` and `TopMetal2` carry no obstruction, so power straps on those layers can cross every macro |
 
 ### Banks and the wrapper contract
@@ -400,16 +401,21 @@ Each memory is 4 KB = 1024 words = four banks of one macro. For a byte offset
 | `o[9:2]` | macro `A[7:0]`, the word within a bank |
 | `o[11:10]` | bank select, one of four |
 
-The wrapper is this repo's own (`rtl/`, not stamped). **Source selection.**
-The stamped `soc_fabric.sv` raises `$error` when the origin's own define
+The local wrapper `rtl/soc_sram_i.sv` exposes the origin's
+`soc_sram_i(AW, USE_PORT1)` interface at `AW = 10`, `USE_PORT1 = 0`, so the
+stamped fabric needs no change.
+
+**Source selection.** Compile exactly one provider of `soc_sram_i`. Use
+`verification/models/soc_sram_i_behavioural.sv` for behavioural simulation
+and the local wrapper for synthesis or hard-macro simulation. The stamped
+`soc_fabric.sv` raises `$error` when the origin's own define
 `SOC_SRAM_MACRO` is set with `ISRAM_1RW = 1` (at the pin, lines 97-101). The
 hard-macro build therefore must not set that define: this repo's wrapper owns
 a differently named define (chosen in the RTL issue) and the stamped files
 stay untouched. Required evidence before the SRAM row is bound: elaboration
 of the macro build at `ISRAM_1RW = 1` passes without the origin define, and
-synthesis shows all eight macro instances preserved as black boxes. It exposes the origin's
-`soc_sram_i(AW, USE_PORT1)` interface at `AW = 10`, `USE_PORT1 = 0`, so the
-stamped fabric needs no change, and maps that interface onto the banks:
+synthesis shows all eight macro instances preserved as black boxes. The
+local wrapper maps the interface onto the banks as follows.
 
 | Wrapper signal | Macro port | Rule |
 |---|---|---|
@@ -478,9 +484,9 @@ Rules, in force until each item is delivered at a commit pinned in
 `reuse.lock.json`:
 
 1. **No local stand-in.** No timing model, behavioural macro model or Liberty
-   is written here. For simulation the stamped fabric runs on the origin's
-   behavioural wrapper, or on the macro provider's own model when it ships
-   one.
+   is written here. Behavioural simulation uses the origin's stamped wrapper.
+   Hard-macro simulation uses the local wrapper with the macro provider's
+   Verilog model once available.
 2. **No timing claim through the macro.** An STA run before the macro Liberty
    exists is reported as "logic only, macro paths unconstrained". It is not a
    signoff Fmax and not a hold result.
@@ -504,8 +510,10 @@ Binding on the physical issue. Each is a gate on a claim, not a preference.
    caps. The `klt place-and-route` request carries a `power` block
    (`flow/README.md`): a route that reached `target_stage: "route"` without
    one has no power grid.
-4. **Signal routing.** Over a macro, only on the layers the LEF leaves
-   unobstructed; to a macro, only at its pin squares.
+4. **Signal routing.** Keep through-routes on `Metal1` through `Metal4` outside
+   the full macro footprint. On higher layers, observe the LEF obstructions,
+   including the `Metal5` trunk strip. Route to macro signals only at their
+   `Metal2` pin squares.
 5. **Power connectivity.** `klt lvs` against a gate-level Verilog reference:
    `status: match` and `power_connectivity.status: match`. A signal-only
    compare says nothing about power.
@@ -583,8 +591,10 @@ level with `sg13g2-pll`, `sg13g2-temp-por` and `sg13g2-io-ring` (`README.md`).
 from an SoC power strap to a macro rail:
 
 - The macro's rails are `Metal4` lanes and `Metal5` trunks inside it.
-- The LEF declares `Metal4` fully obstructed and `Metal5` obstructed only at
-  the trunk strip, so a strap may not land on a lane.
+- The `Metal4` obstruction covers most of the footprint, and the `Metal5`
+  obstruction covers the east-edge trunk strip. The SoC routing plan keeps
+  `Metal4` routes off the footprint and requires exposed supply terminals
+  for the straps.
 - The `VDD` and `VSS` pins are `Metal2` squares that are not connected to
   those rails. `klt erc` on the macro reports `erc.unconnected_net` for each
   supply, two islands each (`layout/README.md`, "Supply ERC").

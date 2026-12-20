@@ -177,8 +177,11 @@ Rules for the seam:
    hard black boxes, one per bank. The behavioural array is simulation-only
    and outside the synthesis source set. A run that infers a memory bit array
    in an SRAM's place is a failed run.
-3. No local macro model and no local timing model. Simulation runs on the
-   origin's behavioural wrapper or on the macro provider's own model.
+3. Each build compiles one `soc_sram_i` provider. Behavioural simulation
+   uses the origin's stamped `verification/models/soc_sram_i_behavioural.sv`.
+   Synthesis and hard-macro simulation use the local `rtl/soc_sram_i.sv`.
+   Hard-macro simulation and timing require the macro provider's Verilog
+   model and Liberty views, respectively.
 4. `USE_PORT1 = 1` is an elaboration error: the macro has one port.
 
 **If both ports end with the same wrapper**, the designed-once home for it is

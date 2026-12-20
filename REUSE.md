@@ -58,8 +58,9 @@ file is never edited here.
 | `rtl/soc_top.sv`, `rtl/soc_fabric.sv`, `rtl/obi_xbar.sv`, `rtl/rst_sync.sv`, `rtl/boot_rom.sv`, `rtl/uart.sv`, `rtl/gpio.sv`, `rtl/timer.sv` | `rtl/common/` | integration RTL: top, fabric, crossbar, reset synchronizer, boot ROM, UART, GPIO, timer |
 | `firmware/boot/` (`boot.S`, `boot_rom.hex`, `build.sh`, `link.ld`), `firmware/build-image.sh` | `firmware/boot/`, `firmware/` | boot ROM firmware and the image build |
 | `firmware/soc/` | `firmware/soc/` | SoC firmware images, their sources and the golden UART transcripts |
-| `scripts/fetch-cve2.sh`, `scripts/convert-cve2.sh` | `scripts/` | CVE2 fetch and sv2v conversion |
+| `scripts/fetch-cve2.sh`, `scripts/fetch-import.sh`, `scripts/convert-cve2.sh` | `scripts/` | CVE2 fetch entry point, its executable hash-checking helper, and sv2v conversion |
 | the `verification/` benches, models and runner | `verification/` | the cocotb harness, with a local runner layer that points it at this repo. The tree at the pin has no `verification/tests/archtest/`: the architecture-test harness is not stamped here. Adopting it is future work, a separate import by a new record: the harness stamped from `2AMLogic/sky130-riscv-soc` commit `92cc92ea21f1e17e2dec0095e897c367c7329da3` (later than the RTL pin, which stays at `e0a4e18`, as the first port did) and the suite imported whole from `riscv-non-isa/riscv-arch-test` commit `9929db1c3a84f90f808f39f21678d9cd98776147` |
+| `rtl/soc_sram_i.sv` | `verification/models/soc_sram_i_behavioural.sv` | simulation-only provider of `soc_sram_i` with the origin's behavioural implementation selected |
 
 The eight RTL files at the pin equal the first port's `rtl/common/` byte for
 byte (sha256 compared on 2026-12-20), so both ports build from the same RTL.
@@ -70,16 +71,15 @@ and 4 KB per side. The stamped defaults, a two-port instruction SRAM and
 8 KB per side, are the sky130 build, which this macro cannot serve. The
 parameters are passed by the local build; the stamped files are not touched.
 
-**Not stamped from the origin's `rtl/`: `soc_sram_i.sv`.** The origin's copy
-is its behavioural wrapper and its sky130 macro build. This repo keeps its own
-`rtl/soc_sram_i.sv` on the same interface (below). The origin's behavioural
-wrapper is used by the benches as a simulation model.
+The behavioural benches compile the stamped SRAM model with
+`SOC_SRAM_MACRO` unset. See [the local SRAM seam](#rules-for-the-local-sram-seam)
+for source selection in other builds.
 
 ## Fetched, never committed
 
 | What | From | Checked by |
 |---|---|---|
-| the CVE2 core: `cve2_top` and the other files of the origin's `imports` entry | `openhwgroup/cve2` at the core pin | a sha256 per file in the origin's entry, re-recorded here |
+| the CVE2 core: `cve2_top` and the other files of the origin's `imports` entry | `openhwgroup/cve2` at the core pin | `scripts/fetch-cve2.sh` uses the origin's `openhwgroup/cve2` import entry carried into this repo's `reuse.lock.json` to verify each file by SHA-256 |
 | the converted core, the output of sv2v | generated at build time | never committed, never edited |
 | `sg13g2-sram` views that do not exist at the macro pin: Liberty, a Verilog model | the macro pin | a sha256 per file in `reuse.lock.json`, written only once the bytes exist |
 
@@ -105,8 +105,11 @@ because each piece depends on SG13G2.
 2. In synthesis and place-and-route it instantiates `sg13g2-sram` macros as
    hard black boxes, one per bank. Never a behavioural array: `spec/soc.md`
    § SRAM.
-3. No local macro model and no local timing model. Simulation runs on the
-   origin's behavioural wrapper or on the macro provider's own model.
+3. Each build compiles exactly one provider of `soc_sram_i`. Behavioural
+   simulation uses `verification/models/soc_sram_i_behavioural.sv`. Synthesis
+   and hard-macro simulation use the local `rtl/soc_sram_i.sv`. Hard-macro
+   simulation also requires the macro provider's own Verilog model. Timing
+   uses the macro provider's Liberty views.
 4. `USE_PORT1 = 1` is an elaboration error: the macro has one port.
 
 ## Not reused
