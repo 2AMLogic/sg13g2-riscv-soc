@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "tools": {
+    "librelane": "3.0.6",
+    "ciel": "2.3.1",
+    "orfs": "75ac7bc7036bd0f42f5ebcbe010bc6479937c8c1"
+  },
+  "pdks": {
+    "sg13g2": { "store_version": null }
+  }
+}

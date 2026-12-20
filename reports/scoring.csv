@@ -1,0 +1,2 @@
+pdk,node_nm,flow,can_tape_out,clock_ns,power_mw,logic_um2,pitch_um,pitch_layer,vdd_v,leakage_uw,drc,lvs
+sg13g2,,librelane,,,,,,,,,not-run,not-run

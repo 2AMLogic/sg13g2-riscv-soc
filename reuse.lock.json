@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "imports": [
+    {
+      "from": "BekiryY/all_free_pdks",
+      "commit": "1800abab0d8159d7098c41ab105d5073105a23e1",
+      "mode": "fetched",
+      "files": [
+        {
+          "upstream": "overlays/icsprout55/libs.tech/klayout/drc/icsprout55_beol.drc",
+          "sha256": "abbf64cbdf7e36f1a6317a7d1171f2e4a02a11a62029f46dd9f405ade1d302f2"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/klayout/tech/icsprout55.lyp",
+          "sha256": "39e2a4a27ece55be7b6e4eb05b32969a032ee39d28d4bedefa844e030ae4977a"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/klayout/tech/icsprout55.lyt",
+          "sha256": "616b4b0ca43eacec71716ca99b66be7f3e0534ee21a8339254c1b5b4b19e4cfc"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/klayout/tech/icsprout55.map",
+          "sha256": "56cd5647e8e590344bc681db075448b6d42ba2395da9dcd09859bc397500cba9"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/config.tcl",
+          "sha256": "82f335c598fc3da7f2ffd56b4c2bb071f50bac2923ce213a0dcbda57a6d4756b"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CH/config.tcl",
+          "sha256": "a3fe9b4be03ffee4e8dff50c31b0ade3b11af427a8ee62cdfd0aab59681a33b0"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CH/drc_exclude.cells",
+          "sha256": "fe2b2fff98dbbd65fdc644607c22ca0f23b19650155705accf7b8a8be45dc593"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CH/no_synth.cells",
+          "sha256": "89b16b2c7c6ae80454c621acd70ad7ec0e8dd613971deeb36814635126b1f1f8"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CL/config.tcl",
+          "sha256": "6b75abc71f20f633317ec69ecb482cde25dd5ae9344ab590d662a8e337f1d9f7"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CL/drc_exclude.cells",
+          "sha256": "d03f168ed1d0bb2a89085b6fb4d1929b92e3a7a778225f8e03abbe8708826f16"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CL/no_synth.cells",
+          "sha256": "7451d990c08ba6dadaa2bf44b0b87f642d29e27dcb99a657c477c3232fc3fc96"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CR/config.tcl",
+          "sha256": "5c73e9953f8a91e74f734155fd2a255c59b338917393e15b4e5d928698a6decf"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CR/drc_exclude.cells",
+          "sha256": "a03ba4920e6e3005d5d3b8449b6a1a2bb0e657d958d9b477de4158272778ca36"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/ics55_LLSC_H7CR/no_synth.cells",
+          "sha256": "d7073f6a0e8bca37d3caa423e79dcd95f3762c3c3fdb10d36e6093542fc71381"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/rcx/icsprout55.nom.spef_extractor",
+          "sha256": "59c04b98b6299dc1676e5b4df67a3a5f02be3f2b1018ba7dde52497c6c4cb5b2"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/librelane/tracks.info",
+          "sha256": "8338bf8dce628a80382e5e82e393cc81403c18e7c643c3e9ac8696403cbd14d6"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/magic/icsprout55.magicrc",
+          "sha256": "d0ef49a9241b1377e45e62ae3c3751aba0ff2806b4e60849026ed518fc14a92f"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/magic/icsprout55.tcl",
+          "sha256": "b925c7adbbf6706abe405633dfe6b49783055396a53e6d09868a5759f3db99fa"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/magic/icsprout55.tech",
+          "sha256": "200592aea3c02bd0c38210470f97bc23fd57204233b748929b6c1b330c46d5a5"
+        },
+        {
+          "upstream": "overlays/icsprout55/libs.tech/netgen/icsprout55_setup.tcl",
+          "sha256": "ff4556e0ecc7e446aa03290a039455fcec5732db0cd3df1e470ce926cce9c51b"
+        }
+      ]
+    },
+    {
+      "from": "BekiryY/all_free_pdks",
+      "commit": "1800abab0d8159d7098c41ab105d5073105a23e1",
+      "mode": "fetched",
+      "files": [
+        {
+          "upstream": "overlays/gt2n/pdn.tcl",
+          "sha256": "b9d668a88d4452f49798eb4e50ff96a4ef4b175f7b1fd45b8ca302eff5c892da"
+        },
+        {
+          "upstream": "overlays/gt2n/post_pdn.tcl",
+          "sha256": "7d908627885305c4658cedf5e09eecfcef1fe95b7fd506265b0bdf819be6e311"
+        },
+        {
+          "upstream": "overlays/gt2n/set_rc.tcl",
+          "sha256": "dbc458cbfc5106adaf8b45321aaa3fee9a66eda497b1cf42a3fbbfc815ef135c"
+        },
+        {
+          "upstream": "overlays/gt2n/w31_svtlvt.mk",
+          "sha256": "2e4fffb299f0530e6bc3fe99ccf5b2a80afeed4227e7d25f1899032bbdea1c67"
+        }
+      ]
+    }
+  ]
+}

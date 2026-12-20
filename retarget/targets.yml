@@ -1,0 +1,15 @@
+# retarget/targets.yml — which PDKs this block claims, in order.
+#
+# This is the whole selection surface. A name here is resolved to a config
+# file at build time (`./retarget/retarget.py check`):
+#
+#   1. retarget/pdk/<name>.yml in this repo (an open PDK), else
+#   2. $RETARGET_OVERLAY_DIR/<name>.yml — an overlay supplied from outside this
+#      repo (for a PDK whose files cannot live in a public repo).
+#
+# A name that resolves to neither fails loudly. Adding a PDK adds one config
+# file; it edits no rtl/ and no constraints/.
+#
+# Subset YAML only: a `targets:` list of bare names, nothing else.
+targets:
+  - sg13g2

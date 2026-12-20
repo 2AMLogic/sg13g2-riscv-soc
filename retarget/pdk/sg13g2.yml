@@ -1,0 +1,12 @@
+# retarget/pdk/sg13g2.yml — per-PDK flow config. Committed INPUT.
+# reports/sg13g2/report.json is the generated output.
+#
+# Subset YAML: `key: value` lines plus one level of `extra_vars:` nesting.
+flow: librelane                   # librelane | orfs
+std_cell_lib: sg13g2_stdcell
+clock_unit: ns                   # ns | ps (SDC is written in ns; this rewrites it)
+period: 10.0                     # starting value; replace with the ACHIEVED fastest-closing clock
+utilisation: 40                  # core utilisation, percent
+extra_vars:
+  # PDK-specific tool variables, e.g. a core-margin workaround.
+  PLACE_DENSITY_LB_ADDON: 0.2

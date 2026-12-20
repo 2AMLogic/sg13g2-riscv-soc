@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "pdk": "sg13g2",
+  "node_nm": null,
+  "flow": "librelane",
+  "can_tape_out": null,
+  "clock_ns": null,
+  "power_mw": null,
+  "logic_um2": null,
+  "pitch_um": null,
+  "pitch_layer": null,
+  "vdd_v": null,
+  "leakage_uw": null,
+  "drc": "not-run",
+  "lvs": "not-run",
+  "tool_pins": null,
+  "config_sha256": null,
+  "run_date": null
+}

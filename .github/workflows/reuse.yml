@@ -1,0 +1,27 @@
+name: reuse
+
+# Checks reuse.lock.json: every vendored block under common/ still matches the
+# stamp recorded for it. Needs no network and no token — this repo checks out
+# only itself, and scripts/reuse-check.py (per-repo mode) reads only the lock
+# and the files it names.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  reuse-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check reuse.lock.json
+        run: |
+          if [ -f reuse.lock.json ]; then
+            python3 scripts/reuse-check.py .
+          else
+            echo "no reuse.lock.json; nothing to check"
+          fi
