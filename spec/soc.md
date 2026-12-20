@@ -80,7 +80,7 @@ Part B value.
 | 11 Signoff Fmax | 50 MHz at `ss_100C_1v60` | Superseded: the SG13G2 corners in § STA corners |
 | 12 PVT corner set | `ss_100C_1v60`, `tt_025C_1v80`, `ff_n40C_1v95` | Superseded |
 | 13 Standard cells | `sky130_fd_sc_hd` | Superseded: `sg13g2_stdcell` |
-| 14 Signoff and macro coverage | STA closed at each corner that has a macro view | Same rule on the SG13G2 corners; **no corner has a macro view at the macro pin** |
+| 14 Signoff and macro coverage | STA closed at each corner that has a macro view | Tightened: setup and hold both closed at slow, typical and fast with every macro path constrained. A corner without a macro view blocks signoff; it is never skipped. **No corner has a macro view at the macro pin** |
 
 ## Part B — Interconnect
 
@@ -604,14 +604,14 @@ Claim, suite, pass criterion. Each result is an append-only record under
 
 | Claim | Suite | Pass criterion |
 |---|---|---|
-| ISA conformance of the SoC | `riscv-arch-test` for RV32 I, M, C and the privileged CSRs CVE2 implements, on the simulated SoC. Pin and toolchain per the first port's `spec/archtest-decision.md`, re-cited by the RTL issue | every selected test's signature matches the reference; skipped tests are listed with a reason |
-| Crossbar, decode, single-port instruction SRAM | the origin's cocotb fabric benches at `ISRAM_1RW = 1`, `ISRAM_AW = DSRAM_AW = 10` | each mapped region is reachable by its allowed managers; every forbidden and unmapped access gets an OBI error; a store into the instruction SRAM and a fetch in the same cycle both complete with correct data; no hang |
-| SRAM seam | cocotb benches on the wrapper over the macro provider's model | every bank, first and last word included: word write, byte write that leaves the other bytes unchanged, read after write; concurrent instruction and data accesses to the instruction SRAM |
+| ISA conformance of the SoC | `riscv-arch-test` for RV32 I, M, C and the privileged CSRs CVE2 implements, on the simulated SoC. **Future work, not part of the `e0a4e18` stamp:** that pin has no `verification/tests/archtest/`. Adoption is a separate import, by a new record, of the first port's harness commit `92cc92e` and suite commit `9929db1c` (first port's `spec/archtest-decision.md`), with its test configuration, including the 512 KiB two-port test RAM for images larger than the 4 KiB instruction SRAM. Until then this row is unverified | every selected test's signature matches the reference; skipped tests are listed with a reason |
+| Crossbar, decode, single-port instruction SRAM | the origin's cocotb fabric benches at `ISRAM_1RW = 1`, `ISRAM_AW = DSRAM_AW = 10` | each mapped region is reachable by its allowed managers; every forbidden and unmapped access gets an OBI error; both grant cases, each checked for its grant and its response cycle: (a) a boot-ROM fetch and an instruction-SRAM store are both granted in the same cycle; (b) an instruction-SRAM fetch with a data read, and with a data write, to the instruction SRAM: the fetch is not granted, retries, and completes with correct data after the data access; no hang |
+| SRAM seam | cocotb benches on the wrapper over the macro provider's model | every bank, first and last word included: word write, byte write that leaves the other bytes unchanged, read after write; instruction-SRAM fetch concurrent with a data read and with a data write to the instruction SRAM, and a boot-ROM fetch concurrent with an instruction-SRAM store |
 | Peripherals | cocotb register and interrupt benches | reset values and behaviour match § Peripherals for the UART and the timer, and for the GPIO and SPI at the width and map ratified |
 | SoC functional | firmware on the simulated SoC: boot from ROM and print a banner; UART echo; GPIO toggle and readback; timer interrupt; SPI transfer; code loaded into the instruction SRAM and executed | the golden UART transcript matches; every interrupt is taken exactly once within its cycle bound |
 | Netlist equals RTL | the same firmware on the post-synthesis netlist | same transcript as RTL |
 | Hard macros preserved | the synthesis report and the placed netlist | one black-box instance per bank; zero inferred memory bit arrays or register files in an SRAM's place |
-| Timing | STA on the routed layout at each corner of § STA corners | WNS >= 0 and TNS = 0 at 20 ns at each corner **with a macro view**; hold slack >= 0 at the fast corner; the report is archived with corner, Liberty names and layout state |
+| Timing | STA on the routed layout at all three corners of § STA corners, every macro path constrained | setup WNS >= 0 and TNS = 0 at 20 ns, and hold slack >= 0, at **each of slow, typical and fast**. A corner without a macro Liberty view fails the check; it is not skipped. The report is archived with corner, Liberty names and layout state |
 | Power connectivity | `klt lvs` and `klt erc` on the routed, merged layout | signal and power `match`; one island per supply; zero `missing_tie` |
 | Physical | `klt drc` on the merged GDS | zero violations; reports archived |
 
@@ -626,7 +626,7 @@ Summary. The pins, the stamped file set and the rules are in
 | CVE2 core, fetched at the core pin and converted by the stamped script | standard-cell library, corner set, SDC timing numbers |
 | Memory map, reset vector, interrupt map | floorplan, macro placement, halo, power grid, clock tree, P&R recipe |
 | Boot firmware, SoC firmware images, golden transcripts | DRC, LVS and ERC decks and reports |
-| cocotb benches and the `riscv-arch-test` configuration | retarget configuration |
+| cocotb benches at the origin pin. The `riscv-arch-test` configuration is not at the pin: future work, see § Verification plan | retarget configuration |
 
 The origin pin is `e0a4e18…`, the same as the first port's, because its fabric
 can build a single-port instruction SRAM there and the origin's head cannot

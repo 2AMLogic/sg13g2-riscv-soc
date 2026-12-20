@@ -99,8 +99,17 @@ open item for ratification, not adopted.
 
 **Decision.** The instruction SRAM is single-port 1RW, like the data SRAM:
 the fabric is built with `ISRAM_1RW = 1`. A data-side store into the
-instruction SRAM and an instruction fetch then share one port; the store wins
-with fixed priority and the fetch is held and retried.
+instruction SRAM and an instruction fetch then share one port; the data side
+wins with fixed priority and the fetch is held and retried. Two grant cases
+follow at the origin pin:
+
+1. **Boot-ROM fetch with an instruction-SRAM store.** The ROM grant is tied
+   high, so both are granted in the same cycle and proceed concurrently.
+2. **Instruction-SRAM fetch with any data access to the instruction SRAM**,
+   a read or a write (`isi_gnt = !isd_req`). The fetch is not granted and
+   retries, in steady state as well as in the boot loader: a program reading
+   a constant from the SRAM it executes from stalls its own fetch. The pinned
+   contention bench expects grants `(0,1)` and then `(1,0)`.
 
 **The origin is pinned at `e0a4e189e3d26ce9c7d640c071e139653820e2ab`**, the
 same commit as the first port's pin. The first port's spec records it as the
@@ -116,10 +125,14 @@ not. Not verified here: that no commit between the two does.
 
 **Consequence.** Origin changes after the pin, starting with its record 0006,
 are not inherited by stamping. Each is adopted by a new record when this port
-needs it. The first port handled its architecture-test harness that way.
+needs it. The first port handled its architecture-test harness that way: it is not in
+the `e0a4e18` tree, so this port does not stamp it. Adopting it is future work,
+a separate import of the first port's harness commit `92cc92e` and suite
+commit `9929db1c` with their test configuration, by a new record.
 
-**Cost, accepted.** A fetch from the instruction SRAM waits while firmware stores into the
-instruction SRAM. That happens in the boot loader, not in steady state. No
+**Cost, accepted.** A fetch from the instruction SRAM waits while any data
+access, read or write, targets the instruction SRAM. That includes steady
+state, not only the boot loader. A fetch from the boot ROM is not held. No
 performance figure is claimed without a simulation.
 
 ### 4. GPIO width and the SPI master are origin changes
@@ -193,8 +206,11 @@ island per rail. Each is tracked at the macro repo (`#126`, `#108`, `#30`,
 supply rail at 1.20 V ± 10 %, shared by the logic and every macro, with no
 level shifter inside the block. STA corners: `sg13g2_stdcell_slow_1p08V_125C`
 for setup, `sg13g2_stdcell_typ_1p20V_25C`, `sg13g2_stdcell_fast_1p32V_m40C`
-for hold. The `>= 50 MHz` target is judged post-route at the slow corner for
-setup and at the fast corner for hold.
+for hold. The `>= 50 MHz` target is judged post-route at a 20 ns period with
+setup and hold both required at all three corners (slow, typical and fast),
+every macro path constrained. A corner without a macro Liberty view prevents
+signoff; it is not skipped. 50 MHz stays open until a routed STA that includes
+the SRAM timing arcs closes.
 
 **PDK release.** `sg13g2-noc` and `sg13g2-sram` pin IHP-Open-PDK release
 `v0.3.0`. This repo pins none yet. **Proposed:** the same release, set by the
