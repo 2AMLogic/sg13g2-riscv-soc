@@ -80,6 +80,8 @@ retarget/      per-PDK flow config, pins, retarget.py
 rtl/           Verilog sources
 spec/          ratified spec + decision records
 verification/  cocotb testbenches
+WORK_LOG.md    merged pull requests and closed issues
+WORK_PLAN.md   snapshot of GitHub backlog labels
 ```
 
 ## License
