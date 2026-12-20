@@ -30,8 +30,10 @@ new decision record there, not a restoration. `sg13g2-sram` is single-port.
 **The macro is early.** At the macro pin it has a GDS, a LEF, a socket
 descriptor and a supply spec. It has no Liberty, no Verilog model and no CDL.
 It is partly routed and not LVS-able: its pins are drawn but not connected.
-Its netlist and LEF carry a scalar `WEN`; byte preservation is this SoC's requirement, and the provider's mask width is open
-(`2AMLogic/sg13g2-sram#126`).
+Its netlist and LEF carry a scalar `WEN`. With a bank active, driving
+`GWEN` and `WEN` low enables a write to every bit of the word. The SoC
+requires independent byte enables. Integration waits for the provider's
+mask-capable interface (`2AMLogic/sg13g2-sram#126`).
 
 **The macro is large.** Its LEF outline is 417.88 × 616.395 µm, 0.2576 mm²,
 5.20 times the foundry reference the macro repo measures against. Eight of
@@ -220,8 +222,9 @@ signoff; it is not skipped. 50 MHz stays open until a routed STA that includes
 the SRAM timing arcs closes.
 
 **PDK release.** `sg13g2-noc` and `sg13g2-sram` pin IHP-Open-PDK release
-`v0.3.0`. This repo pins none yet. **Proposed:** the same release, set by the
-RTL issue.
+`v0.3.0`. This proposal pins the same release commit and the three
+standard-cell Liberty files in [the STA corner table](../soc.md#part-b--sta-corners).
+The RTL issue wires the pins into the build.
 
 **Not decided here.** No fallback frequency. `README.md` gives a target and a
 stretch.
@@ -318,5 +321,6 @@ causes 16 to 31 (`rtl/cve2_pkg.sv`), `mtvec` initialized to
 `{boot_addr_i[31:8], 6'b0, 2'b01}` (`rtl/cve2_cs_registers.sv:520`), interrupt
 entry at `mtvec` base + 4 × cause (`rtl/cve2_if_stage.sv:127`).
 
-**Not read for this record.** IHP-Open-PDK itself. Its corner names and
-release are cited through `sg13g2-noc`.
+The standard-cell files were subsequently checked directly against the release
+commit. Their SHA-256 digests and nominal PVT points are in the STA corner
+table. Integrated timing and supply qualification remain open.

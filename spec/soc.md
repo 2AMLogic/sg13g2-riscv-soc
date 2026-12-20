@@ -28,7 +28,7 @@ open row names what settles it in § Open items for ratification.
 
 | # | `README.md` row | Target and stretch, as written there | Status | Decided in |
 |---|---|---|---|---|
-| 1 | Core supply (`VDD` thin-oxide `sg13g2_stdcell`) | 1.20 V ± 10% (`1.08–1.32 V`) across `-40 °C` to `125 °C`; no stretch | proposed | § Supply and power delivery, § STA corners |
+| 1 | Core supply (`VDD` thin-oxide `sg13g2_stdcell`) | 1.20 V ± 10% (`1.08–1.32 V`) across `-40 °C` to `125 °C`; no stretch | proposed rail; envelope qualification open | § Supply and power delivery, § STA corners |
 | 2 | ISA & CPU pipeline | `RV32IMC` (Ibex / CVE2 2-stage pipeline, machine-mode CSR & vectored interrupts); no stretch | proposed (Part A) | § Part A |
 | 3 | System clock frequency (post-route multi-corner STA closed) | `>= 50 MHz` across slow/typ/fast SG13G2 corners (`setup & hold slack >= 0`); stretch `>= 100 MHz` | proposed target; no closure claim can exist yet | § STA corners, § Fmax |
 | 4 | Integrated on-die SRAM capacity | `>= 8 KiB` (`2 × 1024×32` or `8 × 256×32` banked `sg13g2-sram` hard macros); stretch `32 KiB` | proposed, in the `8 × 256×32` form; integrated SRAM deferred until a mask-capable macro passes byte-write and bank-boundary tests; the `2 × 1024×32` form is open | § SRAM |
@@ -291,11 +291,15 @@ them apart by `mcause`, which is 0 only after reset.
 
 1. Reset releases. The core enters at `0x0000_0000`, reads `mcause` = 0 and
    takes the reset path of the dispatcher there.
-2. The reset path records `mtvec` and a boot count in the data SRAM, then
-   reads an unused peripheral page (`0x4000_3000`) and an address outside every
-   region (`0x3000_0000`). Each read must raise a load access fault; the trap
-   handler counts it, records `mcause`, `mepc` and `mtval`, and returns past
-   the instruction.
+2. The reset path records `mtvec`, clears the trap count, and increments the
+   32-bit word at `0x2000_001C` (D-SRAM byte offset `0x1C`). The
+   `lw`, `addi`, `sw` sequence uses the retained value without initializing it.
+   SRAM powers up with unspecified contents, so the first boot count has no
+   defined value. Across a warm reset with power retained, each completed
+   increment adds one to the previous value modulo 2³². The firmware then
+   reads an unused peripheral page (`0x4000_3000`) and an address outside every region (`0x3000_0000`).
+   Each read must raise a load access fault. The trap handler counts it,
+   records `mcause`, `mepc` and `mtval`, and returns past the instruction.
 3. The image then spins. **It does not initialize the UART, load the
    instruction SRAM or jump into it.** The pinned image is a trap-and-fault
    self-test, not a loader.
@@ -312,8 +316,11 @@ loader jumps into the instruction SRAM after the last store. The verification
 row "code loaded into the instruction SRAM and executed" is therefore
 unproven here.
 
-SRAM contents are undefined after power-up: the array has no reset. Software
-initializes whatever it reads.
+The origin RTL boot bench zeroes the result block once in `Soc.start()`
+before asserting reset (`verification/tests/boot/test_boot.py` and
+`verification/tests/lib/soc_top_bench.py`). Its absolute boot counts depend
+on that preload. A retention test can seed the word, observe its value after
+one boot, then reset without reloading and check the increment.
 
 ## Part B — SRAM
 
@@ -370,7 +377,7 @@ comparison, those records measure the foundry `sg13g2_sram` 256 × 32 macro at
 | `D[31:0]` | input | 32 | write data | `Metal2`, south edge |
 | `Q[31:0]` | output | 32 | read data | `Metal2`, south edge |
 | `GWEN` | input | 1 | global write enable, active low | `Metal2`, west edge |
-| `WEN` | input | 1 at the pin | write mask, active low. Scalar in the netlist and the LEF. The macro's pinned Ports section lists `WEN` without a width and calls a per-bit mask optional; the provider's mask width is open upstream (`2AMLogic/sg13g2-sram#126`) | `Metal2`, west edge |
+| `WEN` | input | 1 at the pin | whole-word write enable, active low. Scalar in the netlist and the LEF. The macro's pinned Ports section lists `WEN` without a width and calls a per-bit mask optional; the provider's mask width is open upstream (`2AMLogic/sg13g2-sram#126`) | `Metal2`, west edge |
 | `VDD` | inout | 1 | power, `USE POWER` | `Metal2`, west edge |
 | `VSS` | inout | 1 | ground, `USE GROUND` | `Metal2`, west edge |
 
@@ -425,7 +432,7 @@ local wrapper maps the interface onto the banks as follows.
 | `addr0[7:0]` | `A[7:0]` | to every bank |
 | `din0` | `D[31:0]` | to every bank |
 | `web0` | `GWEN` | low = write |
-| `wmask0[3:0]` | `WEN` | undefined until `2AMLogic/sg13g2-sram#126` settles. `wmask0` is active high and `WEN` is active low (`WRITE = ~(GWEN or WEN)`), so a direct connection never writes. The eventual mapping needs inversion and byte-to-bit expansion (as the `gf180-riscv-soc` wrapper does), and must leave the other bytes unchanged |
+| `wmask0[3:0]` | `WEN` | no valid byte-lane mapping at the pin (see write control below) |
 | `dout0` | `Q[31:0]` | the bank selected by the previous access |
 
 The wrapper assumes a synchronous one-cycle read: `Q` is valid in the cycle
@@ -433,17 +440,29 @@ after the enabled access, which is the response the crossbar's contract
 needs. It is confirmed against the macro's timing view when that view
 exists.
 
-**Write mask: open upstream.** The netlist and the LEF carry a scalar `WEN`;
-the provider's eventual mask width is open. This SoC needs a per-byte
-mask, because OBI carries `be[3:0]` and a byte store must leave the other
-three bytes of the word unchanged. The contract is tracked upstream as
-`2AMLogic/sg13g2-sram#126`. Until it settles, no wrapper is claimed to
-preserve untouched bytes. A read-modify-write in the wrapper is not a
-fallback: it breaks the one-cycle response contract. At the pin the netlist
-combines the scalar `WEN` and `GWEN` into one write control, so it cannot
-preserve three lanes on a byte store. **Integrated SRAM is deferred** until a
-pinned, mask-capable macro passes byte-write (each lane, each neighbour
-unchanged) and bank-boundary tests (last word of one bank, first of the next).
+For a selected bank on an active access, the pinned `control` subcircuit
+decodes the two scalar inputs with a NOR gate. All 32 bits share the write
+enable.
+
+| `GWEN` | `WEN` | `WRITE` | Effect on the addressed word |
+|---|---|---|---|
+| 1 | either | 0 | unchanged |
+| 0 | 1 | 0 | unchanged |
+| 0 | 0 | 1 | all 32 bits written |
+
+Connecting the four active-high `wmask0` bits directly to scalar `WEN`
+would retain only bit 0. With `GWEN=0`, a lane-0 store (`0001`) would be
+suppressed, while a lane-1 store (`0010`) would overwrite the whole word,
+including the three unselected lanes. Inverting a scalar still gives only
+whole-word control.
+
+**Integrated SRAM is deferred.** OBI requires each asserted `be` bit to
+select its byte independently. The wrapper needs a pinned mask-capable
+interface (`2AMLogic/sg13g2-sram#126`). Read-modify-write would break the
+one-cycle response contract. With the provider's model, initialize a word
+with distinct bytes, write each lane in turn, and read back all four bytes.
+Check the last word of each bank against the first word of the next bank
+with distinct data on both sides, in both SRAM regions.
 
 ### Timing views
 
@@ -526,20 +545,22 @@ Binding on the physical issue. Each is a gate on a claim, not a preference.
 
 ## Part B — STA corners
 
-Library `sg13g2_stdcell`, variant `ihp-sg13g2`, directory
-`libs.ref/sg13g2_stdcell/lib/`. File names, supply and temperature are as read
-by `2AMLogic/sg13g2-noc` (`spec/noc.md` § 4) and match the names in issue #4.
-They hold at IHP-Open-PDK release `v0.3.0`, which `sg13g2-noc` and `sg13g2-sram`
-pin (`layout/pdk.json`, `sim/pdk.json`).
+The proposed standard-cell inputs are from IHP-Open-PDK release `v0.3.0`,
+commit `5cccb161f7492697cfa52eb14dc03beb00bdca9e`, directory
+`ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/`. The table records the SHA-256
+of each Liberty file and its nominal voltage and temperature.
 
-| Corner | Role | Standard-cell Liberty | Supply, temperature | Macro view |
-|---|---|---|---|---|
-| slow | setup and hold; signoff clock | `sg13g2_stdcell_slow_1p08V_125C.lib` | 1.08 V, 125 °C | none at the pin |
-| typical | setup and hold | `sg13g2_stdcell_typ_1p20V_25C.lib` | 1.20 V, 25 °C | none at the pin |
-| fast | setup and hold | `sg13g2_stdcell_fast_1p32V_m40C.lib` | 1.32 V, −40 °C | none at the pin |
+| Corner | Role | Standard-cell Liberty | Supply, temperature | Standard-cell SHA-256 | Macro view |
+|---|---|---|---|---|---|
+| slow | setup and hold; signoff clock | `sg13g2_stdcell_slow_1p08V_125C.lib` | 1.08 V, 125 °C | `1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3` | none at the pin |
+| typical | setup and hold | `sg13g2_stdcell_typ_1p20V_25C.lib` | 1.20 V, 25 °C | `7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396` | none at the pin |
+| fast | setup and hold | `sg13g2_stdcell_fast_1p32V_m40C.lib` | 1.32 V, −40 °C | `f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701` | none at the pin |
 
 The three library points are exactly 1.2 V −10 %, nominal and +10 %: the
-README supply range on voltage. They are a diagonal of the voltage-temperature envelope: (1.08 V, −40 °C) and (1.32 V, 125 °C) are never evaluated, and the set assumes no temperature inversion and monotonic delay across the corners. That assumption is not verified here. The library's 1.5 V family corners
+README supply range on voltage. They cover a diagonal of the voltage-temperature
+envelope. The set omits (1.08 V, −40 °C) and (1.32 V, 125 °C). Using it
+to bound delay over the full envelope requires evidence of monotonic delay
+and absence of temperature inversion. The library's 1.5 V family corners
 (`*_1p50V_*`, `*_1p35V_*`, `*_1p65V_*`) are out of scope.
 
 **Rules while no corner has a macro view.** (1) No signoff Fmax or hold claim
@@ -614,14 +635,18 @@ pass before it is delivered.
 ## Verification plan
 
 Claim, suite, pass criterion. Each result is an append-only record under
-`verification/records/` or `reports/sg13g2/`. Nothing here is verified yet.
+`verification/records/` or `reports/sg13g2/`. For each integrated run, record
+the SoC commit, PDK and view hashes, tool versions, configuration, command
+to rerun it, and reports. The SRAM LEF and GDS hashes above and the three
+standard-cell Liberty hashes identify available inputs. Rows 1, 3 and 4 remain
+open pending the missing macro views and integrated results.
 
 | Claim | Suite | Pass criterion |
 |---|---|---|
-| ISA conformance of the SoC | `riscv-arch-test` for RV32 I, M, C and the privileged CSRs CVE2 implements, on the simulated SoC. **Future work, not part of the `e0a4e18` stamp:** that pin has no `verification/tests/archtest/`. Adoption is a separate import, by a new record, of the harness stamped from `2AMLogic/sky130-riscv-soc` commit `92cc92ea21f1e17e2dec0095e897c367c7329da3` (a later origin commit than the RTL pin, as the first port did: the RTL edge stays at `e0a4e18`) and the suite imported whole from `riscv-non-isa/riscv-arch-test` commit `9929db1c3a84f90f808f39f21678d9cd98776147` (see `2AMLogic/gf180-riscv-soc` `spec/archtest-decision.md`, § Sources), with its test configuration, including the 512 KiB two-port test RAM for images larger than the 4 KiB instruction SRAM. That RAM replaces the single-port instruction SRAM, so a passing signature scopes to ISA and trap behaviour only: it says nothing about the 4 KiB single-port instruction path, which the crossbar and SRAM-seam rows below test separately. Until then this row is unverified | every selected test's signature matches the reference; skipped tests are listed with a reason |
+| ISA conformance of the SoC | `riscv-arch-test` for RV32 I, M, C and the privileged CSRs CVE2 implements, on the simulated SoC. **Future work, not part of the `e0a4e18` stamp:** that pin has no `verification/tests/archtest/`. Adoption is a separate import, by a new record, of the harness stamped from `2AMLogic/sky130-riscv-soc` commit `92cc92ea21f1e17e2dec0095e897c367c7329da3` (a later origin commit than the RTL pin, as the first port did: the RTL edge stays at `e0a4e18`) and the suite imported whole from `riscv-non-isa/riscv-arch-test` commit `9929db1c3a84f90f808f39f21678d9cd98776147` (see `2AMLogic/gf180-riscv-soc` `spec/archtest-decision.md`, § Sources), with its test configuration, including the 512 KiB two-port test RAM for images larger than the 4 KiB instruction SRAM. That RAM replaces the single-port instruction SRAM. A pass covers the tested ISA and trap behaviour. The crossbar and SRAM-seam rows test the 4 KiB single-port instruction path separately. Until then this row is unverified | each selected image checks its results against embedded Sail expectations and signals `RVMODEL_HALT_PASS`; record the observed halt result per image and a reason for each skip |
 | Crossbar, decode, single-port instruction SRAM | the origin's cocotb fabric benches at `ISRAM_1RW = 1`, `ISRAM_AW = DSRAM_AW = 10` | each mapped region is reachable by its allowed managers; every forbidden and unmapped access gets an OBI error; both grant cases, each checked for its grant and its response cycle: (a) a boot-ROM fetch and an instruction-SRAM store are both granted in the same cycle; (b) an instruction-SRAM fetch with a data read, and with a data write, to the instruction SRAM: the fetch is not granted, retries, and completes with correct data after the data access; no hang |
 | SRAM seam | cocotb benches on the wrapper over the macro provider's model | every bank, first and last word included: word write, byte write that leaves the other bytes unchanged, read after write; instruction-SRAM fetch concurrent with a data read and with a data write to the instruction SRAM, and a boot-ROM fetch concurrent with an instruction-SRAM store |
-| Peripherals | cocotb register and interrupt benches | reset values and behaviour match § Peripherals for the UART and the timer, and for the GPIO and SPI at the width and map ratified |
+| Peripherals | cocotb register and interrupt benches | UART and timer match their register maps. After a compatible re-pin, check GPIO loopback and interrupt delivery on all 16 bits, and SPI transmit, receive and completion IRQ on the proposed page |
 | SoC functional | firmware on the simulated SoC: boot from ROM and print a banner; UART echo; GPIO toggle and readback; timer interrupt; SPI transfer; code loaded into the instruction SRAM and executed | the golden UART transcript matches; every interrupt is taken exactly once within its cycle bound |
 | Netlist equals RTL | the same firmware on the post-synthesis netlist | same transcript as RTL |
 | Hard macros preserved | the synthesis report and the placed netlist | one black-box instance per bank; zero inferred memory bit arrays or register files in an SRAM's place |
@@ -650,14 +675,14 @@ can build a single-port instruction SRAM there and the origin's head cannot
 
 | # | Open item | What settles it |
 |---|---|---|
-| 1 | **Area.** Row 6 (`<= 1.20 mm²`) and row 4 (8 banks) cannot both hold at the macro's pinned outline: the eight outlines alone are 2.06 mm². Neither row is changed here | A ruling at ratification: re-bound the area from a floorplan, reduce the SRAM, or wait for a smaller macro |
+| 1 | **Area.** Row 6 (`<= 1.20 mm²`) and row 4 (8 banks) cannot both hold at the macro's pinned outline: the eight outlines alone are 2.06 mm². Neither row is changed here | A joint ruling on rows 4 and 6 backed by a dimensioned floorplan with the selected banks, halos, PDN and logic |
 | 2 | **Macro views.** No Liberty, no Verilog model, no per-byte write mask, pins not connected, no macro LVS, two supply islands per rail | The macro repo issues in § SRAM; each is adopted at a commit pinned in `reuse.lock.json` |
 | 3 | **GPIO width.** 16 bits needs an origin change | The origin's GPIO width parameter lands, then a re-pin; otherwise the origin's 8 bits |
 | 4 | **SPI master.** No RTL exists | The origin's SPI record and RTL, then a re-pin. The page and register map above are this port's proposal for it |
 | 5 | **"External memory interface".** Read here as the SPI master's target, with no execute-in-place window | Ratification confirms the reading, or a record maps a window |
 | 6 | **`2 × 1024×32`.** The README's other organization needs a 1024-word macro; the macro repo delivers 256 × 32 only | Dropped at ratification, or kept until the macro's parameterized generator exists |
-| 7 | **PDK revision.** This repo pins no IHP-Open-PDK release yet (`retarget/pdk.lock.json` has no store version). `sg13g2-noc` and `sg13g2-sram` pin release `v0.3.0` | The RTL issue's pin. Proposed: the same release |
-| 8 | **Boot loader.** The pinned boot image is a fault self-test and never loads the instruction SRAM | A loader image pinned at a commit, with a bench showing UART init, a load into the instruction SRAM and a jump that executes it |
+| 7 | **PDK revision.** § STA corners pins the proposed release and standard-cell views. The build lock has no store version yet | The bring-up flow fetches and checks the pinned inputs |
+| 8 | **Boot loader.** The pinned boot image is a fault self-test and never loads the instruction SRAM | A compatible origin re-pin and loader image, with a bench showing UART init, a load into the 4 KiB single-port instruction SRAM, and an observable result produced by the loaded code after the jump |
 | 9 | **Reproducible evidence.** No pinned, runnable flow or archived result covers rows 1, 3 or 4 | PDK and view revisions pinned, and runs on the integrated design archived with their inputs |
 
 ## Sources
@@ -675,6 +700,6 @@ Read on 2026-12-20 from shallow clones, each at the commit listed.
 | `2AMLogic/sky130-riscv-soc` | origin commit the architecture-test harness is stamped from (future work), later than the RTL pin | `92cc92ea21f1e17e2dec0095e897c367c7329da3` | 2026-12-03 |
 | `riscv-non-isa/riscv-arch-test` | architecture-test suite, imported whole (future work) | `9929db1c3a84f90f808f39f21678d9cd98776147` | not read |
 
-IHP-Open-PDK itself was not read for this spec. Its Liberty corner names and
-the release tarball hash are cited through `2AMLogic/sg13g2-noc` (`spec/noc.md`
-§ 4, `layout/pdk.json`).
+The standard-cell Liberty files in § STA corners were read directly at the
+cited IHP-Open-PDK commit. The release tarball hash is recorded by
+`2AMLogic/sg13g2-noc` in `layout/pdk.json`.
