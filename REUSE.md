@@ -59,7 +59,7 @@ file is never edited here.
 | `firmware/boot/` (`boot.S`, `boot_rom.hex`, `build.sh`, `link.ld`), `firmware/build-image.sh` | `firmware/boot/`, `firmware/` | boot ROM firmware and the image build |
 | `firmware/soc/` | `firmware/soc/` | SoC firmware images, their sources and the golden UART transcripts |
 | `scripts/fetch-cve2.sh`, `scripts/convert-cve2.sh` | `scripts/` | CVE2 fetch and sv2v conversion |
-| the `verification/` benches, models and runner | `verification/` | the cocotb harness, with a local runner layer that points it at this repo. The tree at the pin has no `verification/tests/archtest/`: the architecture-test harness is not stamped here. Adopting it is future work, a separate import of the first port's harness commit `92cc92e` and suite commit `9929db1c` by a new record |
+| the `verification/` benches, models and runner | `verification/` | the cocotb harness, with a local runner layer that points it at this repo. The tree at the pin has no `verification/tests/archtest/`: the architecture-test harness is not stamped here. Adopting it is future work, a separate import by a new record: the harness stamped from `2AMLogic/sky130-riscv-soc` commit `92cc92ea21f1e17e2dec0095e897c367c7329da3` (later than the RTL pin, which stays at `e0a4e18`, as the first port did) and the suite imported whole from `riscv-non-isa/riscv-arch-test` commit `9929db1c3a84f90f808f39f21678d9cd98776147` |
 
 The eight RTL files at the pin equal the first port's `rtl/common/` byte for
 byte (sha256 compared on 2026-12-20), so both ports build from the same RTL.

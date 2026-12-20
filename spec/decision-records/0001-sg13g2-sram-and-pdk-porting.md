@@ -127,8 +127,13 @@ not. Not verified here: that no commit between the two does.
 are not inherited by stamping. Each is adopted by a new record when this port
 needs it. The first port handled its architecture-test harness that way: it is not in
 the `e0a4e18` tree, so this port does not stamp it. Adopting it is future work,
-a separate import of the first port's harness commit `92cc92e` and suite
-commit `9929db1c` with their test configuration, by a new record.
+a separate import, by a new record, with their test configuration, of the
+harness stamped from `2AMLogic/sky130-riscv-soc` commit
+`92cc92ea21f1e17e2dec0095e897c367c7329da3` (a later origin commit than the RTL
+pin; the first port did the same and kept its RTL edge at `e0a4e18`) and the
+suite imported whole from `riscv-non-isa/riscv-arch-test` commit
+`9929db1c3a84f90f808f39f21678d9cd98776147`. Both are listed in `spec/soc.md`
+§ Sources.
 
 **Cost, accepted.** A fetch from the instruction SRAM waits while any data
 access, read or write, targets the instruction SRAM. That includes steady
@@ -204,9 +209,8 @@ island per rail. Each is tracked at the macro repo (`#126`, `#108`, `#30`,
 
 **Decision.** Standard cells `sg13g2_stdcell`, variant `ihp-sg13g2`. One
 supply rail at 1.20 V ± 10 %, shared by the logic and every macro, with no
-level shifter inside the block. STA corners: `sg13g2_stdcell_slow_1p08V_125C`
-for setup, `sg13g2_stdcell_typ_1p20V_25C`, `sg13g2_stdcell_fast_1p32V_m40C`
-for hold. The `>= 50 MHz` target is judged post-route at a 20 ns period with
+level shifter inside the block. STA corners: `sg13g2_stdcell_slow_1p08V_125C`,
+`sg13g2_stdcell_typ_1p20V_25C` and `sg13g2_stdcell_fast_1p32V_m40C`. The `>= 50 MHz` target is judged post-route at a 20 ns period with
 setup and hold both required at all three corners (slow, typical and fast),
 every macro path constrained. A corner without a macro Liberty view prevents
 signoff; it is not skipped. 50 MHz stays open until a routed STA that includes
