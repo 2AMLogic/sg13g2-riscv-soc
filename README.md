@@ -48,7 +48,7 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (DRAFT — engineering to ratify, see issue #2)
 
 | Parameter | Target | Stretch |
 |---|---|---|
@@ -59,12 +59,14 @@ using IHP SG13G2, not just this repo.
 | Peripherals & external bus | UART, 16-bit GPIO, SPI master, 64-bit timer, boot-ROM / external memory interface | JTAG debug TAP |
 | Placed-and-routed SoC core area (including SRAM macros & halo/PDN) | `<= 1.20 mm²` | `<= 0.75 mm²` |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
-instructions and record their reviews against the PR's current head; the
-operator then ratifies, and the `2am/ratification` status turns green. The
-review instructions are not stored in this repo, and a new push to the PR
-starts the reviews over.
+Issue #2 takes this target spec through review. The draft is
+[`spec/soc.md`](spec/soc.md) (`Status: proposed`); the reuse boundary that
+keeps the RTL and firmware single-sourced is [`REUSE.md`](REUSE.md). A
+separate EE reviewer and a separate market reviewer, neither the author of
+the PR or of the design, read centrally pinned instructions and record their
+reviews against the PR's current head; the operator then ratifies, and the
+ratification status check turns green. The review instructions are not
+stored in this repo, and a new push to the PR starts the reviews over.
 
 ## Repo layout
 
