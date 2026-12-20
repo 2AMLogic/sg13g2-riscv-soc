@@ -31,8 +31,8 @@ open row names what settles it in § Open items for ratification.
 | 1 | Core supply (`VDD` thin-oxide `sg13g2_stdcell`) | 1.20 V ± 10% (`1.08–1.32 V`) across `-40 °C` to `125 °C`; no stretch | proposed | § Supply and power delivery, § STA corners |
 | 2 | ISA & CPU pipeline | `RV32IMC` (Ibex / CVE2 2-stage pipeline, machine-mode CSR & vectored interrupts); no stretch | proposed (Part A) | § Part A |
 | 3 | System clock frequency (post-route multi-corner STA closed) | `>= 50 MHz` across slow/typ/fast SG13G2 corners (`setup & hold slack >= 0`); stretch `>= 100 MHz` | proposed target; no closure claim can exist yet | § STA corners, § Fmax |
-| 4 | Integrated on-die SRAM capacity | `>= 8 KiB` (`2 × 1024×32` or `8 × 256×32` banked `sg13g2-sram` hard macros); stretch `32 KiB` | proposed, in the `8 × 256×32` form; the `2 × 1024×32` form is open | § SRAM |
-| 5 | Peripherals & external bus | UART, 16-bit GPIO, SPI master, 64-bit timer, boot-ROM / external memory interface; stretch JTAG debug TAP | proposed; GPIO width and SPI wait on the origin | § Peripherals |
+| 4 | Integrated on-die SRAM capacity | `>= 8 KiB` (`2 × 1024×32` or `8 × 256×32` banked `sg13g2-sram` hard macros); stretch `32 KiB` | proposed, in the `8 × 256×32` form; integrated SRAM deferred until a mask-capable macro passes byte-write and bank-boundary tests; the `2 × 1024×32` form is open | § SRAM |
+| 5 | Peripherals & external bus | UART, 16-bit GPIO, SPI master, 64-bit timer, boot-ROM / external memory interface; stretch JTAG debug TAP | proposed; 16-bit GPIO, SPI and SPI-backed external memory stay open until re-pinned RTL passes register, interrupt and transfer tests; the boot flow needs a pinned loader (§ Boot sequence) | § Peripherals |
 | 6 | Placed-and-routed SoC core area (including SRAM macros & halo/PDN) | `<= 1.20 mm²`; stretch `<= 0.75 mm²` | **open**: row 4 cannot meet it at the macro's pinned outline | § Area |
 
 ## Part A — inherited from `sky130-riscv-soc`
@@ -101,9 +101,11 @@ from `rtl/obi_xbar.sv` and `rtl/soc_fabric.sv` at the pin:
   fetch share one memory port. The data side wins with fixed priority; the
   fetch's grant is held low for as long as a data access targets the
   instruction SRAM, and it retries. The loser is never accepted, so the
-  response stays one cycle after the grant. The cost is that instruction fetch
-  stalls while firmware stores into the instruction SRAM. Accepted (record
-  0001, decision 3).
+  response stays one cycle after the grant. The cost is that a fetch *from the
+  instruction SRAM* waits while a data access targets that SRAM. A fetch from
+  the boot ROM is not held: the ROM grant is constant, so boot-ROM fetch and
+  an instruction-SRAM store proceed concurrently. Accepted (record 0001,
+  decision 3).
 - **Boot ROM.** Shared. The instruction manager has fixed priority; the data
   manager is not granted while the instruction manager wants the ROM.
 - **An error, never a hang.** Each of these is granted at once and answered
@@ -282,17 +284,31 @@ reset. Exceptions enter at `0x0000_0000` and an interrupt of cause `n` at
 `4n`. Reset and every exception therefore share one entry; firmware tells
 them apart by `mcause`, which is 0 only after reset.
 
-**Boot sequence.**
+**Boot sequence at the pin.** What the pinned image does, read from
+`firmware/boot/boot.S` at the origin pin:
 
 1. Reset releases. The core enters at `0x0000_0000`, reads `mcause` = 0 and
    takes the reset path of the dispatcher there.
-2. The boot ROM firmware initializes the UART.
-3. The firmware copies, or receives over the UART, a program into the
-   instruction SRAM through the data-side port. Each store into the
-   instruction SRAM holds the fetch for that cycle (§ Interconnect); the
-   store itself is not delayed.
-4. The firmware jumps into the instruction SRAM. From then on the instruction
-   SRAM holds code and read-only constants, and the data SRAM holds variables.
+2. The reset path records `mtvec` and a boot count in the data SRAM, then
+   reads an unused peripheral page (`0x4000_3000`) and an address outside every
+   region (`0x3000_0000`). Each read must raise a load access fault; the trap
+   handler counts it, records `mcause`, `mepc` and `mtval`, and returns past
+   the instruction.
+3. The image then spins. **It does not initialize the UART, load the
+   instruction SRAM or jump into it.** The pinned image is a trap-and-fault
+   self-test, not a loader.
+
+**Loader: not specified, not pinned.** The README's boot-ROM flow (initialize
+the UART, copy or receive a program into the instruction SRAM through the
+data-side port, jump there) needs a loader that does not exist at the pin. It
+is open (§ Open items, item 8) until a loader image is pinned and a bench
+shows it loading and executing code from the instruction SRAM. When it is
+pinned, the sequence is: the loader stores into the instruction SRAM through
+the data port, a store withholds only an instruction-SRAM fetch grant (a fetch
+from the boot ROM, where the loader runs, proceeds concurrently), and the
+loader jumps into the instruction SRAM after the last store. The verification
+row "code loaded into the instruction SRAM and executed" is therefore
+unproven here.
 
 SRAM contents are undefined after power-up: the array has no reset. Software
 initializes whatever it reads.
@@ -384,7 +400,14 @@ Each memory is 4 KB = 1024 words = four banks of one macro. For a byte offset
 | `o[9:2]` | macro `A[7:0]`, the word within a bank |
 | `o[11:10]` | bank select, one of four |
 
-The wrapper is this repo's own (`rtl/`, not stamped). It exposes the origin's
+The wrapper is this repo's own (`rtl/`, not stamped). **Source selection.**
+The stamped `soc_fabric.sv` raises `$error` when the origin's own define
+`SOC_SRAM_MACRO` is set with `ISRAM_1RW = 1` (at the pin, lines 97-101). The
+hard-macro build therefore must not set that define: this repo's wrapper owns
+a differently named define (chosen in the RTL issue) and the stamped files
+stay untouched. Required evidence before the SRAM row is bound: elaboration
+of the macro build at `ISRAM_1RW = 1` passes without the origin define, and
+synthesis shows all eight macro instances preserved as black boxes. It exposes the origin's
 `soc_sram_i(AW, USE_PORT1)` interface at `AW = 10`, `USE_PORT1 = 0`, so the
 stamped fabric needs no change, and maps that interface onto the banks:
 
@@ -409,7 +432,11 @@ mask, because OBI carries `be[3:0]` and a byte store must leave the other
 three bytes of the word unchanged. The contract is tracked upstream as
 `2AMLogic/sg13g2-sram#126`. Until it settles, no wrapper is claimed to
 preserve untouched bytes. A read-modify-write in the wrapper is not a
-fallback: it breaks the one-cycle response contract.
+fallback: it breaks the one-cycle response contract. At the pin the netlist
+combines the scalar `WEN` and `GWEN` into one write control, so it cannot
+preserve three lanes on a byte store. **Integrated SRAM is deferred** until a
+pinned, mask-capable macro passes byte-write (each lane, each neighbour
+unchanged) and bank-boundary tests (last word of one bank, first of the next).
 
 ### Timing views
 
@@ -495,9 +522,9 @@ pin (`layout/pdk.json`, `sim/pdk.json`).
 
 | Corner | Role | Standard-cell Liberty | Supply, temperature | Macro view |
 |---|---|---|---|---|
-| slow | setup; signoff clock | `sg13g2_stdcell_slow_1p08V_125C.lib` | 1.08 V, 125 °C | none at the pin |
-| typical | typical | `sg13g2_stdcell_typ_1p20V_25C.lib` | 1.20 V, 25 °C | none at the pin |
-| fast | hold | `sg13g2_stdcell_fast_1p32V_m40C.lib` | 1.32 V, −40 °C | none at the pin |
+| slow | setup and hold; signoff clock | `sg13g2_stdcell_slow_1p08V_125C.lib` | 1.08 V, 125 °C | none at the pin |
+| typical | setup and hold | `sg13g2_stdcell_typ_1p20V_25C.lib` | 1.20 V, 25 °C | none at the pin |
+| fast | setup and hold | `sg13g2_stdcell_fast_1p32V_m40C.lib` | 1.32 V, −40 °C | none at the pin |
 
 The three library points are exactly 1.2 V −10 %, nominal and +10 %: the
 README supply range with no gap to bridge. The library's 1.5 V family corners
@@ -507,14 +534,16 @@ README supply range with no gap to bridge. The library's 1.5 V family corners
 at any corner for a path that crosses the macro boundary. (2) An interim
 figure is reported only as "logic only, macro paths unconstrained; not
 signoff". (3) The `>= 50 MHz` signoff claim is therefore gated on a macro
-Liberty at the slow and the fast corner.
+Liberty at all three corners. Setup and hold are both required at slow,
+typical and fast (the `setup & hold slack >= 0` row), with every macro path
+constrained; 50 MHz stays open until a routed 20 ns STA closes.
 
 ## Part B — Fmax
 
 | Figure | Value | Corner | Layout state | Status |
 |---|---|---|---|---|
-| Target | 50 MHz (20 ns) | slow for setup, fast for hold | post-route | target; no result exists and none can until a macro Liberty does |
-| Stretch | 100 MHz (10 ns) | slow for setup, fast for hold | post-route | stretch; must not drive architecture before the target closes |
+| Target | 50 MHz (20 ns) | setup and hold at slow, typical and fast | post-route | target; no result exists and none can until a macro Liberty does |
+| Stretch | 100 MHz (10 ns) | setup and hold at slow, typical and fast | post-route | stretch; must not drive architecture before the target closes |
 
 No fallback frequency is proposed: `README.md` gives a target and a stretch.
 `retarget/pdk/sg13g2.yml` carries `period: 10.0` as the flow's starting value,
@@ -539,7 +568,9 @@ area result is claimed against row 6.
 
 ## Part B — Supply and power delivery
 
-One 1.2 V rail. `sg13g2_stdcell` logic and every SRAM macro run on the same
+One 1.2 V rail, a **design target** until supply connectivity and evidence
+over the claimed envelope exist: the libraries name only three PVT points and
+the macro's power pins are unconnected (below). `sg13g2_stdcell` logic and every SRAM macro run on the same
 `VDD` and `VSS` at 1.08, 1.20 and 1.32 V. There is no second supply domain and
 no level shifter inside the block: the macro's supply range is the same ±10 %
 around 1.2 V, on one rail (`spec/sram.md` at the macro pin).
@@ -612,6 +643,8 @@ can build a single-port instruction SRAM there and the origin's head cannot
 | 5 | **"External memory interface".** Read here as the SPI master's target, with no execute-in-place window | Ratification confirms the reading, or a record maps a window |
 | 6 | **`2 × 1024×32`.** The README's other organization needs a 1024-word macro; the macro repo delivers 256 × 32 only | Dropped at ratification, or kept until the macro's parameterized generator exists |
 | 7 | **PDK revision.** This repo pins no IHP-Open-PDK release yet (`retarget/pdk.lock.json` has no store version). `sg13g2-noc` and `sg13g2-sram` pin release `v0.3.0` | The RTL issue's pin. Proposed: the same release |
+| 8 | **Boot loader.** The pinned boot image is a fault self-test and never loads the instruction SRAM | A loader image pinned at a commit, with a bench showing UART init, a load into the instruction SRAM and a jump that executes it |
+| 9 | **Reproducible evidence.** No pinned, runnable flow or archived result covers rows 1, 3 or 4 | PDK and view revisions pinned, and runs on the integrated design archived with their inputs |
 
 ## Sources
 

@@ -118,7 +118,7 @@ not. Not verified here: that no commit between the two does.
 are not inherited by stamping. Each is adopted by a new record when this port
 needs it. The first port handled its architecture-test harness that way.
 
-**Cost, accepted.** Instruction fetch stalls while firmware stores into the
+**Cost, accepted.** A fetch from the instruction SRAM waits while firmware stores into the
 instruction SRAM. That happens in the boot loader, not in steady state. No
 performance figure is claimed without a simulation.
 
