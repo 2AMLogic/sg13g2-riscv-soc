@@ -182,7 +182,7 @@ and are restated here, not re-decided.
 
 | Offset | Name | Access | Reset | Meaning |
 |---|---|---|---|---|
-| `0x00` | `DATA` | write: TX; read: RX | `0x00` | a write queues one byte for TX; a read returns the received byte and clears `RX_VALID`. No FIFO: one holding register each way |
+| `0x00` | `DATA` | write: TX; read: RX | `0x00` | a write queues one byte for TX only if the holding register is empty; a write while `TX_BUSY=1` is silently dropped. Software must wait for `TX_BUSY=0` before each write (`TX_ACTIVE` reports the shifter state). A read returns the received byte and clears `RX_VALID`. No FIFO: one holding register each way |
 | `0x04` | `STATUS` | read-only; write 1 to clear bits 2 and 3 | `0x00` | bit 0 `TX_BUSY`, bit 1 `RX_VALID`, bit 2 `OVERRUN`, bit 3 `FRAME_ERR`, bit 4 `TX_ACTIVE` |
 | `0x08` | `CTRL` | read/write | `0x00` | bit 0 `TX_IE`, bit 1 `RX_IE` |
 | `0x0C` | `DIV` | read/write, 16 bits in `be[1:0]` | `0x01B1` (433) | bit period = `DIV + 1` clocks. Reset: 434 clocks, 115200 baud at 50 MHz |
@@ -245,7 +245,7 @@ so a multi-byte command such as a flash read needs no command engine.
 
 | Offset | Name | Access | Reset | Meaning |
 |---|---|---|---|---|
-| `0x00` | `CTRL` | read/write | `0x0000_0000` | bit 0 `CS`: 1 selects the device and drives `spi_cs_o` low. bits `[2:1]` `MODE`: `{CPOL, CPHA}`, SPI mode 0 to 3. bit 8 `IE`: transfer-complete interrupt enable |
+| `0x00` | `CTRL` | read/write | `0x0000_0000` | bit 0 `CS`: 1 selects the device and drives `spi_cs_o` low. bits `[2:1]` `MODE`: `{CPOL, CPHA}`, SPI mode 0 to 3. bit 8 `IE`: transfer-complete interrupt enable. Lane rule: `CS` and `MODE` are in lane 0 and `IE` is in lane 1; a write changes only the bits of the lanes whose `be` bit is set. Set or clear `IE` with a lane-1 write (`be=0b0010`, byte address `0x4000_4001`), which preserves `CS` and `MODE`; a lane-0-only write leaves `IE` unchanged. This is the SoC requirement, an exception to the common `be[0]` rule above; it is proposed here for the origin to design once (decision 4) |
 | `0x04` | `DIV` | read/write, 16 bits in `be[1:0]` | `0x0009` | half period = `DIV + 1` clocks, so SCK = `clk_i / (2 × (DIV + 1))`. Reset: 2.5 MHz at 50 MHz |
 | `0x08` | `DATA` | write: TX; read: RX | `0x00` | a write starts one 8-bit transfer and is dropped while `BUSY`; a read returns the byte clocked in by the last completed transfer |
 | `0x0C` | `STATUS` | read-only; write 1 to clear bit 1 | `0x00` | bit 0 `BUSY`, bit 1 `DONE`, sticky, set when a transfer completes |
@@ -370,7 +370,7 @@ comparison, those records measure the foundry `sg13g2_sram` 256 × 32 macro at
 | `D[31:0]` | input | 32 | write data | `Metal2`, south edge |
 | `Q[31:0]` | output | 32 | read data | `Metal2`, south edge |
 | `GWEN` | input | 1 | global write enable, active low | `Metal2`, west edge |
-| `WEN` | input | 1 at the pin | write mask. Scalar in the netlist and the LEF; per-bit `WEN[31:0]` in the macro's own spec. Open upstream (`2AMLogic/sg13g2-sram#126`) | `Metal2`, west edge |
+| `WEN` | input | 1 at the pin | write mask, active low. Scalar in the netlist and the LEF. The macro's pinned Ports section lists `WEN` without a width and calls a per-bit mask optional; the provider's mask width is open upstream (`2AMLogic/sg13g2-sram#126`) | `Metal2`, west edge |
 | `VDD` | inout | 1 | power, `USE POWER` | `Metal2`, west edge |
 | `VSS` | inout | 1 | ground, `USE GROUND` | `Metal2`, west edge |
 
@@ -425,7 +425,7 @@ local wrapper maps the interface onto the banks as follows.
 | `addr0[7:0]` | `A[7:0]` | to every bank |
 | `din0` | `D[31:0]` | to every bank |
 | `web0` | `GWEN` | low = write |
-| `wmask0[3:0]` | `WEN` | an enabled byte lane writes its byte; the other bytes of the word keep their stored value |
+| `wmask0[3:0]` | `WEN` | undefined until `2AMLogic/sg13g2-sram#126` settles. `wmask0` is active high and `WEN` is active low (`WRITE = ~(GWEN or WEN)`), so a direct connection never writes. The eventual mapping needs inversion and byte-to-bit expansion (as the `gf180-riscv-soc` wrapper does), and must leave the other bytes unchanged |
 | `dout0` | `Q[31:0]` | the bank selected by the previous access |
 
 The wrapper assumes a synchronous one-cycle read: `Q` is valid in the cycle
@@ -434,7 +434,7 @@ needs. It is confirmed against the macro's timing view when that view
 exists.
 
 **Write mask: open upstream.** The netlist and the LEF carry a scalar `WEN`;
-the macro's own spec defines a per-bit `WEN[31:0]`. This SoC needs a per-byte
+the provider's eventual mask width is open. This SoC needs a per-byte
 mask, because OBI carries `be[3:0]` and a byte store must leave the other
 three bytes of the word unchanged. The contract is tracked upstream as
 `2AMLogic/sg13g2-sram#126`. Until it settles, no wrapper is claimed to
@@ -514,7 +514,10 @@ Binding on the physical issue. Each is a gate on a claim, not a preference.
 4. **Signal routing.** Keep through-routes on `Metal1` through `Metal4` outside
    the full macro footprint. On higher layers, observe the LEF obstructions,
    including the `Metal5` trunk strip. Route to macro signals only at their
-   `Metal2` pin squares.
+   `Metal2` pin squares. Over the macros `Metal1` to `Metal4` are blocked and
+   `TopMetal1`/`TopMetal2` carry power straps, so `Metal5` (less the east trunk
+   strip) is the only free signal layer there. The floorplan must keep
+   over-macro signal routing to that layer and bound it.
 5. **Power connectivity.** `klt lvs` against a gate-level Verilog reference:
    `status: match` and `power_connectivity.status: match`. A signal-only
    compare says nothing about power.
@@ -536,7 +539,7 @@ pin (`layout/pdk.json`, `sim/pdk.json`).
 | fast | setup and hold | `sg13g2_stdcell_fast_1p32V_m40C.lib` | 1.32 V, −40 °C | none at the pin |
 
 The three library points are exactly 1.2 V −10 %, nominal and +10 %: the
-README supply range with no gap to bridge. The library's 1.5 V family corners
+README supply range on voltage. They are a diagonal of the voltage-temperature envelope: (1.08 V, −40 °C) and (1.32 V, 125 °C) are never evaluated, and the set assumes no temperature inversion and monotonic delay across the corners. That assumption is not verified here. The library's 1.5 V family corners
 (`*_1p50V_*`, `*_1p35V_*`, `*_1p65V_*`) are out of scope.
 
 **Rules while no corner has a macro view.** (1) No signoff Fmax or hold claim
@@ -554,7 +557,7 @@ constrained; 50 MHz stays open until a routed 20 ns STA closes.
 | Target | 50 MHz (20 ns) | setup and hold at slow, typical and fast | post-route | target; no result exists and none can until a macro Liberty does |
 | Stretch | 100 MHz (10 ns) | setup and hold at slow, typical and fast | post-route | stretch; must not drive architecture before the target closes |
 
-No fallback frequency is proposed: `README.md` gives a target and a stretch.
+No fallback frequency is proposed: `README.md` gives a target and a stretch. 50 and 100 MHz are carried from the origin and not re-derived for SG13G2; the sibling `gf180-riscv-soc` re-derived its row with a fallback, and this record diverges only because no SG13G2 STA exists yet to derive one from.
 `retarget/pdk/sg13g2.yml` carries `period: 10.0` as the flow's starting value,
 to be replaced with the achieved clock; it is not a spec figure. Nothing here
 is measured.

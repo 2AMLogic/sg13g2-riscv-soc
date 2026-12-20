@@ -30,7 +30,7 @@ new decision record there, not a restoration. `sg13g2-sram` is single-port.
 **The macro is early.** At the macro pin it has a GDS, a LEF, a socket
 descriptor and a supply spec. It has no Liberty, no Verilog model and no CDL.
 It is partly routed and not LVS-able: its pins are drawn but not connected.
-Its netlist carries a scalar `WEN` where its own spec defines `WEN[31:0]`
+Its netlist and LEF carry a scalar `WEN`; byte preservation is this SoC's requirement, and the provider's mask width is open
 (`2AMLogic/sg13g2-sram#126`).
 
 **The macro is large.** Its LEF outline is 417.88 × 616.395 µm, 0.2576 mm²,
@@ -258,7 +258,7 @@ pass, and this is a conflict between two rows, for ratification to settle.
 | Option for ratification | Effect |
 |---|---|
 | Keep 8 KiB; re-bound the area from a floorplan | the area row follows the layout. The origin took this shape on sky130: a 3.8 mm² die budget that P&R reports against, not a measured result |
-| Keep the bound; reduce the SRAM | 4 macros leave 0.17 mm² for logic, halo and power grid at this outline |
+| Keep the bound; reduce the SRAM | 4 macros leave 0.17 mm² for logic, halo and power grid at this outline. A 5 µm halo on four macros is about 0.04 mm² of that, before CVE2, a 32 kbit synthesized boot ROM and the power grid; no logic-area estimate exists yet, so feasibility is unproven |
 | Wait for a smaller macro | the macro's own record shows its outline growing while it is routed, 176,848 to 257,579 µm² |
 
 Until it is settled, no area result is claimed against row 6.
