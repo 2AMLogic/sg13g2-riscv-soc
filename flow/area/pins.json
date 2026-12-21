@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "spec_source": {
+    "repository": "2AMLogic/sg13g2-riscv-soc",
+    "pull_request": 9,
+    "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13",
+    "status": "proposed"
+  },
+  "repositories": {
+    "origin": {
+      "url": "2AMLogic/sky130-riscv-soc",
+      "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab"
+    },
+    "core": {
+      "url": "openhwgroup/cve2",
+      "commit": "d7f21568028a1114be663599bd42145dccf28928",
+      "file_list": "origin:reuse.lock.json, the openhwgroup/cve2 import"
+    },
+    "macro": {
+      "url": "2AMLogic/sg13g2-sram",
+      "commit": "ac268711f2e14d037813e2f638e1d40fde4fa1a8"
+    },
+    "pdk": {
+      "url": "IHP-GmbH/IHP-Open-PDK",
+      "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+      "release": "v0.3.0",
+      "variant": "ihp-sg13g2"
+    }
+  },
+  "files": [
+    {"repo": "origin", "role": "rtl", "path": "rtl/rst_sync.sv", "sha256": "4dce9a6ba45905a9569e2965beefe2d8ddac56d1e7a6c934ce09e28b92999f73"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/obi_xbar.sv", "sha256": "b6b0ad1a10b6b3a12314d92f0e3fe4116cfc2567aeeee7a9c49b5710c1c17563"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/boot_rom.sv", "sha256": "c916354996771d105d903205a49416d2cb56f2fe4f8643c226cdd3400a48ed0a"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/uart.sv", "sha256": "446c2cd6fb645688e14db650ea5fa64a205c36bf6ac215a56513646397b7d306"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/gpio.sv", "sha256": "a7800f53030b5699ba62e86da2f8e7b49c519bb53f7a3549f346fe158eb937e9"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/timer.sv", "sha256": "894cdf96da88cba81d9c14d32822cd33a547114699fc4e19d527a7087aa4c881"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/soc_fabric.sv", "sha256": "a2041aee25bab15aaf973842798a84b5ac18305536a44ee9b675f9d1b3706a1f"},
+    {"repo": "origin", "role": "rtl", "path": "rtl/soc_top.sv", "sha256": "64665a2dc88778cef7e207eb78ffce9d2a4f9770f396eac8be947fa0e75d01ee"},
+    {"repo": "origin", "role": "wrapper-standin", "path": "rtl/soc_sram_i.sv", "sha256": "b81749981c6d4d1edfdac965ed699adf570cbcd40a26d74b1eba897e4b7791a6"},
+    {"repo": "origin", "role": "rom-image-banner", "path": "firmware/soc/banner.hex", "sha256": "2011a7b95b82a11eee90026f30ad9061deb48e3e3e3062cfe861c0be1f5fa366"},
+    {"repo": "origin", "role": "rom-image-boot", "path": "firmware/boot/boot_rom.hex", "sha256": "e775e123d30f51545700f445ac3b56b2f9540ccdaf5616410c029a87714961b2"},
+    {"repo": "origin", "role": "core-lock", "path": "reuse.lock.json", "sha256": "f218ceeea54ed11f09a3325cb3336294de1fdfb3328b2c87ca857c52cfa73e10"},
+    {"repo": "origin", "role": "reference-convert", "path": "scripts/convert-cve2.sh", "sha256": "c2019952553730fd00b8721856cf771b58ccb9a6767aec20379a78b5e1553963"},
+    {"repo": "origin", "role": "reference-request", "path": "flow/soc/synth_request.json", "sha256": "9ccd658756f7e5fa209998c621d8a45c9fd8bc25bb082ce9e46021bdde8410ed"},
+    {"repo": "macro", "role": "macro-lef", "path": "layout/sram_256x32/macro.lef", "sha256": "f70241c171901be7c536614ea64c59b2061f7c3d0f9693b28ae4117add2a4907"},
+    {"repo": "pdk", "role": "liberty", "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib", "sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"},
+    {"repo": "pdk", "role": "tech-lef", "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef", "sha256": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080"},
+    {"repo": "pdk", "role": "cell-lef", "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef", "sha256": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0"}
+  ]
+}

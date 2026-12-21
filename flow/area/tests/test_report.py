@@ -1,0 +1,69 @@
+"""The Markdown report kept with a record."""
+
+import unittest
+
+from harness import measure, report
+from harness.floorplan import Grid
+from tests.support import TINY
+from tests.test_measure import TABLE
+
+CHECKS = [{"name": "the memories are black boxes", "ok": True, "detail": "2 instances"}]
+
+
+def sample_doc():
+    grid = Grid(TINY["site_w"], TINY["row_h"])
+    study = measure.study(TABLE, TINY["macro_w"], TINY["macro_h"], grid, bound_mm2=0.0038, at_most=8)
+    return {
+        "schema": 1,
+        "record": "20261221T000000Z-abcdef0",
+        "estimate": True,
+        "spec_source": {"pull_request": 9, "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13", "status": "proposed"},
+        "inputs": [],
+        "synthesis": {"runs": {}, "logic": {"total_um2": 1000.0, "blocks": []}},
+        "macro": {
+            "name": "macro",
+            "width_um": 10.0,
+            "height_um": 20.0,
+            "area_um2": 200.0,
+            "pins_by_edge": {"W": ["A"], "S": ["Q"]},
+            "obstructions": ["Metal1"],
+        },
+        "logic": {"total_um2": 1000.0, "blocks": [], "images": {}, "wrapper_standin_um2": 0.0},
+        "study": study,
+        "checks": CHECKS,
+        "ok": True,
+    }
+
+
+class RenderTest(unittest.TestCase):
+    def test_render(self):
+        text = report.render(sample_doc())
+        for needle in (
+            "# Area budget for the SRAM capacity and core area ruling",
+            "`20261221T000000Z-abcdef0`",
+            "estimate",
+            "PR #9",
+            "39e93f8",
+            "not ratified",
+            "mm²",
+            "Logic area",
+            "Floorplan",
+            "Assumed parameters",
+            "Sensitivity",
+            "Source",
+            "the memories are black boxes",
+            "eight banks",
+            "the largest capacity is 3 KiB",
+            "R0",
+        ):
+            self.assertIn(needle, text)
+        self.assertNotIn("{", text.split("## Assumed parameters")[1].split("## ")[0])
+
+    def test_numbers_use_a_fixed_precision(self):
+        self.assertEqual(report.mm2(1_234_567.0), "1.235")
+        self.assertEqual(report.mm2(2_060_632.0), "2.061")
+        self.assertEqual(report.num(1234.5678), "1,234.57")
+
+
+if __name__ == "__main__":
+    unittest.main()
