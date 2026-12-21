@@ -1,0 +1,26 @@
+uartmon 1 rv32imc
+> uartmon 1 rv32imc
+> hello, footprint
+> cbf43926
+> n=8 sum=31 min=1 max=9 avg=3
+> n=3 sum=0 min=1 max=4000000000 avg=0
+> err
+> err
+> out=00a4 in=5aa4
+> out=00a4 in=5aa4
+> err
+> ok
+> ok
+> ok
+~> log n=[0-9]+ dt=2 in=5aa[45] fill=[0-9]+
+~> up [0-9]+
+> err
+> err
+> err
+> err
+> err long
+> 414fa339
+> spaced   out
+~> rx=351 tx=[0-9]+ drop=0 err=0 lines=23 bad=8
+~ticks=[0-9]+
+bye
