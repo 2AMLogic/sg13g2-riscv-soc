@@ -67,8 +67,10 @@ until every file has verified.
    utilisation and a power ring, inside a 2:1 aspect limit; the smallest wins.
    The geometry checks confirm that macro halos and channels are mutually
    clear, that everything lies inside the core, that the standard-cell
-   region is clear of the array and holds the logic at the stated
-   utilisation, and that the area budget adds up to the core.
+   region is clear of the array and has enough complete placement sites at
+   the stated utilisation, and that the area budget adds up to the core.
+   Sites share a grid anchored at the inner box’s southwest corner. A site
+   spanning two free strips counts once if the strips cover it completely.
 5. **Study** (`harness/measure.py`, `harness/report.py`). The nominal
    floorplans, then each parameter moved alone across its range, and the two
    figures with their one-at-a-time sensitivity range. Every floorplan used for

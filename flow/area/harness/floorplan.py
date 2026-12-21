@@ -13,6 +13,7 @@ smallest core wins; a complete grid wins a tie, then the more square macro block
 
 import math
 from dataclasses import dataclass
+from itertools import pairwise
 
 UM2_PER_MM2 = 1e6
 EDGE_EPS_UM = 1e-9  # roundoff at a shared edge, well below the record precision of 0.0001 µm
@@ -62,6 +63,26 @@ class Rect:
         )
 
 
+def _gaps(start, stop, intervals):
+    """The parts of [start, stop] outside the union of the given intervals."""
+    for lo, hi in sorted(intervals):
+        if lo > start + EDGE_EPS_UM:
+            yield start, min(lo, stop)
+        start = max(start, hi)
+        if start >= stop:
+            return
+    if start < stop - EDGE_EPS_UM:
+        yield start, stop
+
+
+def _grid_floor(distance, pitch):
+    return math.floor((distance + EDGE_EPS_UM) / pitch)
+
+
+def _grid_ceil(distance, pitch):
+    return math.ceil((distance - EDGE_EPS_UM) / pitch)
+
+
 @dataclass(frozen=True)
 class Grid:
     """The standard-cell site and row the core is snapped up to."""
@@ -69,11 +90,38 @@ class Grid:
     site_w: float
     row_h: float
 
-    def snap_w(self, x):
-        return math.ceil((x - EDGE_EPS_UM) / self.site_w) * self.site_w
+    def __post_init__(self):
+        if min(self.site_w, self.row_h) <= 0:
+            raise ValueError("grid spacings must be positive")
 
-    def snap_h(self, y):
-        return math.ceil((y - EDGE_EPS_UM) / self.row_h) * self.row_h
+    @property
+    def site_area(self):
+        return self.site_w * self.row_h
+
+    def whole_sites(self, inner, regions):
+        """Count sites covered by the union, on the grid starting at the inner box's SW corner."""
+        rows = _grid_floor(inner.height, self.row_h)
+        edges = {inner.y0, inner.y1}
+        edges.update(y for r in regions for y in (r.y0, r.y1) if inner.y0 < y < inner.y1)
+        # A gap anywhere along a row's height makes that span unavailable for the whole row.
+        gaps_by_band = []
+        row_edges = {0, rows}
+        for south, north in pairwise(sorted(edges)):
+            if north - south <= EDGE_EPS_UM:
+                continue
+            spans = ((r.x0, r.x1) for r in regions if r.y0 <= south + EDGE_EPS_UM and r.y1 >= north - EDGE_EPS_UM)
+            first = _grid_floor(south - inner.y0, self.row_h)
+            end = min(rows, _grid_ceil(north - inner.y0, self.row_h))
+            gaps_by_band.append((first, end, list(_gaps(inner.x0, inner.x1, spans))))
+            row_edges.update((first, end))
+
+        sites = 0
+        for first, end in pairwise(sorted(row_edges)):
+            gaps = (gap for lo, hi, spans in gaps_by_band if lo <= first < hi for gap in spans)
+            for west, east in _gaps(inner.x0, inner.x1, gaps):
+                columns = _grid_floor(east - inner.x0, self.site_w) - _grid_ceil(west - inner.x0, self.site_w)
+                sites += (end - first) * max(0, columns)
+        return sites
 
 
 @dataclass(frozen=True)
@@ -138,6 +186,10 @@ class Floorplan:
         return sum(r.area for r in self.std_cells)
 
     @property
+    def placeable_sites(self) -> int:
+        return self.grid.whole_sites(self.inner, self.std_cells)
+
+    @property
     def keepout_area(self) -> float:
         return self.inner.area - self.std_area
 
@@ -168,7 +220,9 @@ class Floorplan:
 
     @property
     def utilisation(self) -> float:
-        return self.params.logic_um2 / self.std_area
+        if self.params.logic_um2 == 0:
+            return 0.0
+        return self.params.logic_um2 / (self.placeable_sites * self.grid.site_area)
 
     @property
     def aspect(self) -> float:
@@ -205,14 +259,14 @@ def arrangements(banks):
     return grids
 
 
-def _inner_dimensions(kw, kh, need, grid, ring, limit):
+def _inner_dimensions(kw, kh, required_sites, grid, ring, limit):
     """Minimise core area by trying each possible row count and its least feasible site count."""
-    if limit < 1 or min(grid.site_w, grid.row_h) <= 0:
-        raise ValueError("the aspect limit must be at least one and grid spacings must be positive")
+    if limit < 1:
+        raise ValueError("the aspect limit must be at least one")
     border = 2 * ring
-    # H must contain the block. W <= limit * H and W * H >= need also bound H below.
-    min_height = max(kh + border, (kw + border) / limit, math.sqrt(need / limit))
-    rows = max(1, math.ceil((min_height - border - EDGE_EPS_UM) / grid.row_h))
+    # H must contain the block. The aspect limit and required site area also bound H below.
+    min_height = max(kh + border, (kw + border) / limit, math.sqrt(required_sites * grid.site_area / limit))
+    rows = max(1, _grid_ceil(min_height - border, grid.row_h))
     best = None
     while True:
         ih = rows * grid.row_h
@@ -222,8 +276,9 @@ def _inner_dimensions(kw, kh, need, grid, ring, limit):
         min_width = max(kw + border, height / limit)
         if best is not None and height * min_width > best[0] + 1e-6:
             return best[2], best[3]
-        required = max(min_width - border, need / ih)
-        iw = max(grid.site_w, grid.snap_w(required))
+        cols_for_sites = (required_sites + rows - 1) // rows
+        cols = max(1, _grid_ceil(min_width - border, grid.site_w), cols_for_sites)
+        iw = cols * grid.site_w
         width = iw + border
         if width <= height * limit + EDGE_EPS_UM:
             candidate = (width * height, abs(width - height), iw, ih)
@@ -244,8 +299,16 @@ def arrange(params, macro_w, macro_h, grid, cols, rows):
     gap = 2 * halo + channel
     tile_w, tile_h = macro_w + gap, macro_h + gap
     kw, kh = (cols * tile_w, rows * tile_h) if banks else (0.0, 0.0)
-    need = params.logic_um2 / params.utilisation + banks * tile_w * tile_h
-    iw, ih = _inner_dimensions(kw, kh, need, grid, ring, limit)
+    # The array touches the north and west grid edges. Every site it clips is
+    # blocked, except for whole sites in the unused top of its last column.
+    array_cols = _grid_ceil(kw, grid.site_w)
+    blocked = array_cols * _grid_ceil(kh, grid.row_h)
+    if banks and empties:
+        freed_cols = array_cols - _grid_ceil((cols - 1) * tile_w, grid.site_w)
+        blocked -= freed_cols * _grid_floor(empties * tile_h, grid.row_h)
+    logic_sites = params.logic_um2 / (params.utilisation * grid.site_area)
+    logic_sites = math.ceil(math.nextafter(logic_sites, -math.inf))
+    iw, ih = _inner_dimensions(kw, kh, blocked + logic_sites, grid, ring, limit)
     core, inner = Rect(0, 0, iw + 2 * ring, ih + 2 * ring), Rect(ring, ring, iw + ring, ih + ring)
     if not banks:
         return Floorplan(params, grid, 1, 1, core, inner, (), (), None, None, (inner,))
@@ -324,30 +387,25 @@ def check(fp):
     if not clash:
         clash = next((f"{r}" for r in std if not fp.inner.contains(r)), "")
     add("the standard-cell region is clear of macros, halos and channels", not clash, clash)
+    sites = fp.placeable_sites
+    capacity = sites * fp.grid.site_area * p.utilisation
     add(
         "the standard-cell region holds the logic at the stated utilisation",
-        fp.std_area * p.utilisation >= p.logic_um2 - 1e-6,
-        f"{fp.std_area:.1f} um2 at {p.utilisation:.2f} holds {fp.std_area * p.utilisation:.1f} of "
-        f"{p.logic_um2:.1f} um2",
+        capacity >= p.logic_um2 - 1e-6,
+        f"{sites} whole sites at {p.utilisation:.2f} utilisation hold {capacity:.1f} of {p.logic_um2:.1f} um2",
     )
     add("the core is not below the sum of the macro outlines", fp.core.area >= fp.outline_area - 1e-6)
-    expected = Rect(0, 0, fp.inner.width + 2 * p.ring_um, fp.inner.height + 2 * p.ring_um)
-    same_box = all(
-        abs(a - b) <= 1e-3
-        for a, b in zip(
-            (fp.core.x0, fp.core.y0, fp.core.x1, fp.core.y1),
-            (expected.x0, expected.y0, expected.x1, expected.y1),
-            strict=True,
-        )
+    expected = fp.inner.expanded(p.ring_um)
+    add(
+        "the inner box is inset by the power ring on all four sides",
+        fp.core.contains(expected) and expected.contains(fp.core),
+        f"core {fp.core}, inner box plus {p.ring_um:g} um ring {expected}",
     )
-    closes = same_box and abs(fp.keepout_area - (fp.macro_area + fp.halo_area + fp.channel_area)) <= 1e-5 * max(
-        1.0, fp.inner.area
-    )
+    budget = expected.area - fp.inner.area + fp.std_area + fp.macro_area + fp.halo_area + fp.channel_area
     add(
         "the area budget adds up to the core",
-        closes,
-        f"keepout {fp.keepout_area:.3f} um2, macros + halos + channels "
-        f"{fp.macro_area + fp.halo_area + fp.channel_area:.3f} um2, core {fp.core}, expected {expected}",
+        abs(budget - fp.core.area) <= 1e-5 * max(1.0, fp.inner.area),
+        f"budget {budget:.3f} um2, core {fp.core.area:.3f} um2",
     )
     add(
         "the core is within the aspect limit",
@@ -395,7 +453,7 @@ def from_doc(doc, grid=None):
     )
     return Floorplan(
         params,
-        grid or Grid(0.005, 0.005),
+        grid or Grid(*doc["site_um"]),
         doc["cols"],
         doc["rows"],
         _rect([0, 0, doc["core"]["width_um"], doc["core"]["height_um"]]),

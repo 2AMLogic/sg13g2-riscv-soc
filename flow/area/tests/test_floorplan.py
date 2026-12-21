@@ -1,7 +1,9 @@
 """The floorplan model: construction, the mechanical checks, and the search for the largest bank count."""
 
+import json
 import unittest
 from dataclasses import replace
+from pathlib import Path
 
 from harness import floorplan
 from harness.floorplan import Grid, Params, Rect
@@ -100,27 +102,31 @@ class BuildTest(unittest.TestCase):
     def test_core_snaps_up_to_the_site_and_row_grid(self):
         fp = floorplan.build(Params(**TINY_PARAMS), TINY["macro_w"], TINY["macro_h"], Grid(0.48, 3.78))
         self.assertEqual((self.fp.keepout.width, self.fp.keepout.height), (fp.keepout.width, fp.keepout.height))
-        self.assertAlmostEqual(fp.inner.width, 123 * 0.48)
-        self.assertAlmostEqual(fp.inner.height, 15 * 3.78)
-        self.assertGreaterEqual(fp.inner.area, 1000.0 / 0.5 + fp.keepout_area)
+        self.assertAlmostEqual(fp.inner.width, 110 * 0.48)
+        self.assertAlmostEqual(fp.inner.height, 17 * 3.78)
+        self.assertEqual(fp.placeable_sites, 110 * 17 - 59 * 13)
+        self.assertGreaterEqual(fp.placeable_sites * fp.grid.site_area * 0.5, 1000.0)
 
     def test_area_matches_an_exhaustive_grid_search(self):
-        # Enumerate both dimensions independently of the builder. A legal 200 x 200 inner
+        # Enumerate both dimensions independently of the builder. A legal 201 x 200 inner
         # box bounds this toy problem; a longer side over 400 cannot win at aspect <= 2.
-        grid = Grid(2, 5)
+        grid = Grid(3, 5)
         for banks in (0, 1, 3, 4):
             with self.subTest(banks=banks):
                 params = replace(Params(**TINY_PARAMS), banks=banks)
                 cols, rows = (2, 2) if banks >= 3 else (1, 1)
                 tile_w, tile_h = 14, 24
                 min_w, min_h = (cols * tile_w, rows * tile_h) if banks else (0, 0)
+                # In sites the full block is 5 x 5 (one bank) or 10 x 10 (four).
+                # For three banks its top-right notch frees 5 columns in 4 full rows.
+                blocked_sites = {0: 0, 1: 25, 3: 80, 4: 100}[banks]
                 expected = min(
                     (iw + 6) * (ih + 6)
-                    for iw in range(2, 401, 2)
+                    for iw in range(3, 401, 3)
                     for ih in range(5, 401, 5)
                     if iw >= min_w
                     and ih >= min_h
-                    and iw * ih >= 2000 + banks * tile_w * tile_h
+                    and ((iw // 3) * (ih // 5) - blocked_sites) * 15 >= 2000
                     and max(iw + 6, ih + 6) <= 2 * min(iw + 6, ih + 6)
                 )
                 fp = floorplan.arrange(params, 10, 20, grid, cols, rows)
@@ -175,7 +181,7 @@ class CheckTest(unittest.TestCase):
 
     def test_a_built_floorplan_passes_every_check(self):
         outcome = results(self.fp)
-        self.assertEqual(len(outcome), 11)
+        self.assertEqual(len(outcome), 12)
         self.assertEqual([n for n, ok in outcome.items() if not ok], [])
         self.assertTrue(self.fp.ok)
 
@@ -199,6 +205,29 @@ class CheckTest(unittest.TestCase):
         moved = (replace(self.fp.macros[0], x=200.0), *self.fp.macros[1:])
         outcome = results(replace(self.fp, macros=moved))
         self.assertFalse(outcome["every macro, halo and channel lies inside the core"])
+
+    def test_previous_eight_bank_record_has_too_few_complete_sites(self):
+        records = Path(__file__).resolve().parents[3] / "verification/records/area"
+        doc = json.loads((records / "20261221T221603Z-ed6673c/area.json").read_text())
+        fp = floorplan.from_doc(doc["study"]["nominal"]["eight"], Grid(*doc["tech"]["site_um"]))
+        self.assertEqual(fp.placeable_sites, 128 * 3702 + 337 * 53)
+        self.assertFalse(results(fp)["the standard-cell region holds the logic at the stated utilisation"])
+
+    def test_splitting_the_free_region_through_sites_preserves_capacity(self):
+        fp = tiny(banks=0)
+        a = fp.inner
+        std = (Rect(a.x0, a.y0, 8.5, 11.5), Rect(a.x0, 11.5, 8.5, a.y1), Rect(8.5, a.y0, a.x1, a.y1))
+        self.assertEqual(replace(fp, std_cells=std).placeable_sites, 40 * 50)
+        self.assertEqual(replace(fp, std_cells=std[:2]).placeable_sites, 5 * 50)
+
+    def test_translating_inner_and_cell_region_outside_core_fails(self):
+        fp = tiny(banks=0)
+        for dx, dy in ((1000, 0), (0, 1000), (-1000, 0), (0, -1000)):
+            with self.subTest(dx=dx, dy=dy):
+                a = fp.inner
+                shifted = Rect(a.x0 + dx, a.y0 + dy, a.x1 + dx, a.y1 + dy)
+                outcome = results(replace(fp, inner=shifted, std_cells=(shifted,)))
+                self.assertFalse(outcome["the inner box is inset by the power ring on all four sides"])
 
     def test_too_little_logic_area_fails(self):
         outcome = results(replace(self.fp, params=replace(self.fp.params, logic_um2=5000.0)))

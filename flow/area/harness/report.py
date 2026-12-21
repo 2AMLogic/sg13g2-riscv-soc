@@ -278,7 +278,7 @@ def render(doc):
         "A core is the smallest box that holds the bank array, its halos and channels and the logic at the "
         "stated utilisation inside a "
         "power ring of the stated width. The standard-cell region is everything inside the ring that the array "
-        "does not take."
+        "does not take. Capacity and utilisation use complete placement sites in the union of the free strips."
     )
     add("")
     add("### Core area by bank count, nominal parameters")
@@ -310,10 +310,15 @@ def render(doc):
         add(
             f"- Area: macros {mm2(areas['macros'] * UM2_PER_MM2)}, halos {mm2(areas['halos'] * UM2_PER_MM2)}, "
             f"channels {mm2(areas['channels'] * UM2_PER_MM2)}, standard-cell region "
-            f"{mm2(areas['std_region'] * UM2_PER_MM2)} "
-            f"at {fp['utilisation'] * 100:.1f} % utilisation, ring {mm2(areas['ring'] * UM2_PER_MM2)}; sum "
+            f"{mm2(areas['std_region'] * UM2_PER_MM2)}, ring {mm2(areas['ring'] * UM2_PER_MM2)}; sum "
             f"{mm2(areas['core'] * UM2_PER_MM2)} mm²."
         )
+        if "placeable_sites" in fp:
+            site_w, row_h = fp["site_um"]
+            add(
+                f"- The standard-cell region contains {fp['placeable_sites']:,} complete {site_w:g} × {row_h:g} µm "
+                f"placement sites. The mapped logic uses {fp['utilisation'] * 100:.1f} % of their area."
+            )
         inner = fp["inner"]
         box = fp.get("array_box")
         if box:

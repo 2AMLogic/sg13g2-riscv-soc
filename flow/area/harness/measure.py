@@ -176,6 +176,8 @@ def to_doc(fp):
         "channels": [_rect(r) for r in fp.channels],
         "unused_slot": _rect(fp.empty),
         "std_cells": [_rect(r) for r in fp.std_cells],
+        "site_um": [fp.grid.site_w, fp.grid.row_h],
+        "placeable_sites": fp.placeable_sites,
         "areas_mm2": {
             "macros": fp.macro_area / UM2_PER_MM2,
             "halos": fp.halo_area / UM2_PER_MM2,

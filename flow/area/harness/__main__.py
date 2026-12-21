@@ -260,6 +260,7 @@ def cmd_check(args):
     with open(os.path.join(record, "area.json")) as fh:
         recorded = json.load(fh)
     study = recorded["study"]
+    grid = floorplan.Grid(*recorded["tech"]["site_um"])
     plans = [
         ("eight banks", study["nominal"]["eight"]),
         (f"{study['nominal']['largest_banks']} banks under the bound", study["nominal"]["largest"]),
@@ -268,11 +269,11 @@ def cmd_check(args):
         plans.append(("eight banks with the wrapper stand-in", study["with_wrapper_standin"]["eight"]))
     bad = 0
     for name, doc in plans:
-        fp = floorplan.from_doc(doc)
+        fp = floorplan.from_doc(doc, grid)
         failed = [c.name for c in floorplan.check(fp) if not c.ok]
         print(f"{name}: " + ("every check passes" if not failed else "FAILED " + ", ".join(failed)))
         bad += bool(failed)
-    fp = floorplan.from_doc(study["nominal"]["eight"])
+    fp = floorplan.from_doc(study["nominal"]["eight"], grid)
     if len(fp.macros) >= 2:
         moved = list(fp.macros)
         moved[0] = replace(moved[0], x=moved[1].x, y=moved[1].y)
