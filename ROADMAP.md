@@ -54,15 +54,26 @@ generated snapshot of the tracker, not direction.
 
 ## Next
 
-3. **Pin the SoC RTL and cocotb firmware boot suite, and wire the SRAM macro
-   wrapper** (#3, blocked on #2). Boot, banked-SRAM read-modify-write, UART,
-   SPI, GPIO and timer-interrupt tests in CI, with `scripts/reuse-check.py` and
-   `retarget/retarget.py check` passing. #3 notes that the upstream SoC has
-   8-bit GPIO and no SPI, so the 16-bit GPIO and SPI master in the target table
-   are local work whose reuse or divergence must be recorded.
-4. **Ratify the specification.** Ratification is a merged PR with EE and market
-   reviews on its final head and the operator's ratification
-   ([`CLAUDE.md`](CLAUDE.md)). It waits on the area decision above.
+3. **Ratify the specification and confirm the SRAM write interface.** After
+   the area decision, #2 needs EE and market reviews on the final PR head,
+   operator ratification and a merged PR ([`CLAUDE.md`](CLAUDE.md)). The
+   wrapper also depends on [sg13g2-sram#126](https://github.com/2AMLogic/sg13g2-sram/issues/126)
+   to settle whether the macro write enable is scalar or per-bit. Once that
+   issue lands, recheck the required Verilog and Liberty views at the selected
+   SRAM revision.
+4. **Pin the SoC RTL and firmware suite, then integrate the banked SRAM
+   wrapper** ([issue #3](https://github.com/2AMLogic/sg13g2-riscv-soc/issues/3)).
+   Use the ratified memory map and porting contract. Verify that byte writes
+   through the wrapper preserve the other bytes in the addressed word.
+
+   The shared SoC currently has 8-bit GPIO and no SPI master. Pending
+   ratification, PR #9 proposes widening GPIO to 16 bits and adding the SPI
+   master in `2AMLogic/sky130-riscv-soc`, then updating this port's RTL pin
+   ([proposed decision 4](https://github.com/2AMLogic/sg13g2-riscv-soc/blob/39e93f85d59cb97b48c39233f0c9aba31ef9dc13/spec/decision-records/0001-sg13g2-sram-and-pdk-porting.md#L145-L149)).
+   This port integrates the peripherals and records their reuse or divergence.
+   Its cocotb regression must cover boot, banked SRAM read-modify-write,
+   16-bit GPIO loopback, SPI transfers, UART and timer interrupts. CI must
+   also pass `scripts/reuse-check.py` and `retarget/retarget.py check`.
 
 ## Later
 
@@ -88,7 +99,7 @@ Physical implementation, tracked by parent #4 and staged by artifact handoff:
 | PR #9 (spec, `Status: proposed`) | Requested changes, and the operator hold on the PR |
 | #10 area vs capacity | An operator ruling; then a dimensioned floorplan and a separate decision record (#10) |
 | Spec ratification | #10, then EE and market reviews and the operator |
-| #3 | #2 |
+| #3 RTL and SRAM wrapper | Ratified #2 memory map and porting contract, plus the write-enable decision in [sg13g2-sram#126](https://github.com/2AMLogic/sg13g2-sram/issues/126) and a recheck of the required Verilog and Liberty views |
 | #5 | #3 |
 | #6 | #5, and a verified tap/endcap/strap `power` block ([`flow/README.md`](flow/README.md)) |
 | #7 | #6 |
