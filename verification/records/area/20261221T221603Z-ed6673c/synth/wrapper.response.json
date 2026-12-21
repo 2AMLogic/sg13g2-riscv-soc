@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "engine_version": "0.67+post",
+ "hdl_toplevel": "soc_sram_i",
+ "parameters": {
+  "AW": 11,
+  "USE_PORT1": 0
+ },
+ "defines": {
+  "SOC_SRAM_MACRO": null
+ },
+ "instance_count": 97,
+ "area_um2": 1954.1088,
+ "sequential_area_um2": 97.9776,
+ "cells_without_area": [
+  "sky130_sram_2kbyte_1rw1r_32x512_8"
+ ],
+ "blackbox_modules": [
+  "sky130_sram_2kbyte_1rw1r_32x512_8"
+ ],
+ "macro_instance_counts_by_type": {
+  "sky130_sram_2kbyte_1rw1r_32x512_8": 4
+ },
+ "macro_instance_count": 4,
+ "memory_mapping": {
+  "status": "none_detected",
+  "reason": null,
+  "modules": [],
+  "script_path": {
+   "path": null,
+   "scope": "external"
+  }
+ },
+ "structural": {
+  "latches": 0,
+  "expected_latches": 0,
+  "unexpected_latches": 0,
+  "comb_loops": 0,
+  "multi_driven": 0,
+  "has_critical": false
+ },
+ "warnings": {
+  "total": 1,
+  "by_category": {
+   "macro_area_excluded": 1
+  },
+  "representatives": [
+   {
+    "category": "macro_area_excluded",
+    "count": 1,
+    "text": "area_um2 excludes the hard macro(s) sky130_sram_2kbyte_1rw1r_32x512_8: the standard-cell liberty stat -liberty was handed has no area for them. sky130_sram_2kbyte_1rw1r_32x512_8 has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+   }
+  ]
+ },
+ "latch_map": {
+  "mapped": {
+   "negative": {
+    "cell": "sg13g2_dllrq_1",
+    "enable": "GATE_N",
+    "data": "D",
+    "q": "Q"
+   }
+  },
+  "validated": true,
+  "techmap_path": {
+   "path": null,
+   "scope": "external"
+  }
+ },
+ "cell_exclusions": {
+  "mode": "additive",
+  "requested": [],
+  "library_defaults": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "effective": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "validated": null,
+  "engine_supports_dont_use": true
+ },
+ "netlist_sha256": "6776493f2cb896558852fa5c556e55f4628bd57759e05d50a6e0ab95ea7e0063",
+ "instance_counts_by_type": {
+  "sg13g2_buf_16": 4,
+  "sg13g2_buf_2": 2,
+  "sg13g2_buf_4": 1,
+  "sg13g2_buf_8": 1,
+  "sg13g2_dfrbpq_1": 2,
+  "sg13g2_mux2_1": 2,
+  "sg13g2_mux4_1": 32,
+  "sg13g2_nand2_1": 2,
+  "sg13g2_nand2b_1": 2,
+  "sg13g2_nor2_1": 1,
+  "sg13g2_nor2b_1": 2,
+  "sg13g2_tiehi": 6,
+  "sg13g2_tielo": 36,
+  "sky130_sram_2kbyte_1rw1r_32x512_8": 4
+ },
+ "provenance": {
+  "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+  "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+  "klayout_version": "0.30.14"
+ },
+ "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "version": "fetched:0.3.0",
+  "source": "--pdk-root flag"
+ },
+ "sv_frontend": {
+  "route": "sv2v",
+  "sv2v_version": "sv2v v0.0.13"
+ },
+ "netlist_sha256_file": "6776493f2cb896558852fa5c556e55f4628bd57759e05d50a6e0ab95ea7e0063"
+}
