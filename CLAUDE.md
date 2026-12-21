@@ -35,6 +35,12 @@ designed and verified by AI agents — a **digital-retarget** block.
 
 Pin and retarget the verified Ibex/CVE2 + OBI crossbar + peripheral integration RTL and `cocotb` firmware boot suite from `2AMLogic/sky130-riscv-soc` and `2AMLogic/gf180-riscv-soc` (`REUSE.md`), pairing it with IHP SG13G2 `sg13g2_stdcell` P&R/DRC/LVS flows from `2AMLogic/sg13g2-sram` and `2AMLogic/sg13g2-noc`.
 
+## Direction
+
+Where this project is going, and what is next, is in [`ROADMAP.md`](ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
+
 <!-- BEGIN LOOM ORCHESTRATION -->
 This repository uses [Loom](https://github.com/2AMLogic/loom) for AI-powered development orchestration — see the Loom repository for the full guide (roles, labels, worktrees, configuration). When installed, Loom also writes a locally-substituted copy of that guide to `.loom/CLAUDE.md`.
 
