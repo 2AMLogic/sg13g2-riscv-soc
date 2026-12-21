@@ -1,0 +1,199 @@
+{
+ "status": "ok",
+ "engine_version": "0.67+post",
+ "hdl_toplevel": "soc_top",
+ "parameters": {
+  "ISRAM_AW": 10,
+  "DSRAM_AW": 10,
+  "ISRAM_1RW": 1
+ },
+ "defines": {
+  "SOC_ROM_HEX": "flow/build/area/inputs/origin/firmware/soc/banner.hex",
+  "SYNTHESIS": null
+ },
+ "instance_count": 23095,
+ "area_um2": 357606.144,
+ "sequential_area_um2": 137756.5056,
+ "cells_without_area": [
+  "soc_sram_i"
+ ],
+ "blackbox_modules": [
+  "soc_sram_i"
+ ],
+ "macro_instance_counts_by_type": {
+  "soc_sram_i": 2
+ },
+ "macro_instance_count": 2,
+ "memory_mapping": {
+  "status": "mixed",
+  "reason": null,
+  "modules": [
+   {
+    "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+    "status": "optimized_away",
+    "elaborated_memories": 1,
+    "elaborated_memory_bits": 32,
+    "pre_lowering_memories": 0,
+    "final_memories": 0
+   },
+   {
+    "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+    "status": "lowered_to_logic",
+    "elaborated_memories": 1,
+    "elaborated_memory_bits": 64,
+    "pre_lowering_memories": 1,
+    "final_memories": 0
+   },
+   {
+    "module": "boot_rom",
+    "status": "lowered_to_logic",
+    "elaborated_memories": 1,
+    "elaborated_memory_bits": 32768,
+    "pre_lowering_memories": 1,
+    "final_memories": 0
+   }
+  ],
+  "script_path": {
+   "path": null,
+   "scope": "external"
+  }
+ },
+ "structural": {
+  "latches": 0,
+  "expected_latches": 0,
+  "unexpected_latches": 0,
+  "comb_loops": 0,
+  "multi_driven": 0,
+  "has_critical": false
+ },
+ "warnings": {
+  "total": 18,
+  "by_category": {
+   "latch_inferred": 7,
+   "macro_area_excluded": 1,
+   "other": 10
+  },
+  "representatives": [
+   {
+    "category": "latch_inferred",
+    "count": 7,
+    "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$flow/build/area/tmpo4eo1115/synth_soc_banner/.klt/synthesize/soc_top/soc_top_sv2v.v:1915$333': $auto$proc_dlatch.cc:547:proc_dlatch$10834"
+   },
+   {
+    "category": "macro_area_excluded",
+    "count": 1,
+    "text": "area_um2 excludes the hard macro(s) soc_sram_i: the standard-cell liberty stat -liberty was handed has no area for them. soc_sram_i has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+   },
+   {
+    "category": "other",
+    "count": 10,
+    "text": "Replacing memory \\pmp_addr_rdata with list of registers. See flow/build/area/tmpo4eo1115/synth_soc_banner/.klt/synthesize/soc_top/soc_top_sv2v.v:3448"
+   }
+  ]
+ },
+ "latch_map": {
+  "mapped": {
+   "negative": {
+    "cell": "sg13g2_dllrq_1",
+    "enable": "GATE_N",
+    "data": "D",
+    "q": "Q"
+   }
+  },
+  "validated": true,
+  "techmap_path": {
+   "path": null,
+   "scope": "external"
+  }
+ },
+ "cell_exclusions": {
+  "mode": "additive",
+  "requested": [],
+  "library_defaults": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "effective": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "validated": null,
+  "engine_supports_dont_use": true
+ },
+ "netlist_sha256": "05ffc35e5c493a3096f03ec9a5e80fa5ef51f7e8e583027e05696a32bf675aba",
+ "instance_counts_by_type": {
+  "sg13g2_a21o_1": 513,
+  "sg13g2_a21o_2": 1,
+  "sg13g2_a21oi_1": 1489,
+  "sg13g2_a21oi_2": 11,
+  "sg13g2_a221oi_1": 387,
+  "sg13g2_a22oi_1": 1760,
+  "sg13g2_and2_1": 476,
+  "sg13g2_and2_2": 2,
+  "sg13g2_and3_1": 42,
+  "sg13g2_and3_2": 2,
+  "sg13g2_and4_1": 97,
+  "sg13g2_and4_2": 14,
+  "sg13g2_buf_1": 1019,
+  "sg13g2_buf_16": 49,
+  "sg13g2_buf_2": 227,
+  "sg13g2_buf_4": 59,
+  "sg13g2_buf_8": 58,
+  "sg13g2_dfrbpq_1": 2812,
+  "sg13g2_dllrq_1": 1,
+  "sg13g2_inv_1": 996,
+  "sg13g2_inv_2": 2,
+  "sg13g2_inv_4": 1,
+  "sg13g2_mux2_1": 2480,
+  "sg13g2_mux2_2": 72,
+  "sg13g2_mux4_1": 259,
+  "sg13g2_nand2_1": 1928,
+  "sg13g2_nand2_2": 8,
+  "sg13g2_nand2b_1": 404,
+  "sg13g2_nand2b_2": 3,
+  "sg13g2_nand3_1": 401,
+  "sg13g2_nand3b_1": 43,
+  "sg13g2_nand4_1": 277,
+  "sg13g2_nor2_1": 1155,
+  "sg13g2_nor2_2": 20,
+  "sg13g2_nor2b_1": 376,
+  "sg13g2_nor2b_2": 7,
+  "sg13g2_nor3_1": 245,
+  "sg13g2_nor3_2": 25,
+  "sg13g2_nor4_1": 101,
+  "sg13g2_nor4_2": 95,
+  "sg13g2_o21ai_1": 1940,
+  "sg13g2_or2_1": 221,
+  "sg13g2_or2_2": 2,
+  "sg13g2_or3_1": 105,
+  "sg13g2_or3_2": 5,
+  "sg13g2_or4_1": 28,
+  "sg13g2_tiehi": 43,
+  "sg13g2_tielo": 1794,
+  "sg13g2_xnor2_1": 685,
+  "sg13g2_xor2_1": 353,
+  "soc_sram_i": 2
+ },
+ "provenance": {
+  "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+  "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+  "klayout_version": "0.30.14"
+ },
+ "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+ "pdk": {
+  "name": "ihp-sg13g2",
+  "version": "fetched:0.3.0",
+  "source": "--pdk-root flag"
+ },
+ "sv_frontend": {
+  "route": "sv2v",
+  "sv2v_version": "sv2v v0.0.13"
+ },
+ "netlist_sha256_file": "05ffc35e5c493a3096f03ec9a5e80fa5ef51f7e8e583027e05696a32bf675aba"
+}
