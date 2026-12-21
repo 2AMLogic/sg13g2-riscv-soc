@@ -58,7 +58,7 @@ CONFIGS = {
     "baseline": Config("baseline", "-Os", (), "the measured workload"),
     "O0": Config("O0", "-O0", (), "limit check: the same source unoptimized", ("isram",)),
     "log512": Config(
-        "log512", "-Os", ("LOG_DEPTH=512u",), "limit check: the sample log deepened from 32 to 512 entries", ("dsram",)
+        "log512", "-Os", ("LOG_DEPTH=512u",), "limit check: the sample log deepened to 512 entries", ("dsram",)
     ),
 }
 
