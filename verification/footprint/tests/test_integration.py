@@ -216,6 +216,15 @@ class EndToEnd(unittest.TestCase):
         self.assertRegex(summary, r"O0 +Instruction SRAM \d+/4096 \(OVERFLOW by \d+\)")
         self.assertRegex(summary, r"log512 .*Data SRAM \d+/4096 \(OVERFLOW by \d+\)")
 
+    def test_report_of_a_fresh_measurement_restates_no_workload_constant(self):
+        text = report.render(self.doc)
+        base = self.results["baseline"]
+        static = base["regions"]["dsram"]["static"]
+        self.assertEqual(base["simulation"]["static_bytes_touched"], static)
+        self.assertIn(f"{static:,} of the {static:,} bytes of static data", text)
+        for restated in ("64 and 128 bytes", "32-entry", "Ten commands", "from 32 to 512"):
+            self.assertNotIn(restated, text)
+
     def test_decoder_agrees_with_objdump_on_every_instruction(self):
         compared = set()
         for name in ("baseline", "O0"):

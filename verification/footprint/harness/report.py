@@ -49,6 +49,55 @@ def _summary_table(result):
     return lines
 
 
+FIRMWARE = "verification/footprint/firmware"
+STIMULUS = "verification/footprint/stimulus"
+
+
+def _source(doc, path):
+    """A measured source file by repository path, linked at the recorded commit when that identifies it."""
+    url, commit = doc.get("source_url"), doc.get("source_commit")
+    if doc.get("source_tree_dirty") is False and url and commit:
+        return f"[`{path}`]({url}/blob/{commit}/{path})"
+    return f"`{path}`"
+
+
+def _sources(doc):
+    """Where the measured firmware is, said as firmly as the document knows.
+
+    Only a clean tree lets the commit identify the sources. With uncommitted
+    changes the per-file hashes do; a document that does not say gets no claim.
+    """
+    firmware, commit = f"`{FIRMWARE}/`", doc["source_commit"]
+    if doc.get("source_tree_dirty") is False:
+        if doc.get("source_url"):
+            firmware = f"[{firmware}]({doc['source_url']}/tree/{commit}/{FIRMWARE}/)"
+        return f"The sources measured are {firmware} at commit `{commit[:12]}`, which holds them as measured."
+    if doc.get("source_tree_dirty"):
+        return (
+            f"The sources measured are {firmware} as the working tree held them: commit `{commit[:12]}` with "
+            f"uncommitted changes under `verification/footprint`, so that commit does not identify them. "
+            f"The per-file hashes in [`footprint.json`](footprint.json) do."
+        )
+    return f"The sources measured are {firmware}, workload revision `{doc['workload']['digest'][:12]}`."
+
+
+def _measured_at(doc):
+    commit = doc["source_commit"]
+    if doc.get("source_tree_dirty"):
+        return (
+            f"Measured at commit `{commit}` with uncommitted changes under `verification/footprint`, so the "
+            f"commit alone does not identify what was measured."
+        )
+    return f"Measured at commit `{commit}`."
+
+
+def _static_touched(sim, dsram):
+    """The most static bytes any one run read or wrote, out of the static extent the accounting measured."""
+    touched, static = sim["static_bytes_touched"], dsram["static"]
+    share = f" ({_percent(touched, static)})" if static else ""
+    return f"{_n(touched)} of the {_n(static)} bytes of static data{share}"
+
+
 def render(doc):
     base = doc["results"]["baseline"]
     isram, dsram = base["regions"]["isram"], base["regions"]["dsram"]
@@ -95,18 +144,13 @@ def render(doc):
     add("## Workload")
     add("")
     add(
-        "`uartmon` is a line-oriented UART command monitor "
-        "([`verification/footprint/firmware/`](../../../footprint/firmware/)):"
+        f"`{workload['name']}` is a line-oriented UART command monitor: its UART traffic is interrupt-driven "
+        "and ring-buffered, and a periodic machine-timer interrupt fills a sample log and toggles a GPIO "
+        "heartbeat. Its buffer sizes, log depth and command set are in the sources named next; this report "
+        "does not restate them."
     )
     add("")
-    add("- UART receive and transmit are interrupt-driven through ring buffers (64 and 128 bytes).")
-    add("- A machine-timer interrupt ticks at 1 kHz, re-arming the 64-bit compare value each time.")
-    add("- The timer interrupt toggles a GPIO heartbeat and appends to a 32-entry sample log.")
-    add(
-        "- Ten commands: version, echo, CRC-32, integer statistics, GPIO, uptime, timed wait, log, "
-        "settings and quit. Numbers are parsed and printed in decimal and in hexadecimal."
-    )
-    add("- Its settings are initialized data, so the image carries a `.data` load image.")
+    add(_sources(doc))
     add("")
     add(
         "It is new local firmware written for this measurement. It is separate from the origin's boot and "
@@ -121,7 +165,7 @@ def render(doc):
     add(f"- Compile flags: `{' '.join(base['config']['cflags'])}`.")
     add(
         f"- Link flags: `{' '.join(base['config']['ldflags'])}`, with "
-        f"[`link.ld`](../../../footprint/firmware/link.ld). No C library and no libgcc are linked."
+        f"{_source(doc, f'{FIRMWARE}/link.ld')}. No C library and no libgcc are linked."
     )
     add(
         f"- ELF sha256 `{base['elf_sha256']}`; the linker map is [`baseline.map`](baseline.map). The map "
@@ -134,7 +178,7 @@ def render(doc):
     add("## Input and completion condition")
     add("")
     add(
-        f"- Input: [`session.txt`](../../../footprint/stimulus/session.txt), sha256 "
+        f"- Input: {_source(doc, f'{STIMULUS}/session.txt')}, sha256 "
         f"`{workload['session_sha256'][:16]}…`: {workload['session_lines']} command lines in "
         f"{workload['session_bursts']} bursts, {workload['session_bytes']} bytes, sent at the UART's reset "
         f"rate (115,200 baud at 50 MHz). Lines of a burst arrive back to back; the next burst waits for the "
@@ -147,7 +191,7 @@ def render(doc):
     )
     add(
         "- Completion: the program counter reaches `_halt` after `quit`, with the UART idle, the "
-        "transcript equal to [`session.expect`](../../../footprint/stimulus/session.expect), no byte "
+        f"transcript equal to {_source(doc, f'{STIMULUS}/session.expect')}, no byte "
         "dropped, and the tick count the workload prints agreeing with the timer interrupts delivered."
     )
     add(
@@ -235,8 +279,8 @@ def render(doc):
     add("")
     add(
         f"The workload uses none: every data SRAM access in every run fell inside a linker-managed section "
-        f"or the stack ({base['fixed_address']['stray_bytes_touched']} bytes elsewhere), and all "
-        f"{sim['static_bytes_touched']} bytes of static data were touched."
+        f"or the stack ({base['fixed_address']['stray_bytes_touched']} bytes elsewhere). The most any one of "
+        f"the {len(sim['phases'])} runs read or wrote is {_static_touched(sim, dsram)}."
     )
     add("")
     add(
@@ -255,7 +299,7 @@ def render(doc):
     add(
         f"{rom['used']} bytes of {_n(rom['available'])}. The proposed spec has no loader yet (its open "
         f"item 8), so the harness preloads the instruction SRAM the way a loader would and "
-        f"[`rom_stub.S`](../../../footprint/firmware/rom_stub.S) only jumps to the entry at "
+        f"{_source(doc, f'{FIRMWARE}/rom_stub.S')} only jumps to the entry at "
         f"`0x1000_0080`. A real loader will be larger; it lives in the ROM and takes nothing from either "
         f"SRAM. The origin pads every ROM image to 1,024 words, 4,096 bytes, whatever it holds "
         f"(`firmware/build-image.sh` at `2AMLogic/sky130-riscv-soc` `e0a4e18`), so the length of an image "
@@ -355,7 +399,7 @@ def render(doc):
     add("```")
     add("")
     add(
-        f"Measured at commit `{doc['source_commit']}`. Source hashes, tool versions and the exact commands "
+        f"{_measured_at(doc)} Source hashes, tool versions and the exact commands "
         f"are in [`provenance.json`](provenance.json); every number above is in "
         f"[`footprint.json`](footprint.json)."
     )

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 STIMULUS = os.path.join(HERE, "stimulus")
 RECORDS = os.path.join(REPO, "verification", "records", "footprint")
 SCHEMA = 1
+SOURCE_TREE = "verification/footprint"
+GITHUB_REMOTE = re.compile(r"(?:https://(?:[^@/]+@)?|git@)github\.com[/:](.+?)(?:\.git)?/?")
 
 EXIT_CHECKS_FAILED = 1
 EXIT_NO_TOOLCHAIN = 2
@@ -30,6 +33,19 @@ def _read(path):
 def _git(*args):
     done = subprocess.run(("git", "-C", REPO, *args), capture_output=True, text=True, check=False)
     return done.stdout.strip() if done.returncode == 0 else None
+
+
+def _tree_dirty():
+    """Whether the measured tree differs from HEAD: True, False, or None when git cannot tell."""
+    status = _git("status", "--porcelain", "--", SOURCE_TREE)
+    return None if status is None else bool(status)
+
+
+def _source_url():
+    """The web URL of the GitHub repository ``origin`` names, or None when it is not one."""
+    remote = _git("remote", "get-url", "origin")
+    found = GITHUB_REMOTE.fullmatch(remote) if remote else None
+    return f"https://github.com/{found.group(1)}" if found else None
 
 
 def run_measurement(out_dir, prefix, phase_count, record_id="unrecorded"):
@@ -54,6 +70,8 @@ def run_measurement(out_dir, prefix, phase_count, record_id="unrecorded"):
         "schema": SCHEMA,
         "record": record_id,
         "source_commit": _git("rev-parse", "HEAD"),
+        "source_tree_dirty": _tree_dirty(),
+        "source_url": _source_url(),
         "workload": {
             "name": "uartmon",
             "digest": build.workload_digest(hashes),
@@ -103,7 +121,7 @@ def cmd_measure(args):
 
 def cmd_record(args):
     prefix = _require_toolchain()
-    dirty = _git("status", "--porcelain", "--", "verification/footprint")
+    dirty = _git("status", "--porcelain", "--", SOURCE_TREE)
     if dirty and not args.allow_dirty:
         print(
             "verification/footprint has uncommitted changes; a record names the commit it measured:\n" + dirty,
