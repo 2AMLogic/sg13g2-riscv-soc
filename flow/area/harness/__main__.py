@@ -136,18 +136,18 @@ def summary(doc):
     largest = estimates["largest_capacity_kib"]
     lines = [
         f"logic area: {report.num(doc['logic']['total_um2'])} um2 of sg13g2_stdcell "
-        f"({doc['logic']['instance_count']:,} cells)",
+        f"({doc['logic']['instance_count']:,} total instances including the black boxes)",
         f"eight banks: core {eight['nominal']:.3f} mm² (estimate; {eight['low']:.3f} to {eight['high']:.3f} "
-        "across the ranges)",
+        "varying one parameter at a time)",
         f"under {doc['study']['bound_mm2']:.2f} mm²: {largest['nominal']} KiB in {largest['nominal']} banks (estimate; "
-        f"{largest['low']} to {largest['high']} across the ranges)",
+        f"{largest['low']} to {largest['high']} varying one parameter at a time)",
         f"checks: {sum(c['ok'] for c in doc['checks'])} of {len(doc['checks'])} passed",
     ]
     return "\n".join(lines)
 
 
-def cmd_fetch(_args):
-    tools = _require_tools(os.environ.get("PDK_ROOT"))
+def cmd_fetch(args):
+    tools = _require_tools(args.pdk_root or os.environ.get("PDK_ROOT"))
     records = _fetch(os.environ.get("AREA_SIBLINGS_ROOT") or os.path.dirname(REPO), tools["pdk_root"])
     print(f"fetched {len(records)} pinned files into {os.path.relpath(INPUTS, REPO)}; every sha256 matched")
     return 0

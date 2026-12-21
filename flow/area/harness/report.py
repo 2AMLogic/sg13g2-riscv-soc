@@ -73,6 +73,8 @@ def render(doc):
 
     add("## The two estimates")
     add("")
+    add("Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.")
+    add("")
     out.extend(
         _table(
             ("Figure", "Low", "Nominal", "High", "Unit"),
@@ -101,7 +103,7 @@ def render(doc):
         f"{core_area['nominal'] / bound:.2f} times the {bound:.2f} mm² row, and "
         f"{core_area['nominal'] / study['outline_eight_mm2']:.2f} times the {study['outline_eight_mm2']:.4f} mm² "
         "of the eight macro outlines alone. "
-        f"Across the parameter ranges the figure runs from {mm2(core_area['low'] * UM2_PER_MM2)} to "
+        f"Varying one parameter at a time, the figure runs from {mm2(core_area['low'] * UM2_PER_MM2)} to "
         f"{mm2(core_area['high'] * UM2_PER_MM2)} mm²."
     )
     no_banks = nominal["core_by_banks"].get("0")
@@ -121,7 +123,7 @@ def render(doc):
             if next_area is not None
             else ""
         )
-        + f"Across the parameter ranges the answer runs from {capacity['low']} to {capacity['high']} banks."
+        + f"Varying one parameter at a time, the answer runs from {capacity['low']} to {capacity['high']} banks."
     )
     add("")
 
@@ -154,8 +156,10 @@ def render(doc):
     runs = (doc.get("synthesis") or {}).get("runs") or {}
     soc = (runs.get("soc_banner") or {}).get("response") or {}
     add(
-        f"- **Total: {num(logic['total_um2'])} µm² of `sg13g2_stdcell`, {logic.get('instance_count', 0):,} "
-        "cells**, of which "
+        f"- **Total: {num(logic['total_um2'])} µm² of `sg13g2_stdcell` in "
+        f"{soc['instance_count'] - soc['macro_instance_count']:,} standard cells** "
+        f"({soc['instance_count']:,} instances including {soc['macro_instance_count']} black boxes). "
+        "Of the cell area, "
         f"{num(logic.get('sequential_um2', 0.0))} µm² are flip-flops and latches. Mapped with `klt synthesize` "
         f"(Yosys {soc.get('engine_version', '?')}) at corner `typ_1p20V_25C`, Liberty sha256 "
         f"`{(soc.get('deck_sha256') or '?')[:16]}`."

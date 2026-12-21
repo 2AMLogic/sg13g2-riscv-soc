@@ -190,25 +190,45 @@ def to_doc(fp):
     }
 
 
+def _floorplan_check(label, plans):
+    failures = []
+    for fp in plans:
+        for result in floorplan.check(fp):
+            if not result.ok:
+                failures.append(f"{fp.banks} banks: {result.name} ({result.detail})")
+    return {
+        "name": f"{label}: every floorplan passes its geometry checks",
+        "ok": not failures,
+        "detail": ", ".join(failures) if failures else f"{len(plans)} floorplans",
+    }
+
+
 def study(table, macro_w, macro_h, grid, bound_mm2=BOUND_MM2, at_most=AT_MOST):
     """Floorplans at the nominal parameters, then with one parameter moved at a time."""
     base = nominal_params(table, banks=0)
     args = (macro_w, macro_h, grid)
 
-    def eight(params):
-        return floorplan.build(replace(params, banks=EIGHT), *args)
+    cases = {}
+    checks = []
 
-    def largest(params):
-        return floorplan.largest_under(
-            bound_mm2 * UM2_PER_MM2, lambda n: replace(params, banks=n), *args, at_most=at_most
-        )
+    def evaluate(params, label):
+        if params not in cases:
+            plans = [floorplan.build(replace(params, banks=n), *args) for n in range(at_most + 1)]
+            largest = floorplan.largest_fitting(plans, bound_mm2 * UM2_PER_MM2)
+            bank_areas = {str(fp.banks): fp.core.area / UM2_PER_MM2 for fp in plans}
+            if EIGHT > at_most:
+                plans.append(floorplan.build(replace(params, banks=EIGHT), *args))
+            eight = next(fp for fp in plans if fp.params.banks == EIGHT)
+            checks.append(_floorplan_check(label, plans))
+            cases[params] = eight, largest, bank_areas
+        return cases[params]
 
-    nominal_eight, nominal_largest = eight(base), largest(base)
+    nominal_eight, nominal_largest, by_banks = evaluate(base, "nominal")
     rows = []
     for p in table:
         for level, value in (("low", p.low), ("nominal", p.nominal), ("high", p.high)):
             params = replace(base, **{p.key: value})
-            e, found = eight(params), largest(params)
+            e, found, _ = evaluate(params, f"{p.label} ({level})")
             rows.append(
                 {
                     "parameter": p.key,
@@ -232,11 +252,10 @@ def study(table, macro_w, macro_h, grid, bound_mm2=BOUND_MM2, at_most=AT_MOST):
             "eight": to_doc(nominal_eight),
             "largest": to_doc(nominal_largest),
             "largest_banks": nominal_largest.banks,
-            "core_by_banks": {
-                str(n): floorplan.build(replace(base, banks=n), *args).core.area / UM2_PER_MM2
-                for n in range(at_most + 1)
-            },
+            "core_by_banks": by_banks,
         },
+        "floorplan_checks": checks,
+        "sensitivity_method": "one parameter at a time; all others nominal",
         "sensitivity": rows,
         "controls": controls(macro_w, macro_h, replace(base, banks=EIGHT), grid),
         "estimates": {
@@ -259,7 +278,7 @@ def controls(macro_w, macro_h, params, grid):
         (
             "two overlapping macros",
             "no two macro outlines overlap",
-            replace(fp, macros=(replace(fp.macros[0], y=fp.macros[1].y), *fp.macros[1:])),
+            replace(fp, macros=(replace(fp.macros[0], x=fp.macros[1].x, y=fp.macros[1].y), *fp.macros[1:])),
         ),
         (
             "a macro outside the core",
@@ -492,6 +511,7 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
         track_pitch=tech.layers["Metal3"].pitch if tech.layers["Metal3"].pitch == tech.layers["Metal5"].pitch else None,
     )
     results = study(table, macro.width, macro.height, grid)
+    checks.extend(results["floorplan_checks"])
     for control in results["controls"]:
         check(f"the floorplan check rejects {control['name']}", control["ok"], ", ".join(control["rejected"]))
     eight_fp = floorplan.build(
@@ -500,6 +520,7 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
         macro.height,
         grid,
     )
+    checks.append(_floorplan_check("wrapper stand-in", [eight_fp]))
     results["with_wrapper_standin"] = {"logic_um2": images["banner"]["soc_um2"] + 2 * glue, "eight": to_doc(eight_fp)}
 
     def blocks(tree):
@@ -605,6 +626,7 @@ def compare(recorded, fresh):
         {k: v["soc_um2"] for k, v in fresh["logic"]["images"].items()},
     )
     differ("wrapper stand-in", recorded["logic"]["wrapper_standin_um2"], fresh["logic"]["wrapper_standin_um2"])
+    differ("headline estimates", recorded["study"].get("estimates"), fresh["study"]["estimates"])
     differ("eight-bank core", recorded["study"]["nominal"]["eight"]["core"], fresh["study"]["nominal"]["eight"]["core"])
     differ(
         "largest bank count", recorded["study"]["nominal"]["largest_banks"], fresh["study"]["nominal"]["largest_banks"]

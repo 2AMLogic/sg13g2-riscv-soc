@@ -3,7 +3,7 @@
 Estimates the two figures the SRAM capacity ruling needs (#10): the minimum
 core area at eight banks of the pinned `sg13g2-sram` macro, and the largest
 capacity whose core stays under the `1.20 mm²` row of the target table. Both
-are estimates from pinned inputs, one synthesis and a floorplan model. Nothing
+are estimates from pinned inputs, logic synthesis and a floorplan model. Nothing
 here is placed, routed or measured, and no row of the target table changes.
 
 Records are under [`verification/records/area/`](../../verification/records/area/).
@@ -65,13 +65,14 @@ until every file has verified.
    halo on its two pin edges. For each arrangement the core is the smallest
    box on the site and row grid that holds the array, the logic at the stated
    utilisation and a power ring, inside a 2:1 aspect limit; the smallest wins.
-   Ten mechanical checks confirm that no two macros, halos or channels
-   overlap, that everything lies inside the core, that the standard-cell
+   The geometry checks confirm that macro halos and channels are mutually
+   clear, that everything lies inside the core, that the standard-cell
    region is clear of the array and holds the logic at the stated
    utilisation, and that the area budget adds up to the core.
 5. **Study** (`harness/measure.py`, `harness/report.py`). The nominal
    floorplans, then each parameter moved alone across its range, and the two
-   figures with their range. The floorplan checks are also run on floorplans
+   figures with their one-at-a-time sensitivity range. Every floorplan used for
+   a table or estimate must pass. The checks are also run on floorplans
    built to fail, and each must be rejected for its own reason.
 
 ## Running it
@@ -96,7 +97,7 @@ reproduces the same figures on the same tools. `measure` and `record` exit 1
 when a check fails; `record` then writes nothing. `check` exits 1 when a
 committed floorplan fails a check or an overlapping one is not rejected.
 
-Synthesis runs one `klt synthesize` at a time, five in all, about two minutes
+Synthesis runs one `klt synthesize` at a time, four in all, about two minutes
 in total. Scratch goes under `flow/build/area/`, which is git-ignored.
 
 ## Limits of the method

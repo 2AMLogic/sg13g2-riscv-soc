@@ -3,6 +3,7 @@
 import json
 import unittest
 from dataclasses import replace
+from unittest.mock import patch
 
 from harness import floorplan, measure
 from harness.floorplan import Grid, Params
@@ -71,6 +72,22 @@ class StudyTest(unittest.TestCase):
                     walk(value)
 
         walk(self.study)
+
+    def test_invalid_intermediate_floorplan_fails_the_study_checks(self):
+        build = floorplan.build
+
+        def damaged(params, *args):
+            fp = build(params, *args)
+            if params.banks == 5 and params.utilisation == 0.6:
+                return replace(fp, std_cells=())
+            return fp
+
+        with patch.object(floorplan, "build", damaged):
+            study = measure.study(TABLE, 10, 20, self.grid, bound_mm2=0.0038, at_most=8)
+        failures = [c for c in study["floorplan_checks"] if not c["ok"]]
+        self.assertEqual(len(failures), 1)
+        self.assertIn("5 banks", failures[0]["detail"])
+        self.assertIn("standard-cell region holds the logic", failures[0]["detail"])
 
     def test_sweep_moves_one_parameter_at_a_time(self):
         rows = self.study["sensitivity"]

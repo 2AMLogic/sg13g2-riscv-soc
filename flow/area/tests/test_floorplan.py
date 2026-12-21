@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from harness import floorplan
 from harness.floorplan import Grid, Params, Rect
-from tests.support import TINY, TINY_PARAMS, tiny_core
+from tests.support import TINY, TINY_PARAMS
 
 GRID = Grid(TINY["site_w"], TINY["row_h"])
 
@@ -41,22 +41,22 @@ class BuildTest(unittest.TestCase):
         # Two columns of two: a single tall column is outside the 2:1 aspect limit, one row of four ties on
         # area and loses the tie-break on the squareness of the macro block.
         self.assertEqual((self.fp.cols, self.fp.rows), (2, 2))
-        self.assertEqual(self.fp.core, Rect(0, 0, 64, 64))
-        self.assertEqual(self.fp.core_um2, 4096.0)
-        self.assertEqual(self.fp.inner, Rect(3, 3, 61, 61))
-        self.assertEqual(self.fp.keepout, Rect(3, 13, 31, 61))
+        self.assertEqual(self.fp.core, Rect(0, 0, 60, 68))
+        self.assertEqual(self.fp.core_um2, 4080.0)
+        self.assertEqual(self.fp.inner, Rect(3, 3, 57, 65))
+        self.assertEqual(self.fp.keepout, Rect(3, 17, 31, 65))
 
     def test_every_macro_has_an_origin_and_an_orientation(self):
         self.assertEqual(
             [(m.name, m.x, m.y, m.orientation) for m in self.fp.macros],
             [
-                ("bank0", 6.0, 16.0, "R0"),
-                ("bank1", 6.0, 40.0, "R0"),
-                ("bank2", 20.0, 16.0, "R0"),
-                ("bank3", 20.0, 40.0, "R0"),
+                ("bank0", 6.0, 20.0, "R0"),
+                ("bank1", 6.0, 44.0, "R0"),
+                ("bank2", 20.0, 20.0, "R0"),
+                ("bank3", 20.0, 44.0, "R0"),
             ],
         )
-        self.assertEqual(self.fp.macro_rect("bank1"), Rect(6, 40, 16, 60))
+        self.assertEqual(self.fp.macro_rect("bank1"), Rect(6, 44, 16, 64))
 
     def test_gaps_between_outlines(self):
         # gap = halo + channel + halo
@@ -64,33 +64,33 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.fp.macros[1].y - self.fp.macro_rect("bank0").y1, 4.0)
 
     def test_halos_and_channels(self):
-        self.assertEqual(self.fp.halo_rect("bank0"), Rect(5, 15, 17, 37))
+        self.assertEqual(self.fp.halo_rect("bank0"), Rect(5, 19, 17, 41))
         self.assertEqual(
             sorted(self.fp.channels),
             sorted(
                 [
-                    Rect(3, 13, 5, 37),
-                    Rect(5, 13, 17, 15),
-                    Rect(3, 37, 5, 61),
-                    Rect(5, 37, 17, 39),
-                    Rect(17, 13, 19, 37),
-                    Rect(19, 13, 31, 15),
-                    Rect(17, 37, 19, 61),
-                    Rect(19, 37, 31, 39),
+                    Rect(3, 17, 5, 41),
+                    Rect(5, 17, 17, 19),
+                    Rect(3, 41, 5, 65),
+                    Rect(5, 41, 17, 43),
+                    Rect(17, 17, 19, 41),
+                    Rect(19, 17, 31, 19),
+                    Rect(17, 41, 19, 65),
+                    Rect(19, 41, 31, 43),
                 ]
             ),
         )
 
     def test_standard_cell_region_and_utilisation(self):
-        self.assertEqual(self.fp.std_cells, (Rect(31, 3, 61, 61), Rect(3, 3, 31, 13)))
-        self.assertEqual(self.fp.std_area, 2020.0)
-        self.assertAlmostEqual(self.fp.utilisation, 1000.0 / 2020.0)
+        self.assertEqual(self.fp.std_cells, (Rect(31, 3, 57, 65), Rect(3, 3, 31, 17)))
+        self.assertEqual(self.fp.std_area, 2004.0)
+        self.assertAlmostEqual(self.fp.utilisation, 1000.0 / 2004.0)
 
     def test_the_budget_adds_up_to_the_core(self):
         self.assertAlmostEqual(self.fp.ring_area + self.fp.keepout_area + self.fp.std_area, self.fp.core_um2)
         self.assertAlmostEqual(self.fp.macro_area, 4 * 10 * 20)
         self.assertAlmostEqual(self.fp.halo_area + self.fp.channel_area + self.fp.macro_area, self.fp.keepout_area)
-        self.assertAlmostEqual(self.fp.ring_area, 64 * 64 - 58 * 58)
+        self.assertAlmostEqual(self.fp.ring_area, 60 * 68 - 54 * 62)
 
     def test_banks_split_between_the_two_memories(self):
         self.assertEqual(self.fp.sides, {"isram": ["bank0", "bank1"], "dsram": ["bank2", "bank3"]})
@@ -100,23 +100,46 @@ class BuildTest(unittest.TestCase):
     def test_core_snaps_up_to_the_site_and_row_grid(self):
         fp = floorplan.build(Params(**TINY_PARAMS), TINY["macro_w"], TINY["macro_h"], Grid(0.48, 3.78))
         self.assertEqual((self.fp.keepout.width, self.fp.keepout.height), (fp.keepout.width, fp.keepout.height))
-        self.assertAlmostEqual(fp.inner.width, 121 * 0.48)
-        self.assertAlmostEqual(fp.inner.height, 16 * 3.78)
+        self.assertAlmostEqual(fp.inner.width, 123 * 0.48)
+        self.assertAlmostEqual(fp.inner.height, 15 * 3.78)
         self.assertGreaterEqual(fp.inner.area, 1000.0 / 0.5 + fp.keepout_area)
+
+    def test_area_matches_an_exhaustive_grid_search(self):
+        # Enumerate both dimensions independently of the builder. A legal 200 x 200 inner
+        # box bounds this toy problem; a longer side over 400 cannot win at aspect <= 2.
+        grid = Grid(2, 5)
+        for banks in (0, 1, 3, 4):
+            with self.subTest(banks=banks):
+                params = replace(Params(**TINY_PARAMS), banks=banks)
+                cols, rows = (2, 2) if banks >= 3 else (1, 1)
+                tile_w, tile_h = 14, 24
+                min_w, min_h = (cols * tile_w, rows * tile_h) if banks else (0, 0)
+                expected = min(
+                    (iw + 6) * (ih + 6)
+                    for iw in range(2, 401, 2)
+                    for ih in range(5, 401, 5)
+                    if iw >= min_w
+                    and ih >= min_h
+                    and iw * ih >= 2000 + banks * tile_w * tile_h
+                    and max(iw + 6, ih + 6) <= 2 * min(iw + 6, ih + 6)
+                )
+                fp = floorplan.arrange(params, 10, 20, grid, cols, rows)
+                self.assertEqual(fp.core.area, expected)
+                self.assertTrue(fp.ok)
 
     def test_no_banks_leaves_the_whole_core_to_logic(self):
         fp = tiny(banks=0)
         self.assertEqual(fp.macros, ())
-        self.assertEqual(fp.std_cells, (Rect(3, 3, 48, 48),))
-        self.assertEqual(fp.core_um2, 2601.0)
+        self.assertEqual(fp.std_cells, (Rect(3, 3, 43, 53),))
+        self.assertEqual(fp.core_um2, 2576.0)
         self.assertTrue(all(results(fp).values()))
 
     def test_an_unused_grid_slot_stays_placeable(self):
         params = replace(Params(**TINY_PARAMS), banks=5)
         fp = floorplan.arrange(params, TINY["macro_w"], TINY["macro_h"], GRID, cols=2, rows=3)
         # Five banks in a 2 x 3 grid: the top slot of the east column is free for standard cells.
-        self.assertEqual(fp.empty, Rect(17, 51, 31, 75))
-        self.assertIn(Rect(17, 51, 31, 75), fp.std_cells)
+        self.assertEqual(fp.empty, Rect(17, 59, 31, 83))
+        self.assertIn(Rect(17, 59, 31, 83), fp.std_cells)
         self.assertAlmostEqual(fp.keepout_area + fp.std_area, fp.inner.area)
         self.assertTrue(all(results(fp).values()), results(fp))
         self.assertAlmostEqual(fp.keepout_area, 6 * (10 + 4) * (20 + 4) - (10 + 4) * (20 + 4))
@@ -152,7 +175,7 @@ class CheckTest(unittest.TestCase):
 
     def test_a_built_floorplan_passes_every_check(self):
         outcome = results(self.fp)
-        self.assertEqual(len(outcome), 10)
+        self.assertEqual(len(outcome), 11)
         self.assertEqual([n for n, ok in outcome.items() if not ok], [])
         self.assertTrue(self.fp.ok)
 
@@ -161,6 +184,16 @@ class CheckTest(unittest.TestCase):
         outcome = results(replace(self.fp, macros=moved))
         self.assertFalse(outcome["no two macro outlines overlap"])
         self.assertFalse(outcome["no two halos overlap"])
+
+    def test_bank_entering_its_west_channel_fails(self):
+        moved = (replace(self.fp.macros[0], x=self.fp.macros[0].x - 1.5), *self.fp.macros[1:])
+        self.assertFalse(results(replace(self.fp, macros=moved))["routing channels are clear of macro halos"])
+
+    def test_shared_channel_edges_at_record_precision(self):
+        channel = Rect(2630, 0, 2637.28, 10)
+        self.assertFalse(channel.intersects(Rect(2637.2799999999997, 0, 2640, 10)))
+        self.assertTrue(channel.intersects(Rect(2637.2799, 0, 2640, 10)))
+        self.assertTrue(channel.contains(Rect(2632, 0, 2637.2800000000002, 10)))
 
     def test_a_macro_outside_the_core_fails(self):
         moved = (replace(self.fp.macros[0], x=200.0), *self.fp.macros[1:])
@@ -185,7 +218,7 @@ class CheckTest(unittest.TestCase):
         )
 
     def test_a_shrunk_core_fails_the_budget(self):
-        outcome = results(replace(self.fp, core=Rect(0, 0, 63, 64)))
+        outcome = results(replace(self.fp, core=Rect(0, 0, 59, 68)))
         self.assertFalse(outcome["the area budget adds up to the core"])
 
     def test_outline_sum_is_reported_and_the_core_is_never_below_it(self):
@@ -201,23 +234,23 @@ class SearchTest(unittest.TestCase):
         return floorplan.build(self.params(banks), TINY["macro_w"], TINY["macro_h"], GRID)
 
     def test_core_area_is_figured_by_hand(self):
-        self.assertEqual(self.build(1).core_um2, tiny_core(1, cols=1, rows=1)[2])
-        self.assertEqual(self.build(4).core_um2, tiny_core(4)[2])
-        self.assertEqual(self.build(2).core_um2, tiny_core(2, cols=2, rows=1)[2])
+        self.assertEqual(self.build(1).core_um2, 51 * 58)
+        self.assertEqual(self.build(4).core_um2, 60 * 68)
+        self.assertEqual(self.build(2).core_um2, 53 * 63)
 
     def test_core_area_grows_with_every_bank(self):
         areas = [self.build(n).core_um2 for n in range(0, 7)]
         self.assertEqual(areas, sorted(areas))
         self.assertEqual(len(set(areas)), len(areas))
-        self.assertEqual(areas, [2601.0, 3025.0, 3364.0, 3721.0, 4096.0, 4484.0, 4836.0])
+        self.assertEqual(areas, [2576.0, 2958.0, 3339.0, 3705.0, 4080.0, 4453.0, 4818.0])
 
     def test_largest_bank_count_under_a_bound(self):
         three = self.build(3)
         self.assertEqual((three.cols, three.rows), (3, 1))
         found = floorplan.largest_under(3800.0, self.params, TINY["macro_w"], TINY["macro_h"], GRID)
         self.assertEqual(found.banks, 3)
-        self.assertEqual(found.core_um2, 3721.0)
-        self.assertEqual(floorplan.largest_under(3000.0, self.params, TINY["macro_w"], TINY["macro_h"], GRID).banks, 0)
+        self.assertEqual(found.core_um2, 3705.0)
+        self.assertEqual(floorplan.largest_under(2900.0, self.params, TINY["macro_w"], TINY["macro_h"], GRID).banks, 0)
         self.assertEqual(
             floorplan.largest_under(1e9, self.params, TINY["macro_w"], TINY["macro_h"], GRID, at_most=9).banks, 9
         )

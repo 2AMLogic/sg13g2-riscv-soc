@@ -7,8 +7,7 @@ the array is boxed by halo + channel on the west and south and by halo on the ea
 the box inside the power ring is the standard-cell region.
 
 For a given arrangement the core is the smallest one that holds the logic at the stated utilisation
-inside the aspect limit and the power ring: square when a square holds everything, otherwise stretched to
-the block and, where the limit forces it, carrying wasted standard-cell area. Among arrangements the
+inside the aspect limit and the power ring, with inner dimensions on the site and row grid. Among arrangements the
 smallest core wins; a complete grid wins a tie, then the more square macro block.
 """
 
@@ -16,6 +15,7 @@ import math
 from dataclasses import dataclass
 
 UM2_PER_MM2 = 1e6
+EDGE_EPS_UM = 1e-9  # roundoff at a shared edge, well below the record precision of 0.0001 µm
 
 
 @dataclass(frozen=True, order=True)
@@ -48,10 +48,18 @@ class Rect:
 
     def intersects(self, other):
         """True when the two share positive area; sharing an edge is not an overlap."""
-        return self.x0 < other.x1 and other.x0 < self.x1 and self.y0 < other.y1 and other.y0 < self.y1
+        return (
+            min(self.x1, other.x1) - max(self.x0, other.x0) > EDGE_EPS_UM
+            and min(self.y1, other.y1) - max(self.y0, other.y0) > EDGE_EPS_UM
+        )
 
     def contains(self, other):
-        return self.x0 <= other.x0 and other.x1 <= self.x1 and self.y0 <= other.y0 and other.y1 <= self.y1
+        return (
+            self.x0 - other.x0 <= EDGE_EPS_UM
+            and other.x1 - self.x1 <= EDGE_EPS_UM
+            and self.y0 - other.y0 <= EDGE_EPS_UM
+            and other.y1 - self.y1 <= EDGE_EPS_UM
+        )
 
 
 @dataclass(frozen=True)
@@ -61,15 +69,11 @@ class Grid:
     site_w: float
     row_h: float
 
-    @staticmethod
-    def _snap(x, step):
-        return math.ceil(x / step * (1 - 1e-12) - 1e-9) * step
-
     def snap_w(self, x):
-        return self._snap(x, self.site_w)
+        return math.ceil((x - EDGE_EPS_UM) / self.site_w) * self.site_w
 
     def snap_h(self, y):
-        return self._snap(y, self.row_h)
+        return math.ceil((y - EDGE_EPS_UM) / self.row_h) * self.row_h
 
 
 @dataclass(frozen=True)
@@ -201,6 +205,33 @@ def arrangements(banks):
     return grids
 
 
+def _inner_dimensions(kw, kh, need, grid, ring, limit):
+    """Minimise core area by trying each possible row count and its least feasible site count."""
+    if limit < 1 or min(grid.site_w, grid.row_h) <= 0:
+        raise ValueError("the aspect limit must be at least one and grid spacings must be positive")
+    border = 2 * ring
+    # H must contain the block. W <= limit * H and W * H >= need also bound H below.
+    min_height = max(kh + border, (kw + border) / limit, math.sqrt(need / limit))
+    rows = max(1, math.ceil((min_height - border - EDGE_EPS_UM) / grid.row_h))
+    best = None
+    while True:
+        ih = rows * grid.row_h
+        height = ih + border
+        # Width must contain the block and satisfy H <= limit * W. This lower bound on
+        # area increases with every remaining row, even if the logic needs less width.
+        min_width = max(kw + border, height / limit)
+        if best is not None and height * min_width > best[0] + 1e-6:
+            return best[2], best[3]
+        required = max(min_width - border, need / ih)
+        iw = max(grid.site_w, grid.snap_w(required))
+        width = iw + border
+        if width <= height * limit + EDGE_EPS_UM:
+            candidate = (width * height, abs(width - height), iw, ih)
+            if best is None or candidate < best:
+                best = candidate
+        rows += 1
+
+
 def arrange(params, macro_w, macro_h, grid, cols, rows):
     """The smallest core on the grid for one arrangement of banks."""
     channel, ring, limit = params.channel_um, params.ring_um, params.max_aspect
@@ -209,49 +240,16 @@ def arrange(params, macro_w, macro_h, grid, cols, rows):
     if cols < 1 or rows < 1 or (banks and not 0 <= empties < rows):
         raise ValueError(f"a {cols} x {rows} grid cannot hold {banks} banks")
 
-    place = params.logic_um2 / params.utilisation
-    if banks == 0:
-        iw, ih = grid.snap_w(math.sqrt(place)), grid.snap_h(math.sqrt(place))
-        core, inner = Rect(0, 0, iw + 2 * ring, ih + 2 * ring), Rect(ring, ring, iw + ring, ih + ring)
-        return Floorplan(params, grid, 1, 1, core, inner, (), (), None, None, (inner,))
-
     halo = params.halo_um
     gap = 2 * halo + channel
-    kw = cols * macro_w + (cols - 1) * gap + 2 * halo + channel
-    kh = rows * macro_h + (rows - 1) * gap + 2 * halo + channel
-    free = empties * (macro_w + 2 * halo + channel) * (macro_h + 2 * halo + channel)
-    need = place + kw * kh - free  # the least inner area with nothing wasted
-
-    # The smallest core is square when that holds the block, the logic and the aspect limit. Otherwise it
-    # is the best of: the block's own width with whatever height the logic needs (or the limit allows), the
-    # block's own height likewise, or a core on the aspect limit with nothing wasted.
-    w0, h0 = kw + 2 * ring, kh + 2 * ring
-    reach = ring * (limit + 1) + math.sqrt(max(0.0, ring * ring * (limit + 1) ** 2 - limit * (4 * ring * ring - need)))
-    slim = reach / limit
-    candidates = (
-        (math.sqrt(need) + 2 * ring, math.sqrt(need) + 2 * ring),
-        (w0, max(h0, need / kw + 2 * ring, w0 / limit)),
-        (max(w0, need / kh + 2 * ring, h0 / limit), h0),
-        (slim, limit * slim),
-        (limit * slim, slim),
-    )
-    feasible = [
-        (w, h)
-        for w, h in candidates
-        if w0 - 1e-9 <= w and h0 - 1e-9 <= h and w <= limit * h + 1e-9 and h <= limit * w + 1e-9
-    ]
-    width, height = min(feasible, key=lambda wh: wh[0] * wh[1])
-    iw, ih = grid.snap_w(width - 2 * ring), grid.snap_h(height - 2 * ring)
-    for _ in range(4):  # snapping up may tip a core sitting on the aspect limit over it
-        w, h = iw + 2 * ring, ih + 2 * ring
-        if h > limit * w + 1e-9:
-            iw = grid.snap_w(h / limit - 2 * ring)
-        elif w > limit * h + 1e-9:
-            ih = grid.snap_h(w / limit - 2 * ring)
-        else:
-            break
-
+    tile_w, tile_h = macro_w + gap, macro_h + gap
+    kw, kh = (cols * tile_w, rows * tile_h) if banks else (0.0, 0.0)
+    need = params.logic_um2 / params.utilisation + banks * tile_w * tile_h
+    iw, ih = _inner_dimensions(kw, kh, need, grid, ring, limit)
     core, inner = Rect(0, 0, iw + 2 * ring, ih + 2 * ring), Rect(ring, ring, iw + ring, ih + ring)
+    if not banks:
+        return Floorplan(params, grid, 1, 1, core, inner, (), (), None, None, (inner,))
+
     keepout = Rect(ring, ring + ih - kh, ring + kw, ring + ih)
     ax, ay = ring + halo + channel, keepout.y0 + halo + channel
 
@@ -318,6 +316,8 @@ def check(fp):
     add("no two macro outlines overlap", not _first_overlap(macros), _first_overlap(macros))
     add("no two halos overlap", not _first_overlap(halos), _first_overlap(halos))
     add("no two channels overlap", not _first_overlap(channels), _first_overlap(channels))
+    crossing = next((f"{c} overlaps {h}" for c in channels for h in halos if c.intersects(h)), "")
+    add("routing channels are clear of macro halos", not crossing, crossing)
     outside = [f"{r}" for r in occupied if not fp.inner.contains(r)]
     add("every macro, halo and channel lies inside the core", not outside, ", ".join(outside))
     clash = _first_overlap(std) or next((f"{r}" for r in std if any(r.intersects(o) for o in occupied)), "")
@@ -359,9 +359,15 @@ def check(fp):
 
 def largest_under(bound_um2, params_for, macro_w, macro_h, grid, at_most=32):
     """The floorplan with the most banks whose core stays under `bound_um2` (zero banks when none does)."""
-    best = build(params_for(0), macro_w, macro_h, grid)
-    for banks in range(best.banks + 1, at_most + 1):
-        fp = build(params_for(banks), macro_w, macro_h, grid)
+    plans = (build(params_for(n), macro_w, macro_h, grid) for n in range(at_most + 1))
+    return largest_fitting(plans, bound_um2)
+
+
+def largest_fitting(plans, bound_um2):
+    """Select from plans in increasing bank count, starting with the zero-bank fallback."""
+    plans = iter(plans)
+    best = next(plans)
+    for fp in plans:
         if fp.core.area <= bound_um2 + 1e-6:
             best = fp
     return best

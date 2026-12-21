@@ -1,6 +1,7 @@
 """The Markdown report kept with a record."""
 
 import unittest
+from copy import deepcopy
 
 from harness import measure, report
 from harness.floorplan import Grid
@@ -50,6 +51,7 @@ class RenderTest(unittest.TestCase):
             "Floorplan",
             "Assumed parameters",
             "Sensitivity",
+            "one-at-a-time sensitivity",
             "Source",
             "the memories are black boxes",
             "eight banks",
@@ -58,6 +60,16 @@ class RenderTest(unittest.TestCase):
         ):
             self.assertIn(needle, text)
         self.assertNotIn("{", text.split("## Assumed parameters")[1].split("## ")[0])
+
+    def test_verify_detects_each_changed_headline_value(self):
+        original = sample_doc()
+        self.assertEqual(measure.compare(original, original), [])
+        for key in ("eight_banks_core_mm2", "largest_capacity_kib"):
+            for level in ("low", "nominal", "high"):
+                with self.subTest(key=key, level=level):
+                    edited = deepcopy(original)
+                    edited["study"]["estimates"][key][level] += 1
+                    self.assertTrue(measure.compare(edited, original))
 
     def test_numbers_use_a_fixed_precision(self):
         self.assertEqual(report.mm2(1_234_567.0), "1.235")

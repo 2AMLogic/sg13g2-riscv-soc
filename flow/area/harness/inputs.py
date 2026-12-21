@@ -217,7 +217,9 @@ def resolve(pins, out_dir, siblings_root=None, pdk_root=None):
 
     if os.path.exists(out_dir):
         raise InputsError(f"{out_dir} already exists; remove it first")
-    staging = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(out_dir)) or ".")
+    parent = os.path.dirname(os.path.abspath(out_dir))
+    os.makedirs(parent, exist_ok=True)
+    staging = tempfile.mkdtemp(dir=parent)
     try:
         for target, data in staged.items():
             path = os.path.join(staging, os.path.relpath(target, os.path.abspath(out_dir)))

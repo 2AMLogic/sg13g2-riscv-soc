@@ -50,7 +50,7 @@ class ResolveTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = self.tmp.name
-        self.out = os.path.join(self.root, "out")
+        self.out = os.path.join(self.root, "fresh", "build", "inputs")
         _, commit, _ = sibling_repo(self.root, "origin", {"rtl/a.sv": "module a; endmodule\n"})
         self.commit = commit
         self.pins = inputs.Pins(

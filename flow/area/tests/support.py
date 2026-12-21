@@ -1,7 +1,5 @@
 """Fixtures shared by the tests: a small LEF, a small Liberty, a small netlist, a tiny floorplan setup."""
 
-import math
-
 MACRO_LEF = """VERSION 5.7 ;
 BUSBITCHARS "[]" ;
 DIVIDERCHAR "/" ;
@@ -227,17 +225,3 @@ endmodule
 # tests assert is worked out by hand in the test from these values.
 TINY = dict(macro_w=10.0, macro_h=20.0, site_w=1.0, row_h=1.0)
 TINY_PARAMS = dict(banks=4, logic_um2=1000.0, utilisation=0.5, halo_um=1.0, channel_um=2.0, ring_um=3.0, max_aspect=2.0)
-
-
-def tiny_core(banks, logic_um2=1000.0, utilisation=0.5, halo=1.0, channel=2.0, ring=3.0, aspect=2.0, cols=2, rows=2):
-    """The core the construction must give for one arrangement, snapped up to the 1 x 1 grid.
-
-    gap = 2*halo + channel between outlines; keepout = array + (halo+channel) west and south, halo east and north;
-    inner area = logic/utilisation + keepout area; square inner box, clamped to the aspect window; core = inner + ring.
-    """
-    gap = 2 * halo + channel
-    kw = cols * TINY["macro_w"] + (cols - 1) * gap + 2 * halo + channel
-    kh = rows * TINY["macro_h"] + (rows - 1) * gap + 2 * halo + channel
-    inner = logic_um2 / utilisation + kw * kh
-    side = math.ceil(math.sqrt(inner) - 1e-9)
-    return kw, kh, (side + 2 * ring) ** 2
