@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "record": "20261221T174714Z-ab0fc13",
+ "generated_utc": "20261221T174714Z",
+ "source_commit": "ab0fc132f6419bed4021929ecb3af344973d30c8",
+ "source_tree_dirty": false,
+ "workload": {
+  "name": "uartmon",
+  "digest": "0735d3a8a99df9a70b69eeda59ac91fcae3e96be6c098e117a250e0f42fea4c0",
+  "sources": {
+   "crt0.S": "97fdb587e71c24eea9ead150271105104ef26551ce9e324bdf633ad75ce101b9",
+   "uartmon.c": "e51d201a234ccaa0abf4534dca1b576d7238bd48ed7875725dee0c809ab6f6f0",
+   "soc.h": "a8a22a57ed8efb7883434a79cd235ddfec16719e60867c9b5f7e99fb05f36989",
+   "link.ld": "36e2ad2fb162bedc1a42b5bd440f2445e0d4890899e6837238d4f23bcb954ce5",
+   "rom_stub.S": "b918cad8cf678afad9ce481ec32e22308fc860a0b480151e5d0d4a28692f15c2",
+   "rom.ld": "886bdb314f2fbfa4b5eeb2654a531d6148504d58b4e8407ca4e3ab15b62864f6"
+  },
+  "session_sha256": "1ad779794e864ab0919fafb938806d420e9da81d1e7d3eeb8aaf699804d66b20",
+  "expect_sha256": "206a57a39de07960afce66d82f9fb46291e471d6840e2c1e3f7cc7de2242b35e",
+  "session_lines": 23,
+  "session_bursts": 6,
+  "session_bytes": 351
+ },
+ "toolchain": {
+  "prefix": "riscv64-unknown-elf",
+  "gcc": "riscv64-unknown-elf-gcc (g6afcc4f6d) 16.1.0",
+  "ld": "GNU ld (GNU Binutils) 2.47.20260726",
+  "multilib": ".;"
+ },
+ "python": "3.12.3",
+ "memory_map_source": {
+  "repository": "2AMLogic/sg13g2-riscv-soc",
+  "pull_request": 9,
+  "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13",
+  "path": "spec/soc.md",
+  "status": "proposed"
+ },
+ "rerun": [
+  "make -C verification/footprint measure",
+  "make -C verification/footprint verify"
+ ],
+ "commands": {
+  "baseline": [
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -Isrc -c src/uartmon.c -o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+   "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+   "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+  ],
+  "O0": [
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -O0 -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -Isrc -c src/uartmon.c -o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+   "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+   "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+  ],
+  "log512": [
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -DLOG_DEPTH=512u -Isrc -c src/uartmon.c -o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+   "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+   "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+   "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+  ]
+ }
+}
