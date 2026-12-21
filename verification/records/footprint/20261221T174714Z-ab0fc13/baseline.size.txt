@@ -1,0 +1,10 @@
+uartmon.elf  :
+section    size        addr
+.vectors    128   268435456
+.text      2040   268435584
+.rodata     360   268437624
+.data         8   536870912
+.bss        568   536870920
+Total      3104
+
+

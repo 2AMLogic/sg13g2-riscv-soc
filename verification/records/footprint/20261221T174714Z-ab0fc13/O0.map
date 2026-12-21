@@ -1,0 +1,146 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .text          0x00000000        0x0 crt0.o
+ .data          0x00000000        0x0 crt0.o
+ .bss           0x00000000        0x0 crt0.o
+ .riscv.attributes
+                0x00000000       0x41 crt0.o
+ .text          0x00000000        0x0 uartmon.o
+ .data          0x00000000        0x0 uartmon.o
+ .bss           0x00000000        0x0 uartmon.o
+ .comment       0x00000000       0x1a uartmon.o
+ .note.GNU-stack
+                0x00000000        0x0 uartmon.o
+ .riscv.attributes
+                0x00000000       0x43 uartmon.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ISRAM            0x10000000         0x00100000         xrw
+DSRAM            0x20000000         0x00100000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.vectors        0x10000000       0x80
+ *(.vectors)
+ .vectors       0x10000000       0x80 crt0.o
+                0x10000000                _vectors
+
+.text           0x10000080      0xfb6
+ *(.text.start)
+ .text.start    0x10000080       0x64 crt0.o
+                0x10000080                _start
+                0x100000e2                _halt
+ *(.text .text.*)
+ .text.trap_fatal
+                0x100000e4        0x6 crt0.o
+                0x100000e4                trap_fatal
+ .text.irq_off  0x100000ea       0x16 uartmon.o
+ .text.irq_on   0x10000100       0x16 uartmon.o
+ .text.idle     0x10000116       0x16 uartmon.o
+ .text.isr_timer
+                0x1000012c      0x174 uartmon.o
+                0x1000012c                isr_timer
+ .text.isr_uart
+                0x100002a0      0x10a uartmon.o
+                0x100002a0                isr_uart
+ .text.tx_put   0x100003aa       0x72 uartmon.o
+ .text.put_str  0x1000041c       0x38 uartmon.o
+ .text.put_hex  0x10000454       0x70 uartmon.o
+ .text.put_dec  0x100004c4       0x9e uartmon.o
+ .text.put_field
+                0x10000562       0x26 uartmon.o
+ .text.tx_flush
+                0x10000588       0x30 uartmon.o
+ .text.skip_spaces
+                0x100005b8       0x36 uartmon.o
+ .text.parse_u32
+                0x100005ee       0xfe uartmon.o
+ .text.match_word
+                0x100006ec       0xd2 uartmon.o
+ .text.crc32    0x100007be       0x92 uartmon.o
+ .text.cmd_sum  0x10000850      0x14e uartmon.o
+ .text.cmd_gpio
+                0x1000099e       0x92 uartmon.o
+ .text.cmd_wait
+                0x10000a30       0x70 uartmon.o
+ .text.cmd_log  0x10000aa0       0xb2 uartmon.o
+ .text.cmd_set  0x10000b52       0xc8 uartmon.o
+ .text.cmd_quit
+                0x10000c1a       0x9a uartmon.o
+ .text.execute  0x10000cb4      0x17c uartmon.o
+ .text.feed     0x10000e30       0xd0 uartmon.o
+ .text.main     0x10000f00      0x136 uartmon.o
+                0x10000f00                main
+
+.rodata         0x10001038      0x141
+ *(.rodata .rodata.* .srodata .srodata.*)
+ .rodata.crc_nibble
+                0x10001038       0x40 uartmon.o
+ .rodata        0x10001078      0x101 uartmon.o
+
+.rela.dyn       0x1000117c        0x0
+ .rela.text.start
+                0x1000117c        0x0 crt0.o
+
+.data           0x20000000        0x8 load address 0x1000117c
+                0x20000000                        __data_start = .
+ *(.data .data.*)
+                0x20000800                        __global_pointer$ = (. + 0x800)
+ *(.sdata .sdata.*)
+ .sdata.cfg     0x20000000        0x4 uartmon.o
+ .sdata.heartbeat_left
+                0x20000004        0x2 uartmon.o
+ .sdata.sample_left
+                0x20000006        0x2 uartmon.o
+                0x20000008                        . = ALIGN (0x4)
+                0x20000008                        __data_end = .
+                0x1000117c                        __data_load = LOADADDR (.data)
+
+.bss            0x20000008      0x234 load address 0x10001184
+                0x20000008                        __bss_start = .
+ *(.sbss .sbss.* .bss .bss.* COMMON)
+ .bss.rx_ring   0x20000008       0x40 uartmon.o
+ .sbss.rx_head  0x20000048        0x1 uartmon.o
+ .sbss.rx_tail  0x20000049        0x1 uartmon.o
+ *fill*         0x2000004a        0x2 
+ .bss.tx_ring   0x2000004c       0x80 uartmon.o
+ .sbss.tx_head  0x200000cc        0x1 uartmon.o
+ .sbss.tx_tail  0x200000cd        0x1 uartmon.o
+ *fill*         0x200000ce        0x2 
+ .bss.sample_log
+                0x200000d0      0x100 uartmon.o
+ .sbss.log_count
+                0x200001d0        0x4 uartmon.o
+ .sbss.ticks    0x200001d4        0x4 uartmon.o
+ .sbss.deadline
+                0x200001d8        0x8 uartmon.o
+ .bss.stats     0x200001e0       0x18 uartmon.o
+ .bss.line      0x200001f8       0x40 uartmon.o
+ .sbss.line_len
+                0x20000238        0x1 uartmon.o
+ .sbss.line_overflow
+                0x20000239        0x1 uartmon.o
+                0x2000023c                        . = ALIGN (0x4)
+ *fill*         0x2000023a        0x2 
+                0x2000023c                        __bss_end = .
+                0x2000023c                        __static_end = .
+                0x20001000                        __stack_top = (ORIGIN (DSRAM) + 0x1000)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.note.*)
+ *(.eh_frame)
+                0x00000001                        ASSERT ((_vectors == ORIGIN (ISRAM)), vector table must sit at the instruction SRAM base)
+                0x00000001                        ASSERT ((_start == (ORIGIN (ISRAM) + 0x80)), entry must follow the 32-slot vector table)
+LOAD crt0.o
+LOAD uartmon.o
+OUTPUT(uartmon.elf elf32-littleriscv)

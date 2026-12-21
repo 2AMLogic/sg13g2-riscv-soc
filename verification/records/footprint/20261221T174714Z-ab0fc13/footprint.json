@@ -1,0 +1,1066 @@
+{
+ "schema": 1,
+ "record": "20261221T174714Z-ab0fc13",
+ "source_commit": "ab0fc132f6419bed4021929ecb3af344973d30c8",
+ "workload": {
+  "name": "uartmon",
+  "digest": "0735d3a8a99df9a70b69eeda59ac91fcae3e96be6c098e117a250e0f42fea4c0",
+  "sources": {
+   "crt0.S": "97fdb587e71c24eea9ead150271105104ef26551ce9e324bdf633ad75ce101b9",
+   "uartmon.c": "e51d201a234ccaa0abf4534dca1b576d7238bd48ed7875725dee0c809ab6f6f0",
+   "soc.h": "a8a22a57ed8efb7883434a79cd235ddfec16719e60867c9b5f7e99fb05f36989",
+   "link.ld": "36e2ad2fb162bedc1a42b5bd440f2445e0d4890899e6837238d4f23bcb954ce5",
+   "rom_stub.S": "b918cad8cf678afad9ce481ec32e22308fc860a0b480151e5d0d4a28692f15c2",
+   "rom.ld": "886bdb314f2fbfa4b5eeb2654a531d6148504d58b4e8407ca4e3ab15b62864f6"
+  },
+  "session_sha256": "1ad779794e864ab0919fafb938806d420e9da81d1e7d3eeb8aaf699804d66b20",
+  "expect_sha256": "206a57a39de07960afce66d82f9fb46291e471d6840e2c1e3f7cc7de2242b35e",
+  "session_lines": 23,
+  "session_bursts": 6,
+  "session_bytes": 351
+ },
+ "toolchain": {
+  "prefix": "riscv64-unknown-elf",
+  "gcc": "riscv64-unknown-elf-gcc (g6afcc4f6d) 16.1.0",
+  "ld": "GNU ld (GNU Binutils) 2.47.20260726",
+  "multilib": ".;"
+ },
+ "memory_map": {
+  "source": {
+   "repository": "2AMLogic/sg13g2-riscv-soc",
+   "pull_request": 9,
+   "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13",
+   "path": "spec/soc.md",
+   "status": "proposed"
+  },
+  "regions": {
+   "rom": {
+    "name": "Boot ROM",
+    "base": "0x00000000",
+    "size": 4096
+   },
+   "isram": {
+    "name": "Instruction SRAM",
+    "base": "0x10000000",
+    "size": 4096
+   },
+   "dsram": {
+    "name": "Data SRAM",
+    "base": "0x20000000",
+    "size": 4096
+   }
+  }
+ },
+ "harness": {
+  "phase_step": 797,
+  "phase_count": 64
+ },
+ "results": {
+  "baseline": {
+   "config": {
+    "name": "baseline",
+    "purpose": "the measured workload",
+    "optimize": "-Os",
+    "defines": [],
+    "cflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-Os",
+     "-ffreestanding",
+     "-fno-builtin",
+     "-ffunction-sections",
+     "-fdata-sections",
+     "-Wall",
+     "-Wextra",
+     "-Werror",
+     "-fstack-usage",
+     "-fcallgraph-info=su"
+    ],
+    "ldflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-nostdlib",
+     "-nostartfiles",
+     "-Wl,--gc-sections"
+    ],
+    "expect_overflow": null
+   },
+   "commands": [
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -Isrc -c src/uartmon.c -o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+    "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+    "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+   ],
+   "elf_sha256": "3ab56f11543a7bd9eda436c7b59a8b965aa3fb162df192391c296d33e581cc59",
+   "map_sha256": "5c63526a4844453d5d27903d1c47dc72444b20be4f6e5ffc2ac94020255595d1",
+   "regions": {
+    "isram": {
+     "name": "Instruction SRAM",
+     "base": "0x10000000",
+     "available": 4096,
+     "required": 2536,
+     "headroom": 1560,
+     "fits": true,
+     "sections": [
+      {
+       "section": ".vectors",
+       "role": "runtime",
+       "address": "0x10000000",
+       "size": 128,
+       "align": 1,
+       "padding_before": 0
+      },
+      {
+       "section": ".text",
+       "role": "runtime",
+       "address": "0x10000080",
+       "size": 2040,
+       "align": 2,
+       "padding_before": 0
+      },
+      {
+       "section": ".rodata",
+       "role": "runtime",
+       "address": "0x10000878",
+       "size": 360,
+       "align": 4,
+       "padding_before": 0
+      },
+      {
+       "section": ".data",
+       "role": "load image",
+       "address": "0x100009e0",
+       "size": 8,
+       "align": 4,
+       "padding_before": 0
+      }
+     ],
+     "section_bytes": 2536,
+     "padding": 0
+    },
+    "dsram": {
+     "name": "Data SRAM",
+     "base": "0x20000000",
+     "available": 4096,
+     "required": 768,
+     "headroom": 3328,
+     "fits": true,
+     "static": 576,
+     "stack_bound": 192,
+     "stack_observed": 192,
+     "sections": [
+      {
+       "section": ".data",
+       "role": "runtime",
+       "address": "0x20000000",
+       "size": 8,
+       "align": 4,
+       "padding_before": 0
+      },
+      {
+       "section": ".bss",
+       "role": "runtime",
+       "address": "0x20000008",
+       "size": 568,
+       "align": 8,
+       "padding_before": 0
+      }
+     ],
+     "section_bytes": 576,
+     "padding": 0
+    }
+   },
+   "boot_rom": {
+    "name": "Boot ROM",
+    "base": "0x00000000",
+    "available": 4096,
+    "used": 8,
+    "sections": [
+     {
+      "section": ".text",
+      "role": "runtime",
+      "address": "0x00000000",
+      "size": 8,
+      "align": 1,
+      "padding_before": 0
+     }
+    ]
+   },
+   "verdict": {
+    "fits": true,
+    "overflowing": [],
+    "combined_required": 3304,
+    "combined_available": 8192,
+    "combined_fits": true
+   },
+   "stack": {
+    "bound": {
+     "bytes": 192,
+     "thread": {
+      "bytes": 160,
+      "path": [
+       "_start",
+       "main",
+       "put_field",
+       "put_str"
+      ]
+     },
+     "interrupt": {
+      "bytes": 32,
+      "path": [
+       "isr_uart"
+      ]
+     },
+     "handlers": {
+      "isr_timer": 16,
+      "isr_uart": 32,
+      "trap_fatal": 0
+     }
+    },
+    "observed": 192,
+    "method": "Bound: deepest call chain from the entry point plus the deepest interrupt handler, from the frame sizes and call graph GCC records (-fcallgraph-info=su), cross-checked against the stack-pointer adjustments in the linked code. Handlers do not nest. Observation: lowest stack pointer seen by the simulator over every phase of the session.",
+    "observed_by_phase": [
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192,
+     192
+    ]
+   },
+   "heap": {
+    "bytes": 0,
+    "allocator_symbols": []
+   },
+   "fixed_address": {
+    "stray_bytes_touched": 0
+   },
+   "strict_link": {
+    "ok": true,
+    "message": ""
+   },
+   "simulation": {
+    "phases": [
+     0,
+     797,
+     1594,
+     2391,
+     3188,
+     3985,
+     4782,
+     5579,
+     6376,
+     7173,
+     7970,
+     8767,
+     9564,
+     10361,
+     11158,
+     11955,
+     12752,
+     13549,
+     14346,
+     15143,
+     15940,
+     16737,
+     17534,
+     18331,
+     19128,
+     19925,
+     20722,
+     21519,
+     22316,
+     23113,
+     23910,
+     24707,
+     25504,
+     26301,
+     27098,
+     27895,
+     28692,
+     29489,
+     30286,
+     31083,
+     31880,
+     32677,
+     33474,
+     34271,
+     35068,
+     35865,
+     36662,
+     37459,
+     38256,
+     39053,
+     39850,
+     40647,
+     41444,
+     42241,
+     43038,
+     43835,
+     44632,
+     45429,
+     46226,
+     47023,
+     47820,
+     48617,
+     49414,
+     50211
+    ],
+    "passed": 64,
+    "failed": 0,
+    "first": {
+     "phase": 0,
+     "status": "completed",
+     "fault": null,
+     "problems": [],
+     "instructions": 66329,
+     "cycles": 3084128,
+     "stack_peak": 192,
+     "stack_touch_peak": 184,
+     "static_bytes_touched": 576,
+     "stray_bytes_touched": 0,
+     "max_irq_depth": 1,
+     "irq_taken": {
+      "7": 61,
+      "16": 746
+     },
+     "isram_data_reads": 1232,
+     "isram_data_writes": 0,
+     "ticks_reported": 56
+    },
+    "instructions": [
+     66299,
+     66657
+    ],
+    "cycles": [
+     3084128,
+     3384550
+    ],
+    "max_irq_depth": 1,
+    "static_bytes_touched": 576,
+    "isram_data_writes": 0
+   },
+   "checks": [
+    {
+     "name": "the stack starts at the true top of the data SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "static data ends where the data SRAM sections end",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the application places nothing in the boot ROM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the entry point is at the fixed address the boot ROM jumps to",
+     "ok": true,
+     "detail": "entry 0x10000080"
+    },
+    {
+     "name": "the boot ROM stub places nothing in either SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the compiler's frame sizes match the linked code",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no interrupt handler can re-enable interrupts",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no heap allocator is linked",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the strict 4 KiB link succeeds exactly when the sections fit",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the workload completes the session inside both SRAMs at every phase",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the observed stack never exceeds the bound",
+     "ok": true,
+     "detail": "observed 192, bound 192"
+    }
+   ],
+   "ok": true
+  },
+  "O0": {
+   "config": {
+    "name": "O0",
+    "purpose": "limit check: the same source unoptimized",
+    "optimize": "-O0",
+    "defines": [],
+    "cflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-O0",
+     "-ffreestanding",
+     "-fno-builtin",
+     "-ffunction-sections",
+     "-fdata-sections",
+     "-Wall",
+     "-Wextra",
+     "-Werror",
+     "-fstack-usage",
+     "-fcallgraph-info=su"
+    ],
+    "ldflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-nostdlib",
+     "-nostartfiles",
+     "-Wl,--gc-sections"
+    ],
+    "expect_overflow": [
+     "isram"
+    ]
+   },
+   "commands": [
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -O0 -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -Isrc -c src/uartmon.c -o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+    "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+    "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+   ],
+   "elf_sha256": "88187070ac07d849e7139649af6703e6792d402348282718910dca73a3d46a34",
+   "map_sha256": "115902d4ecdb258fbe747edf1eef3dc2360ab1fcb9adb208d93af38c4cab490a",
+   "regions": {
+    "isram": {
+     "name": "Instruction SRAM",
+     "base": "0x10000000",
+     "available": 4096,
+     "required": 4484,
+     "headroom": -388,
+     "fits": false,
+     "sections": [
+      {
+       "section": ".vectors",
+       "role": "runtime",
+       "address": "0x10000000",
+       "size": 128,
+       "align": 1,
+       "padding_before": 0
+      },
+      {
+       "section": ".text",
+       "role": "runtime",
+       "address": "0x10000080",
+       "size": 4022,
+       "align": 2,
+       "padding_before": 0
+      },
+      {
+       "section": ".rodata",
+       "role": "runtime",
+       "address": "0x10001038",
+       "size": 321,
+       "align": 4,
+       "padding_before": 2
+      },
+      {
+       "section": ".data",
+       "role": "load image",
+       "address": "0x1000117c",
+       "size": 8,
+       "align": 4,
+       "padding_before": 3
+      }
+     ],
+     "section_bytes": 4479,
+     "padding": 5
+    },
+    "dsram": {
+     "name": "Data SRAM",
+     "base": "0x20000000",
+     "available": 4096,
+     "required": 988,
+     "headroom": 3108,
+     "fits": true,
+     "static": 572,
+     "stack_bound": 416,
+     "stack_observed": null,
+     "sections": [
+      {
+       "section": ".data",
+       "role": "runtime",
+       "address": "0x20000000",
+       "size": 8,
+       "align": 4,
+       "padding_before": 0
+      },
+      {
+       "section": ".bss",
+       "role": "runtime",
+       "address": "0x20000008",
+       "size": 564,
+       "align": 8,
+       "padding_before": 0
+      }
+     ],
+     "section_bytes": 572,
+     "padding": 0
+    }
+   },
+   "boot_rom": {
+    "name": "Boot ROM",
+    "base": "0x00000000",
+    "available": 4096,
+    "used": 8,
+    "sections": [
+     {
+      "section": ".text",
+      "role": "runtime",
+      "address": "0x00000000",
+      "size": 8,
+      "align": 1,
+      "padding_before": 0
+     }
+    ]
+   },
+   "verdict": {
+    "fits": false,
+    "overflowing": [
+     "isram"
+    ],
+    "combined_required": 5472,
+    "combined_available": 8192,
+    "combined_fits": true
+   },
+   "stack": {
+    "bound": {
+     "bytes": 416,
+     "thread": {
+      "bytes": 352,
+      "path": [
+       "_start",
+       "main",
+       "feed",
+       "execute",
+       "cmd_sum",
+       "put_field",
+       "put_dec",
+       "tx_put",
+       "idle"
+      ]
+     },
+     "interrupt": {
+      "bytes": 64,
+      "path": [
+       "isr_timer"
+      ]
+     },
+     "handlers": {
+      "isr_timer": 64,
+      "isr_uart": 32,
+      "trap_fatal": 0
+     }
+    },
+    "observed": null,
+    "method": "Bound: deepest call chain from the entry point plus the deepest interrupt handler, from the frame sizes and call graph GCC records (-fcallgraph-info=su), cross-checked against the stack-pointer adjustments in the linked code. Handlers do not nest. Observation: lowest stack pointer seen by the simulator over every phase of the session.",
+    "observed_by_phase": [
+     null
+    ]
+   },
+   "heap": {
+    "bytes": 0,
+    "allocator_symbols": []
+   },
+   "fixed_address": {
+    "stray_bytes_touched": 0
+   },
+   "strict_link": {
+    "ok": false,
+    "message": "ld: uartmon.strict.elf section `.text' will not fit in region `ISRAM'\nld: region `ISRAM' overflowed by 388 bytes\ncollect2: error: ld returned 1 exit status"
+   },
+   "simulation": {
+    "phases": [
+     0
+    ],
+    "passed": 0,
+    "failed": 1,
+    "first": {
+     "phase": 0,
+     "status": "fault",
+     "fault": {
+      "kind": "image",
+      "message": "the image needs 4484 bytes of the instruction SRAM, which has 4096: 388 bytes do not fit",
+      "pc": null,
+      "address": "0x10001000"
+     },
+     "problems": [],
+     "instructions": 0,
+     "cycles": 0,
+     "stack_peak": null,
+     "stack_touch_peak": null,
+     "static_bytes_touched": 0,
+     "stray_bytes_touched": 0,
+     "max_irq_depth": 0,
+     "irq_taken": {},
+     "isram_data_reads": 0,
+     "isram_data_writes": 0,
+     "ticks_reported": null
+    },
+    "instructions": [
+     0,
+     0
+    ],
+    "cycles": [
+     0,
+     0
+    ],
+    "max_irq_depth": 0,
+    "static_bytes_touched": 0,
+    "isram_data_writes": 0
+   },
+   "checks": [
+    {
+     "name": "the stack starts at the true top of the data SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "static data ends where the data SRAM sections end",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the application places nothing in the boot ROM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the entry point is at the fixed address the boot ROM jumps to",
+     "ok": true,
+     "detail": "entry 0x10000080"
+    },
+    {
+     "name": "the boot ROM stub places nothing in either SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the compiler's frame sizes match the linked code",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no interrupt handler can re-enable interrupts",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no heap allocator is linked",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the strict 4 KiB link succeeds exactly when the sections fit",
+     "ok": true,
+     "detail": "ld: uartmon.strict.elf section `.text' will not fit in region `ISRAM'\nld: region `ISRAM' overflowed by 388 bytes\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+     "name": "the linker reports the same overflow, in bytes, as the accounting",
+     "ok": true,
+     "detail": "linker {'isram': 388}, accounting {'isram': 388}"
+    },
+    {
+     "name": "the simulator refuses the over-budget image",
+     "ok": true,
+     "detail": "the image needs 4484 bytes of the instruction SRAM, which has 4096: 388 bytes do not fit"
+    },
+    {
+     "name": "the build overflows exactly the region it was made to overflow",
+     "ok": true,
+     "detail": "overflowing: ['isram']"
+    },
+    {
+     "name": "the combined footprint still fits in the sum of the two SRAMs",
+     "ok": true,
+     "detail": "5472 of 8192 bytes"
+    }
+   ],
+   "ok": true
+  },
+  "log512": {
+   "config": {
+    "name": "log512",
+    "purpose": "limit check: the sample log deepened from 32 to 512 entries",
+    "optimize": "-Os",
+    "defines": [
+     "LOG_DEPTH=512u"
+    ],
+    "cflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-Os",
+     "-ffreestanding",
+     "-fno-builtin",
+     "-ffunction-sections",
+     "-fdata-sections",
+     "-Wall",
+     "-Wextra",
+     "-Werror",
+     "-fstack-usage",
+     "-fcallgraph-info=su",
+     "-DLOG_DEPTH=512u"
+    ],
+    "ldflags": [
+     "-march=rv32imc_zicsr",
+     "-mabi=ilp32",
+     "-nostdlib",
+     "-nostartfiles",
+     "-Wl,--gc-sections"
+    ],
+    "expect_overflow": [
+     "dsram"
+    ]
+   },
+   "commands": [
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -Wall -Wextra -Werror -fstack-usage -fcallgraph-info=su -DLOG_DEPTH=512u -Isrc -c src/uartmon.c -o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/crt0.S -o crt0.o",
+    "riscv64-unknown-elf-gcc -E -P -x c -DISRAM_LEN=0x100000 -DDSRAM_LEN=0x100000 src/link.ld -o link.measure.ld",
+    "riscv64-unknown-elf-gcc -E -P -x c src/link.ld -o link.strict.ld",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.measure.ld -Wl,-Map,uartmon.map -o uartmon.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,link.strict.ld -o uartmon.strict.elf crt0.o uartmon.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -c src/rom_stub.S -o rom_stub.o",
+    "riscv64-unknown-elf-gcc -march=rv32imc_zicsr -mabi=ilp32 -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-T,src/rom.ld -o rom.elf rom_stub.o"
+   ],
+   "elf_sha256": "aa6ba81f8763ec53c83e4ca42d1c169ed004dca8c036803525639c7ba2d26e99",
+   "map_sha256": "c0b1a108b83520c241bf4dc4a3ad32dfd7d41dcdab82b780b3e0b65db38e49c0",
+   "regions": {
+    "isram": {
+     "name": "Instruction SRAM",
+     "base": "0x10000000",
+     "available": 4096,
+     "required": 2608,
+     "headroom": 1488,
+     "fits": true,
+     "sections": [
+      {
+       "section": ".vectors",
+       "role": "runtime",
+       "address": "0x10000000",
+       "size": 128,
+       "align": 1,
+       "padding_before": 0
+      },
+      {
+       "section": ".text",
+       "role": "runtime",
+       "address": "0x10000080",
+       "size": 2110,
+       "align": 2,
+       "padding_before": 0
+      },
+      {
+       "section": ".rodata",
+       "role": "runtime",
+       "address": "0x100008c0",
+       "size": 360,
+       "align": 4,
+       "padding_before": 2
+      },
+      {
+       "section": ".data",
+       "role": "load image",
+       "address": "0x10000a28",
+       "size": 8,
+       "align": 4,
+       "padding_before": 0
+      }
+     ],
+     "section_bytes": 2606,
+     "padding": 2
+    },
+    "dsram": {
+     "name": "Data SRAM",
+     "base": "0x20000000",
+     "available": 4096,
+     "required": 4608,
+     "headroom": -512,
+     "fits": false,
+     "static": 4416,
+     "stack_bound": 192,
+     "stack_observed": null,
+     "sections": [
+      {
+       "section": ".data",
+       "role": "runtime",
+       "address": "0x20000000",
+       "size": 8,
+       "align": 4,
+       "padding_before": 0
+      },
+      {
+       "section": ".bss",
+       "role": "runtime",
+       "address": "0x20000008",
+       "size": 4408,
+       "align": 8,
+       "padding_before": 0
+      }
+     ],
+     "section_bytes": 4416,
+     "padding": 0
+    }
+   },
+   "boot_rom": {
+    "name": "Boot ROM",
+    "base": "0x00000000",
+    "available": 4096,
+    "used": 8,
+    "sections": [
+     {
+      "section": ".text",
+      "role": "runtime",
+      "address": "0x00000000",
+      "size": 8,
+      "align": 1,
+      "padding_before": 0
+     }
+    ]
+   },
+   "verdict": {
+    "fits": false,
+    "overflowing": [
+     "dsram"
+    ],
+    "combined_required": 7216,
+    "combined_available": 8192,
+    "combined_fits": true
+   },
+   "stack": {
+    "bound": {
+     "bytes": 192,
+     "thread": {
+      "bytes": 160,
+      "path": [
+       "_start",
+       "main",
+       "put_field",
+       "put_str"
+      ]
+     },
+     "interrupt": {
+      "bytes": 32,
+      "path": [
+       "isr_uart"
+      ]
+     },
+     "handlers": {
+      "isr_timer": 16,
+      "isr_uart": 32,
+      "trap_fatal": 0
+     }
+    },
+    "observed": null,
+    "method": "Bound: deepest call chain from the entry point plus the deepest interrupt handler, from the frame sizes and call graph GCC records (-fcallgraph-info=su), cross-checked against the stack-pointer adjustments in the linked code. Handlers do not nest. Observation: lowest stack pointer seen by the simulator over every phase of the session.",
+    "observed_by_phase": [
+     null
+    ]
+   },
+   "heap": {
+    "bytes": 0,
+    "allocator_symbols": []
+   },
+   "fixed_address": {
+    "stray_bytes_touched": 0
+   },
+   "strict_link": {
+    "ok": false,
+    "message": "ld: uartmon.strict.elf section `.bss' will not fit in region `DSRAM'\nld: region `DSRAM' overflowed by 320 bytes\ncollect2: error: ld returned 1 exit status"
+   },
+   "simulation": {
+    "phases": [
+     0
+    ],
+    "passed": 0,
+    "failed": 1,
+    "first": {
+     "phase": 0,
+     "status": "fault",
+     "fault": {
+      "kind": "store-access",
+      "message": "store outside every writable region: 0x20001000 is the first byte past the end of the data SRAM (0x20000000-0x20000fff, 4096 bytes)",
+      "pc": "0x100000d6",
+      "address": "0x20001000"
+     },
+     "problems": [
+      "stack pointer reached 0x20001000, below the end of static data at 0x20001140"
+     ],
+     "instructions": 4120,
+     "cycles": 6173,
+     "stack_peak": 0,
+     "stack_touch_peak": 0,
+     "static_bytes_touched": 4096,
+     "stray_bytes_touched": 0,
+     "max_irq_depth": 0,
+     "irq_taken": {},
+     "isram_data_reads": 2,
+     "isram_data_writes": 0,
+     "ticks_reported": null
+    },
+    "instructions": [
+     4120,
+     4120
+    ],
+    "cycles": [
+     6173,
+     6173
+    ],
+    "max_irq_depth": 0,
+    "static_bytes_touched": 4096,
+    "isram_data_writes": 0
+   },
+   "checks": [
+    {
+     "name": "the stack starts at the true top of the data SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "static data ends where the data SRAM sections end",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the application places nothing in the boot ROM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the entry point is at the fixed address the boot ROM jumps to",
+     "ok": true,
+     "detail": "entry 0x10000080"
+    },
+    {
+     "name": "the boot ROM stub places nothing in either SRAM",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the compiler's frame sizes match the linked code",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no interrupt handler can re-enable interrupts",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "no heap allocator is linked",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "the strict 4 KiB link succeeds exactly when the sections fit",
+     "ok": true,
+     "detail": "ld: uartmon.strict.elf section `.bss' will not fit in region `DSRAM'\nld: region `DSRAM' overflowed by 320 bytes\ncollect2: error: ld returned 1 exit status"
+    },
+    {
+     "name": "the linker reports the same overflow, in bytes, as the accounting",
+     "ok": true,
+     "detail": "linker {'dsram': 320}, accounting {'dsram': 320}"
+    },
+    {
+     "name": "the simulator refuses the over-budget image",
+     "ok": true,
+     "detail": "store outside every writable region: 0x20001000 is the first byte past the end of the data SRAM (0x20000000-0x20000fff, 4096 bytes)"
+    },
+    {
+     "name": "the build overflows exactly the region it was made to overflow",
+     "ok": true,
+     "detail": "overflowing: ['dsram']"
+    },
+    {
+     "name": "the combined footprint still fits in the sum of the two SRAMs",
+     "ok": true,
+     "detail": "7216 of 8192 bytes"
+    }
+   ],
+   "ok": true
+  }
+ },
+ "ok": true
+}
