@@ -4,6 +4,11 @@ Record `20261221T223810Z-9e438af`. **Both figures below are estimates.** They co
 
 The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not ratified. The ruling on the capacity against the area, and any change to a target row, stay with the operator.
 
+## Record history
+
+- Supersedes [20261221T215316Z-6e65c11](../20261221T215316Z-6e65c11/README.md). The original estimate credited the geometric area of the free strips toward logic capacity. The correction counts only complete placement sites covered by the union of those strips.
+- Supersedes [20261221T221603Z-ed6673c](../20261221T221603Z-ed6673c/README.md). The previous eight-bank floorplan had too few complete placement sites to fit the logic at nominal utilisation. Counting complete sites raises the nominal eight-bank minimum from 3.194456 to 3.196323 mm².
+
 ## The two estimates
 
 Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.

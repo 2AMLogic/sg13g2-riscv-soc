@@ -71,6 +71,21 @@ def render(doc):
     )
     add("")
 
+    history = doc.get("history")
+    if history:
+        add("## Record history")
+        add("")
+        replacement = history.get("superseded_by")
+        if replacement:
+            add(f"**Superseded by [{replacement}](../{replacement}/README.md).**")
+            add("")
+        supersedes = history.get("supersedes", [])
+        for entry in supersedes:
+            prior = entry["record"]
+            add(f"- Supersedes [{prior}](../{prior}/README.md). {entry['reason']}")
+        if supersedes:
+            add("")
+
     add("## The two estimates")
     add("")
     add("Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.")
@@ -278,7 +293,12 @@ def render(doc):
         "A core is the smallest box that holds the bank array, its halos and channels and the logic at the "
         "stated utilisation inside a "
         "power ring of the stated width. The standard-cell region is everything inside the ring that the array "
-        "does not take. Capacity and utilisation use complete placement sites in the union of the free strips."
+        "does not take."
+        + (
+            " Capacity and utilisation use complete placement sites in the union of the free strips."
+            if "placeable_sites" in eight
+            else ""
+        )
     )
     add("")
     add("### Core area by bank count, nominal parameters")
@@ -307,10 +327,11 @@ def render(doc):
             f"Array of {fp['cols']} × {fp['rows']}, ring {fp['ring_um']:g} µm a side, halo {fp['halo_um']:g} µm, "
             f"channel {fp['channel_um']:g} µm, outlines {fp['gap_um']:g} µm apart."
         )
+        utilisation = "" if "placeable_sites" in fp else f" at {fp['utilisation'] * 100:.1f} % utilisation"
         add(
             f"- Area: macros {mm2(areas['macros'] * UM2_PER_MM2)}, halos {mm2(areas['halos'] * UM2_PER_MM2)}, "
             f"channels {mm2(areas['channels'] * UM2_PER_MM2)}, standard-cell region "
-            f"{mm2(areas['std_region'] * UM2_PER_MM2)}, ring {mm2(areas['ring'] * UM2_PER_MM2)}; sum "
+            f"{mm2(areas['std_region'] * UM2_PER_MM2)}{utilisation}, ring {mm2(areas['ring'] * UM2_PER_MM2)}; sum "
             f"{mm2(areas['core'] * UM2_PER_MM2)} mm²."
         )
         if "placeable_sites" in fp:

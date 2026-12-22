@@ -628,6 +628,7 @@ def compare(recorded, fresh):
         {k: v["soc_um2"] for k, v in fresh["logic"]["images"].items()},
     )
     differ("wrapper stand-in", recorded["logic"]["wrapper_standin_um2"], fresh["logic"]["wrapper_standin_um2"])
+    # A record without headline estimates cannot reproduce the current estimates.
     differ("headline estimates", recorded["study"].get("estimates"), fresh["study"]["estimates"])
     differ("eight-bank core", recorded["study"]["nominal"]["eight"]["core"], fresh["study"]["nominal"]["eight"]["core"])
     differ(

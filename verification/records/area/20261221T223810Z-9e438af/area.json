@@ -3737,5 +3737,17 @@
   "pdk_version": "fetched:0.3.0",
   "python": "3.12.3"
  },
- "source_commit": "9e438afd9e6c4aa5bb54ad30db69e0535db14c6f"
+ "source_commit": "9e438afd9e6c4aa5bb54ad30db69e0535db14c6f",
+ "history": {
+  "supersedes": [
+   {
+    "record": "20261221T215316Z-6e65c11",
+    "reason": "The original estimate credited the geometric area of the free strips toward logic capacity. The correction counts only complete placement sites covered by the union of those strips."
+   },
+   {
+    "record": "20261221T221603Z-ed6673c",
+    "reason": "The previous eight-bank floorplan had too few complete placement sites to fit the logic at nominal utilisation. Counting complete sites raises the nominal eight-bank minimum from 3.194456 to 3.196323 mm\u00b2."
+   }
+  ]
+ }
 }

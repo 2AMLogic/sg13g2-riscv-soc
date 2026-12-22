@@ -4,16 +4,22 @@ Record `20261221T215316Z-6e65c11`. **Both figures below are estimates.** They co
 
 The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not ratified. The ruling on the capacity against the area, and any change to a target row, stay with the operator.
 
+## Record history
+
+**Superseded by [20261221T223810Z-9e438af](../20261221T223810Z-9e438af/README.md).**
+
 ## The two estimates
+
+Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.
 
 | Figure | Low | Nominal | High | Unit |
 |---|---:|---:|---:|---|
 | Minimum core area at eight banks | 2.808 | 3.198 | 3.283 | mm² |
 | Largest capacity under 1.20 mm² | 0 | 0 | 2 | KiB, in banks of 1 KiB |
 
-- **Eight banks need at least 3.198 mm² of core** (estimate), 2.66 times the 1.20 mm² row, and 1.55 times the 2.0606 mm² of the eight macro outlines alone. Across the parameter ranges the figure runs from 2.808 to 3.283 mm².
+- **Eight banks need at least 3.198 mm² of core** (estimate), 2.66 times the 1.20 mm² row, and 1.55 times the 2.0606 mm² of the eight macro outlines alone. Varying one parameter at a time, the figure runs from 2.808 to 3.283 mm².
 - With no SRAM at all the core is 0.935 mm²: at the nominal utilisation the logic alone takes 78 % of the 1.20 mm² row.
-- **Under 1.20 mm² the largest capacity is 0 KiB, 0 banks** (estimate). 1 bank needs 1.219 mm², 1.6 % over the bound. Across the parameter ranges the answer runs from 0 to 2 banks.
+- **Under 1.20 mm² the largest capacity is 0 KiB, 0 banks** (estimate). 1 bank needs 1.219 mm², 1.6 % over the bound. Varying one parameter at a time, the answer runs from 0 to 2 banks.
 
 ## Inputs
 
@@ -74,7 +80,7 @@ Every file was checked against its pinned sha256 before it was used. The core fi
 
 ## Logic area
 
-- **Total: 357,606.14 µm² of `sg13g2_stdcell`, 23,095 cells**, of which 137,756.51 µm² are flip-flops and latches. Mapped with `klt synthesize` (Yosys 0.67+post) at corner `typ_1p20V_25C`, Liberty sha256 `7677a8918689f452`.
+- **Total: 357,606.14 µm² of `sg13g2_stdcell` in 23,093 standard cells** (23,095 instances including 2 black boxes). Of the cell area, 137,756.51 µm² are flip-flops and latches. Mapped with `klt synthesize` (Yosys 0.67+post) at corner `typ_1p20V_25C`, Liberty sha256 `7677a8918689f452`.
 - The fabric is built with `ISRAM_1RW = 1` and `ISRAM_AW = DSRAM_AW = 10`: one single-port instruction SRAM and one data SRAM, 4 banks each. Both `soc_sram_i` wrappers are black boxes: two instances, no logic counted.
 
 ### Cell area per block

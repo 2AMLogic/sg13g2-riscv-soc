@@ -7,8 +7,10 @@ are estimates from pinned inputs, logic synthesis and a floorplan model. Nothing
 here is placed, routed or measured, and no row of the target table changes.
 
 Records are under [`verification/records/area/`](../../verification/records/area/).
-They are append-only: a new measurement adds a record and never edits an old
-one.
+Measurements are append-only. When a later record corrects an estimate, its
+`area.json` records the reason and links to the earlier records. The earlier
+documents link to the correction through their history metadata. The harness
+renders those links in each record's README.
 
 ## What is here
 

@@ -3594,5 +3594,8 @@
   "pdk_version": "fetched:0.3.0",
   "python": "3.12.3"
  },
- "source_commit": "6e65c117f4752d62b75a5440374f7e49219d2fa0"
+ "source_commit": "6e65c117f4752d62b75a5440374f7e49219d2fa0",
+ "history": {
+  "superseded_by": "20261221T223810Z-9e438af"
+ }
 }

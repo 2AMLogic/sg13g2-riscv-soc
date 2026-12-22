@@ -1,7 +1,9 @@
 """The Markdown report kept with a record."""
 
+import json
 import unittest
 from copy import deepcopy
+from pathlib import Path
 
 from harness import measure, report
 from harness.floorplan import Grid
@@ -60,6 +62,26 @@ class RenderTest(unittest.TestCase):
         ):
             self.assertIn(needle, text)
         self.assertNotIn("{", text.split("## Assumed parameters")[1].split("## ")[0])
+
+    def test_record_history_renders_from_committed_documents(self):
+        root = Path(measure.RECORDS)
+        first = "20261221T215316Z-6e65c11"
+        previous = "20261221T221603Z-ed6673c"
+        corrected = "20261221T223810Z-9e438af"
+        for record, links in (
+            (first, (corrected,)),
+            (previous, (corrected, first)),
+            (corrected, (first, previous)),
+        ):
+            with self.subTest(record=record):
+                directory = root / record
+                text = report.render(json.loads((directory / "area.json").read_text()))
+                _, heading, rest = text.partition("## Record history\n")
+                self.assertTrue(heading)
+                history = rest.split("## The two estimates")[0]
+                for target in links:
+                    self.assertIn(f"[{target}](../{target}/README.md)", history)
+                self.assertEqual((directory / "README.md").read_text(), text)
 
     def test_verify_detects_each_changed_headline_value(self):
         original = sample_doc()

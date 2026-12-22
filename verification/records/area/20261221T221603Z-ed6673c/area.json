@@ -3707,5 +3707,14 @@
   "pdk_version": "fetched:0.3.0",
   "python": "3.12.3"
  },
- "source_commit": "ed6673ca0ef8ec4726cc253127040b165c5d2549"
+ "source_commit": "ed6673ca0ef8ec4726cc253127040b165c5d2549",
+ "history": {
+  "superseded_by": "20261221T223810Z-9e438af",
+  "supersedes": [
+   {
+    "record": "20261221T215316Z-6e65c11",
+    "reason": "Searching whole placement rows and sites reduced the nominal eight-bank estimate from 3.197659 to 3.194456 mm\u00b2. Every bank count in the one-at-a-time sweep passed the geometry checks used for this record."
+   }
+  ]
+ }
 }

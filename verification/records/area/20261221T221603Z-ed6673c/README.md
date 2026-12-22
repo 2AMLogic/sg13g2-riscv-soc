@@ -4,6 +4,12 @@ Record `20261221T221603Z-ed6673c`. **Both figures below are estimates.** They co
 
 The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not ratified. The ruling on the capacity against the area, and any change to a target row, stay with the operator.
 
+## Record history
+
+**Superseded by [20261221T223810Z-9e438af](../20261221T223810Z-9e438af/README.md).**
+
+- Supersedes [20261221T215316Z-6e65c11](../20261221T215316Z-6e65c11/README.md). Searching whole placement rows and sites reduced the nominal eight-bank estimate from 3.197659 to 3.194456 mm². Every bank count in the one-at-a-time sweep passed the geometry checks used for this record.
+
 ## The two estimates
 
 Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.
@@ -312,7 +318,3 @@ make -C flow/area test      # the unit tests; needs no tools
 ```
 
 Measured at commit `ed6673ca0ef8ec4726cc253127040b165c5d2549`. Every number above is in [`area.json`](area.json); the synthesis requests, responses and scripts are in [`provenance.json`](provenance.json).
-
-## Record history
-
-This record supersedes [20261221T215316Z-6e65c11](../20261221T215316Z-6e65c11/README.md). Searching whole placement rows and sites reduces the nominal eight-bank minimum from 3.197659 to 3.194456 mm². Every bank count used in the one-at-a-time sweep passed the geometry checks.
