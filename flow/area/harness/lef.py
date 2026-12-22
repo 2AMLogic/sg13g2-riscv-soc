@@ -67,7 +67,8 @@ class Tech:
 
 
 def _tokens(text):
-    return re.findall(r";|[^\s;]+", re.sub(r"#[^\n]*", "", text))
+    tokens = re.findall(r'"(?:\\.|[^"\\])*"|#[^\n]*|;|[^\s;"#]+', text)
+    return [token for token in tokens if not token.startswith("#")]
 
 
 def _top_blocks(toks):
@@ -206,9 +207,13 @@ def parse_tech(text):
         if keyword == "MANUFACTURINGGRID" and body:
             grid = float(body[0])
         elif keyword == "LAYER":
-            attrs = {
-                body[k]: body[k + 1] for k, t in enumerate(body[:-1]) if t in ("TYPE", "DIRECTION", "PITCH", "WIDTH")
-            }
+            attrs = {}
+            i = 0
+            while i + 1 < len(body):
+                # WIDTH inside MINIMUMCUT or SPACINGTABLE is a rule threshold.
+                if body[i] in ("TYPE", "DIRECTION", "PITCH", "WIDTH"):
+                    attrs[body[i]] = body[i + 1]
+                i = _skip_statement(body, i)
             if attrs.get("TYPE") == "ROUTING" and "PITCH" in attrs and "WIDTH" in attrs:
                 layers[name] = Layer(
                     "ROUTING", attrs.get("DIRECTION", ""), float(attrs["PITCH"]), float(attrs["WIDTH"])

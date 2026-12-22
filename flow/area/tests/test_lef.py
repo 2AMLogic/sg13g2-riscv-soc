@@ -58,6 +58,24 @@ class TechTest(unittest.TestCase):
         self.assertEqual(lef.parse_sites(TECH_LEF), {"CoreSite": (0.48, 3.78)})
         self.assertEqual(lef.parse_sites(MACRO_LEF), {})
 
+    def test_width_comes_from_the_layer_declaration(self):
+        rules = {
+            "minimum cut": "MINIMUMCUT 2 WIDTH 1.4 ;",
+            "spacing table": """SPACINGTABLE PARALLELRUNLENGTH 0.0 50.0
+                                  WIDTH 0.0 2.0 2.0
+                                  WIDTH 5.0 2.0 5.0 ;""",
+            "quoted property": 'PROPERTY example "rule ; WIDTH 7 ;" ;',
+        }
+        for name, rule in rules.items():
+            with self.subTest(rule=name):
+                tech = lef.parse_tech(f"""LAYER M
+                    TYPE ROUTING ; DIRECTION HORIZONTAL ; PITCH 0.42 ;
+                    {rule}
+                    WIDTH 0.20 ;
+                    {rule}
+                END M""")
+                self.assertEqual(tech.layers["M"], lef.Layer("ROUTING", "HORIZONTAL", 0.42, 0.20))
+
     def test_sites_of_a_cell_lef_next_to_its_macros(self):
         cells = "SITE CoreSite\n  CLASS CORE ;\n  SIZE 0.48 BY 3.78 ;\nEND CoreSite\n" + MACRO_LEF
         self.assertEqual(lef.parse_sites(cells), {"CoreSite": (0.48, 3.78)})

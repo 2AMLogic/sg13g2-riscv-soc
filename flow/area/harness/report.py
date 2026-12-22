@@ -79,6 +79,10 @@ def render(doc):
         if replacement:
             add(f"**Superseded by [{replacement}](../{replacement}/README.md).**")
             add("")
+        if correction := history.get("correction"):
+            record = correction["record"]
+            add(f"{correction['reason']} See [{record}](../{record}/README.md).")
+            add("")
         supersedes = history.get("supersedes", [])
         for entry in supersedes:
             prior = entry["record"]

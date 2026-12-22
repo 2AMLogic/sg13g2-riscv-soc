@@ -22,6 +22,7 @@ def sample_doc():
         "estimate": True,
         "spec_source": {"pull_request": 9, "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13", "status": "proposed"},
         "inputs": [],
+        "tech": {"routing": {"Metal3": ["HORIZONTAL", 0.42, 0.20]}},
         "synthesis": {"runs": {}, "logic": {"total_um2": 1000.0, "blocks": []}},
         "macro": {
             "name": "macro",
@@ -92,6 +93,12 @@ class RenderTest(unittest.TestCase):
                     edited = deepcopy(original)
                     edited["study"]["estimates"][key][level] += 1
                     self.assertTrue(measure.compare(edited, original))
+
+    def test_verify_detects_a_changed_routing_width(self):
+        original = sample_doc()
+        edited = deepcopy(original)
+        edited["tech"]["routing"]["Metal3"][2] = 1.4
+        self.assertTrue(measure.compare(edited, original))
 
     def test_numbers_use_a_fixed_precision(self):
         self.assertEqual(report.mm2(1_234_567.0), "1.235")

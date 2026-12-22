@@ -616,6 +616,7 @@ def compare(recorded, fresh):
         (fresh["macro"]["width_um"], fresh["macro"]["height_um"]),
     )
     differ("input hashes", [i["sha256"] for i in recorded["inputs"]], [i["sha256"] for i in fresh["inputs"]])
+    differ("routing layers", recorded["tech"]["routing"], fresh["tech"]["routing"])
     differ("logic area", recorded["logic"]["total_um2"], fresh["logic"]["total_um2"])
     differ(
         "block areas",
