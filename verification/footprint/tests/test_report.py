@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 from harness import __main__ as cli
-from harness import report
+from harness import build, report
 
 RECORD = os.path.join(cli.RECORDS, "20261221T174714Z-ab0fc13")
 FIRMWARE = "verification/footprint/firmware"
@@ -57,6 +57,25 @@ class StaticBytesTouched(unittest.TestCase):
     def test_full_coverage_names_touched_and_extent(self):
         text = self.render(576)
         self.assertIn("The most any one of the 64 runs read or wrote is 576 of the 576 bytes of static data", text)
+
+
+class StrictLinkColumn(unittest.TestCase):
+    """The Limit checks table shows the strict 4 KiB link as the linker reported it."""
+
+    def test_the_recorded_overflow_byte_counts_are_both_shown(self):
+        table = report.render(copy_of_record()).split("## Limit checks")[1].split("## Consistency checks")[0]
+        self.assertRegex(table, r"\| `baseline`:.*\| links \|")
+        self.assertRegex(table, r"\| `O0`:.*\| `ISRAM` overflowed by 388 \|")
+        self.assertRegex(table, r"\| `log512`:.*\| `DSRAM` overflowed by 320 \|")
+
+    def test_the_counts_are_read_from_the_kept_message_by_the_build_parser(self):
+        doc = copy_of_record()
+        message = "ld: region `ISRAM' overflowed by 72 bytes\nld: region `DSRAM' overflowed by 32 bytes"
+        doc["results"]["O0"]["strict_link"]["message"] = message
+        with mock.patch.object(build, "strict_overflow", wraps=build.strict_overflow) as parser:
+            text = report.render(doc)
+        parser.assert_any_call(message)
+        self.assertIn("| `ISRAM` overflowed by 72; `DSRAM` overflowed by 32 |", text)
 
 
 class WorkloadDescription(unittest.TestCase):
