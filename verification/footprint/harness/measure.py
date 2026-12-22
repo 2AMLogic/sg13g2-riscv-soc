@@ -108,10 +108,11 @@ def measure(config, out_dir, prefix, session_text, expected_text, phases):
         built.strict_link_message,
     )
     if not built.strict_link_ok:
+        linker_over = build.strict_overflow(built.strict_link_message)
         check(
             "the linker reports the same overflow, in bytes, as the accounting",
-            built.strict_overflow() == static_over,
-            f"linker {built.strict_overflow()}, accounting {static_over}",
+            linker_over == static_over,
+            f"linker {linker_over}, accounting {static_over}",
         )
 
     # Simulation.

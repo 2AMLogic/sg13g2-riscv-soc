@@ -1,8 +1,6 @@
 """Render a measurement document as the Markdown report kept with a record."""
 
-import re
-
-from . import memmap
+from . import build, memmap
 
 KEYS = (memmap.ISRAM.key, memmap.DSRAM.key)
 
@@ -339,7 +337,8 @@ def render(doc):
             "links"
             if result["strict_link"]["ok"]
             else "; ".join(
-                f"`{region.upper()}` overflowed by {count}" for region, count in _linker_overflow(result).items()
+                f"`{region.upper()}` overflowed by {count}"
+                for region, count in build.strict_overflow(result["strict_link"]["message"]).items()
             )
         )
         first = result["simulation"]["first"]
@@ -412,12 +411,6 @@ def render(doc):
     )
     add("")
     return "\n".join(out)
-
-
-def _linker_overflow(result):
-    """Overflow per region as the linker reported it, from the kept message."""
-    found = re.findall(r"region `(\w+)' overflowed by (\d+) bytes", result["strict_link"]["message"])
-    return {region.lower(): int(count) for region, count in found}
 
 
 def summary(doc):

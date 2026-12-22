@@ -75,10 +75,11 @@ class Build:
     strict_link_ok: bool = False
     strict_link_message: str = ""
 
-    def strict_overflow(self):
-        """Bytes by which the linker says each region overflowed in the strict link."""
-        found = re.findall(r"region `(\w+)' overflowed by (\d+) bytes", self.strict_link_message)
-        return {region.lower(): int(count) for region, count in found}
+
+def strict_overflow(message):
+    """Bytes by which the linker says each region overflowed in the strict link, read from its message."""
+    found = re.findall(r"region `(\w+)' overflowed by (\d+) bytes", message)
+    return {region.lower(): int(count) for region, count in found}
 
 
 def find_toolchain():
