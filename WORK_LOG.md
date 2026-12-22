@@ -10,6 +10,16 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #20**: feat: add rerunnable area-budget study for SRAM banks and core area
+- **PR #25**: refactor: use one strict-link overflow parser in the footprint harness
+- **PR #26**: fix: take footprint report SRAM labels and stack top from the record
+- **Issue #10** (closed): Decision: settle SRAM capacity vs core area (rows 4/6) for SG13G2 SoC spec (PR #9)
+- **Issue #18** (closed): Produce a dimensioned area budget for the SRAM capacity and core area ruling
+- **Issue #21** (closed): Share the strict-link overflow parser in the firmware footprint harness
+- **Issue #23** (closed): Remove hardcoded SRAM geometry from firmware footprint report labels
+
 ### 2026-12-21
 
 - **PR #22**: fix: report static coverage and source references from the record
