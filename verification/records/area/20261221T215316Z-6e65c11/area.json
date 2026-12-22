@@ -3596,6 +3596,10 @@
  },
  "source_commit": "6e65c117f4752d62b75a5440374f7e49219d2fa0",
  "history": {
-  "superseded_by": "20261221T223810Z-9e438af"
+  "superseded_by": "20261221T223810Z-9e438af",
+  "correction": {
+   "record": "20261222T045934Z-d245042",
+   "reason": "The wire widths in this record\u2019s `tech.routing` table for Metal1 through Metal5 and TopMetal2 came from cut or spacing thresholds. The later record gives the widths declared by the layers."
+  }
  }
 }

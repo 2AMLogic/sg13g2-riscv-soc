@@ -8,6 +8,8 @@ The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not 
 
 **Superseded by [20261221T223810Z-9e438af](../20261221T223810Z-9e438af/README.md).**
 
+The wire widths in this record’s `tech.routing` table for Metal1 through Metal5 and TopMetal2 came from cut or spacing thresholds. The later record gives the widths declared by the layers. See [20261222T045934Z-d245042](../20261222T045934Z-d245042/README.md).
+
 ## The two estimates
 
 Low and high show one-at-a-time sensitivity. All other parameters stay at their nominal values.

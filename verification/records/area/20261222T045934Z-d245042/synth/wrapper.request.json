@@ -1,0 +1,38 @@
+{
+ "schema": "klt.synthesize.request/1",
+ "engine": "yosys",
+ "sv_frontend": "sv2v",
+ "sources": [
+  "../../inputs/origin/rtl/soc_sram_i.sv"
+ ],
+ "hdl_toplevel": "soc_sram_i",
+ "run_id": "soc_sram_i",
+ "parameters": {
+  "AW": 11,
+  "USE_PORT1": 0
+ },
+ "defines": {
+  "SOC_SRAM_MACRO": null
+ },
+ "macros": [
+  {
+   "cell": "sky130_sram_2kbyte_1rw1r_32x512_8",
+   "verilog_blackbox": "../../../../area/blackbox/sky130_sram_macro_blackbox.v"
+  }
+ ],
+ "latch_map": {
+  "negative": {
+   "cell": "sg13g2_dllrq_1",
+   "enable": "GATE_N",
+   "data": "D",
+   "q": "Q"
+  }
+ },
+ "pdk": {
+  "cell_library": "sg13g2_stdcell",
+  "corner": "typ_1p20V_25C"
+ },
+ "constraints": {
+  "clock_period_ns": null
+ }
+}

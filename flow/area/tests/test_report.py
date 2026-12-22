@@ -69,10 +69,12 @@ class RenderTest(unittest.TestCase):
         first = "20261221T215316Z-6e65c11"
         previous = "20261221T221603Z-ed6673c"
         corrected = "20261221T223810Z-9e438af"
+        routing = "20261222T045934Z-d245042"
         for record, links in (
-            (first, (corrected,)),
-            (previous, (corrected, first)),
-            (corrected, (first, previous)),
+            (first, (corrected, routing)),
+            (previous, (corrected, first, routing)),
+            (corrected, (first, previous, routing)),
+            (routing, (corrected,)),
         ):
             with self.subTest(record=record):
                 directory = root / record

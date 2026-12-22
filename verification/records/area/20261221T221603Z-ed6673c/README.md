@@ -8,6 +8,8 @@ The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not 
 
 **Superseded by [20261221T223810Z-9e438af](../20261221T223810Z-9e438af/README.md).**
 
+The wire widths in this record’s `tech.routing` table for Metal1 through Metal5 and TopMetal2 came from cut or spacing thresholds. The later record gives the widths declared by the layers. See [20261222T045934Z-d245042](../20261222T045934Z-d245042/README.md).
+
 - Supersedes [20261221T215316Z-6e65c11](../20261221T215316Z-6e65c11/README.md). Searching whole placement rows and sites reduced the nominal eight-bank estimate from 3.197659 to 3.194456 mm². Every bank count in the one-at-a-time sweep passed the geometry checks used for this record.
 
 ## The two estimates

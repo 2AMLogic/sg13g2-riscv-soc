@@ -6,6 +6,8 @@ The pins were read from PR #9 at `39e93f8`, which is `Status: proposed` and not 
 
 ## Record history
 
+The wire widths in this record’s `tech.routing` table for Metal1 through Metal5 and TopMetal2 came from cut or spacing thresholds. The later record gives the widths declared by the layers. See [20261222T045934Z-d245042](../20261222T045934Z-d245042/README.md).
+
 - Supersedes [20261221T215316Z-6e65c11](../20261221T215316Z-6e65c11/README.md). The original estimate credited the geometric area of the free strips toward logic capacity. The correction counts only complete placement sites covered by the union of those strips.
 - Supersedes [20261221T221603Z-ed6673c](../20261221T221603Z-ed6673c/README.md). The previous eight-bank floorplan had too few complete placement sites to fit the logic at nominal utilisation. Counting complete sites raises the nominal eight-bank minimum from 3.194456 to 3.196323 mm².
 
