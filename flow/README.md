@@ -2,6 +2,8 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+[`area/`](area/) is the area-budget study: logic area from a `klt synthesize` of the origin RTL on `sg13g2_stdcell`, and a dimensioned floorplan per bank count. Its records are under `verification/records/area/`.
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`

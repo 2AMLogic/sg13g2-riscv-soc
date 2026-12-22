@@ -1,0 +1,3724 @@
+{
+ "schema": 1,
+ "record": "20261221T221603Z-ed6673c",
+ "estimate": true,
+ "spec_source": {
+  "repository": "2AMLogic/sg13g2-riscv-soc",
+  "pull_request": 9,
+  "head": "39e93f85d59cb97b48c39233f0c9aba31ef9dc13",
+  "status": "proposed"
+ },
+ "macro": {
+  "name": "macro",
+  "class": "BLOCK",
+  "width_um": 417.88,
+  "height_um": 616.395,
+  "area_um2": 257579.1426,
+  "pins": 78,
+  "pins_by_edge": {
+   "W": [
+    "A[0]",
+    "A[1]",
+    "A[2]",
+    "A[3]",
+    "A[4]",
+    "A[5]",
+    "A[6]",
+    "A[7]",
+    "CEN",
+    "CLK",
+    "GWEN",
+    "VDD",
+    "VSS",
+    "WEN"
+   ],
+   "S": [
+    "D[0]",
+    "D[10]",
+    "D[11]",
+    "D[12]",
+    "D[13]",
+    "D[14]",
+    "D[15]",
+    "D[16]",
+    "D[17]",
+    "D[18]",
+    "D[19]",
+    "D[1]",
+    "D[20]",
+    "D[21]",
+    "D[22]",
+    "D[23]",
+    "D[24]",
+    "D[25]",
+    "D[26]",
+    "D[27]",
+    "D[28]",
+    "D[29]",
+    "D[2]",
+    "D[30]",
+    "D[31]",
+    "D[3]",
+    "D[4]",
+    "D[5]",
+    "D[6]",
+    "D[7]",
+    "D[8]",
+    "D[9]",
+    "Q[0]",
+    "Q[10]",
+    "Q[11]",
+    "Q[12]",
+    "Q[13]",
+    "Q[14]",
+    "Q[15]",
+    "Q[16]",
+    "Q[17]",
+    "Q[18]",
+    "Q[19]",
+    "Q[1]",
+    "Q[20]",
+    "Q[21]",
+    "Q[22]",
+    "Q[23]",
+    "Q[24]",
+    "Q[25]",
+    "Q[26]",
+    "Q[27]",
+    "Q[28]",
+    "Q[29]",
+    "Q[2]",
+    "Q[30]",
+    "Q[31]",
+    "Q[3]",
+    "Q[4]",
+    "Q[5]",
+    "Q[6]",
+    "Q[7]",
+    "Q[8]",
+    "Q[9]"
+   ]
+  },
+  "pin_layers": [
+   "Metal2"
+  ],
+  "obstructions": [
+   "Metal1",
+   "Metal2",
+   "Metal3",
+   "Metal4",
+   "Metal5"
+  ]
+ },
+ "tech": {
+  "site_um": [
+   0.48,
+   3.78
+  ],
+  "grid_um": 0.005,
+  "routing": {
+   "Metal1": [
+    "HORIZONTAL",
+    0.42,
+    1.4
+   ],
+   "Metal2": [
+    "VERTICAL",
+    0.48,
+    1.4
+   ],
+   "Metal3": [
+    "HORIZONTAL",
+    0.42,
+    1.4
+   ],
+   "Metal4": [
+    "VERTICAL",
+    0.48,
+    1.4
+   ],
+   "Metal5": [
+    "HORIZONTAL",
+    0.42,
+    1.4
+   ],
+   "TopMetal1": [
+    "VERTICAL",
+    3.28,
+    1.64
+   ],
+   "TopMetal2": [
+    "HORIZONTAL",
+    4.0,
+    5.0
+   ]
+  }
+ },
+ "synthesis": {
+  "conversion": {
+   "command": [
+    "sv2v",
+    "-DSYNTHESIS",
+    "-I",
+    "vendor/lowrisc_ip/ip/prim/rtl",
+    "-I",
+    "rtl",
+    "-I",
+    "vendor/lowrisc_ip/dv/sv/dv_utils",
+    "vendor/lowrisc_ip/ip/prim/rtl/prim_assert.sv",
+    "rtl/cve2_pkg.sv",
+    "vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_pkg.sv",
+    "rtl/cve2_alu.sv",
+    "rtl/cve2_clock_gate.sv",
+    "rtl/cve2_compressed_decoder.sv",
+    "rtl/cve2_controller.sv",
+    "rtl/cve2_counter.sv",
+    "rtl/cve2_cs_registers.sv",
+    "rtl/cve2_csr.sv",
+    "rtl/cve2_decoder.sv",
+    "rtl/cve2_ex_block.sv",
+    "rtl/cve2_fetch_fifo.sv",
+    "rtl/cve2_id_stage.sv",
+    "rtl/cve2_if_stage.sv",
+    "rtl/cve2_load_store_unit.sv",
+    "rtl/cve2_multdiv_fast.sv",
+    "rtl/cve2_multdiv_slow.sv",
+    "rtl/cve2_pmp.sv",
+    "rtl/cve2_prefetch_buffer.sv",
+    "rtl/cve2_register_file_ff.sv",
+    "rtl/cve2_wb.sv",
+    "rtl/cve2_core.sv",
+    "rtl/cve2_top.sv",
+    "--top",
+    "cve2_top",
+    "-w",
+    "flow/build/area/tmppnr_ye3i/cve2_top.v"
+   ],
+   "sha256": "f2a58b0721e99f53c5121c0a192e54ea26721bd800f95aed955c196250c7ab81"
+  },
+  "runs": {
+   "soc_banner": {
+    "request": {
+     "schema": "klt.synthesize.request/1",
+     "engine": "yosys",
+     "sv_frontend": "sv2v",
+     "sources": [
+      "../../inputs/origin/rtl/rst_sync.sv",
+      "../../inputs/origin/rtl/obi_xbar.sv",
+      "../../inputs/origin/rtl/boot_rom.sv",
+      "../../inputs/origin/rtl/uart.sv",
+      "../../inputs/origin/rtl/gpio.sv",
+      "../../inputs/origin/rtl/timer.sv",
+      "../../inputs/origin/rtl/soc_fabric.sv",
+      "../../inputs/origin/rtl/soc_top.sv",
+      "../cve2_top.v"
+     ],
+     "hdl_toplevel": "soc_top",
+     "run_id": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/inputs/origin/firmware/soc/banner.hex",
+      "SYNTHESIS": null
+     },
+     "macros": [
+      {
+       "cell": "soc_sram_i",
+       "verilog_blackbox": "../../../../area/blackbox/soc_sram_i_blackbox.v"
+      }
+     ],
+     "latch_map": {
+      "negative": {
+       "cell": "sg13g2_dllrq_1",
+       "enable": "GATE_N",
+       "data": "D",
+       "q": "Q"
+      }
+     },
+     "pdk": {
+      "cell_library": "sg13g2_stdcell",
+      "corner": "typ_1p20V_25C"
+     },
+     "constraints": {
+      "clock_period_ns": null
+     }
+    },
+    "response": {
+     "status": "ok",
+     "engine_version": "0.67+post",
+     "hdl_toplevel": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/inputs/origin/firmware/soc/banner.hex",
+      "SYNTHESIS": null
+     },
+     "instance_count": 23095,
+     "area_um2": 357606.144,
+     "sequential_area_um2": 137756.5056,
+     "cells_without_area": [
+      "soc_sram_i"
+     ],
+     "blackbox_modules": [
+      "soc_sram_i"
+     ],
+     "macro_instance_counts_by_type": {
+      "soc_sram_i": 2
+     },
+     "macro_instance_count": 2,
+     "memory_mapping": {
+      "status": "mixed",
+      "reason": null,
+      "modules": [
+       {
+        "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+        "status": "optimized_away",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32,
+        "pre_lowering_memories": 0,
+        "final_memories": 0
+       },
+       {
+        "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 64,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       },
+       {
+        "module": "boot_rom",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32768,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       }
+      ],
+      "script_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "structural": {
+      "latches": 0,
+      "expected_latches": 0,
+      "unexpected_latches": 0,
+      "comb_loops": 0,
+      "multi_driven": 0,
+      "has_critical": false
+     },
+     "warnings": {
+      "total": 18,
+      "by_category": {
+       "latch_inferred": 7,
+       "macro_area_excluded": 1,
+       "other": 10
+      },
+      "representatives": [
+       {
+        "category": "latch_inferred",
+        "count": 7,
+        "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_sv2v.v:1915$333': $auto$proc_dlatch.cc:547:proc_dlatch$10834"
+       },
+       {
+        "category": "macro_area_excluded",
+        "count": 1,
+        "text": "area_um2 excludes the hard macro(s) soc_sram_i: the standard-cell liberty stat -liberty was handed has no area for them. soc_sram_i has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+       },
+       {
+        "category": "other",
+        "count": 10,
+        "text": "Replacing memory \\pmp_addr_rdata with list of registers. See flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_sv2v.v:3448"
+       }
+      ]
+     },
+     "latch_map": {
+      "mapped": {
+       "negative": {
+        "cell": "sg13g2_dllrq_1",
+        "enable": "GATE_N",
+        "data": "D",
+        "q": "Q"
+       }
+      },
+      "validated": true,
+      "techmap_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "cell_exclusions": {
+      "mode": "additive",
+      "requested": [],
+      "library_defaults": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "effective": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "validated": null,
+      "engine_supports_dont_use": true
+     },
+     "netlist_sha256": "05ffc35e5c493a3096f03ec9a5e80fa5ef51f7e8e583027e05696a32bf675aba",
+     "instance_counts_by_type": {
+      "sg13g2_a21o_1": 513,
+      "sg13g2_a21o_2": 1,
+      "sg13g2_a21oi_1": 1489,
+      "sg13g2_a21oi_2": 11,
+      "sg13g2_a221oi_1": 387,
+      "sg13g2_a22oi_1": 1760,
+      "sg13g2_and2_1": 476,
+      "sg13g2_and2_2": 2,
+      "sg13g2_and3_1": 42,
+      "sg13g2_and3_2": 2,
+      "sg13g2_and4_1": 97,
+      "sg13g2_and4_2": 14,
+      "sg13g2_buf_1": 1019,
+      "sg13g2_buf_16": 49,
+      "sg13g2_buf_2": 227,
+      "sg13g2_buf_4": 59,
+      "sg13g2_buf_8": 58,
+      "sg13g2_dfrbpq_1": 2812,
+      "sg13g2_dllrq_1": 1,
+      "sg13g2_inv_1": 996,
+      "sg13g2_inv_2": 2,
+      "sg13g2_inv_4": 1,
+      "sg13g2_mux2_1": 2480,
+      "sg13g2_mux2_2": 72,
+      "sg13g2_mux4_1": 259,
+      "sg13g2_nand2_1": 1928,
+      "sg13g2_nand2_2": 8,
+      "sg13g2_nand2b_1": 404,
+      "sg13g2_nand2b_2": 3,
+      "sg13g2_nand3_1": 401,
+      "sg13g2_nand3b_1": 43,
+      "sg13g2_nand4_1": 277,
+      "sg13g2_nor2_1": 1155,
+      "sg13g2_nor2_2": 20,
+      "sg13g2_nor2b_1": 376,
+      "sg13g2_nor2b_2": 7,
+      "sg13g2_nor3_1": 245,
+      "sg13g2_nor3_2": 25,
+      "sg13g2_nor4_1": 101,
+      "sg13g2_nor4_2": 95,
+      "sg13g2_o21ai_1": 1940,
+      "sg13g2_or2_1": 221,
+      "sg13g2_or2_2": 2,
+      "sg13g2_or3_1": 105,
+      "sg13g2_or3_2": 5,
+      "sg13g2_or4_1": 28,
+      "sg13g2_tiehi": 43,
+      "sg13g2_tielo": 1794,
+      "sg13g2_xnor2_1": 685,
+      "sg13g2_xor2_1": 353,
+      "soc_sram_i": 2
+     },
+     "provenance": {
+      "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+      "klayout_version": "0.30.14"
+     },
+     "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "version": "fetched:0.3.0",
+      "source": "--pdk-root flag"
+     },
+     "sv_frontend": {
+      "route": "sv2v",
+      "sv2v_version": "sv2v v0.0.13"
+     },
+     "netlist_sha256_file": "05ffc35e5c493a3096f03ec9a5e80fa5ef51f7e8e583027e05696a32bf675aba"
+    },
+    "script": "# Commit-safe form (issue #1870): the liberty below is written relative\n# to $PDK_ROOT, which Yosys does NOT expand -- this file is the artifact\n# to commit, not the one to run. Run the rehydrated sibling\n# 'synth_soc_top.run.ys' (regenerated by every `klt synthesize` run), or\n# substitute your own PDK install root for $PDK_ROOT first.\nread_liberty -lib $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\nread_verilog -D SOC_ROM_HEX=flow/build/area/inputs/origin/firmware/soc/banner.hex -D SYNTHESIS flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_sv2v.v\nread_verilog -lib flow/area/blackbox/soc_sram_i_blackbox.v\nchparam -set ISRAM_AW 10 -set DSRAM_AW 10 -set ISRAM_1RW 1 soc_top\nhierarchy -check -top soc_top\nsynth -top soc_top\ntechmap -map flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_latch_map.v\ndfflibmap -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -constr flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2\nclean\nsetundef -zero\nhilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO\nclean\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -json -top soc_top\nwrite_verilog -noattr flow/build/area/tmppnr_ye3i/synth_soc_banner/.klt/synthesize/soc_top/soc_top_synth.v\n",
+    "netlist_bytes": 2203059,
+    "instances": 23095
+   },
+   "soc_boot": {
+    "request": {
+     "schema": "klt.synthesize.request/1",
+     "engine": "yosys",
+     "sv_frontend": "sv2v",
+     "sources": [
+      "../../inputs/origin/rtl/rst_sync.sv",
+      "../../inputs/origin/rtl/obi_xbar.sv",
+      "../../inputs/origin/rtl/boot_rom.sv",
+      "../../inputs/origin/rtl/uart.sv",
+      "../../inputs/origin/rtl/gpio.sv",
+      "../../inputs/origin/rtl/timer.sv",
+      "../../inputs/origin/rtl/soc_fabric.sv",
+      "../../inputs/origin/rtl/soc_top.sv",
+      "../cve2_top.v"
+     ],
+     "hdl_toplevel": "soc_top",
+     "run_id": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/inputs/origin/firmware/boot/boot_rom.hex",
+      "SYNTHESIS": null
+     },
+     "macros": [
+      {
+       "cell": "soc_sram_i",
+       "verilog_blackbox": "../../../../area/blackbox/soc_sram_i_blackbox.v"
+      }
+     ],
+     "latch_map": {
+      "negative": {
+       "cell": "sg13g2_dllrq_1",
+       "enable": "GATE_N",
+       "data": "D",
+       "q": "Q"
+      }
+     },
+     "pdk": {
+      "cell_library": "sg13g2_stdcell",
+      "corner": "typ_1p20V_25C"
+     },
+     "constraints": {
+      "clock_period_ns": null
+     }
+    },
+    "response": {
+     "status": "ok",
+     "engine_version": "0.67+post",
+     "hdl_toplevel": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/inputs/origin/firmware/boot/boot_rom.hex",
+      "SYNTHESIS": null
+     },
+     "instance_count": 23158,
+     "area_um2": 358373.6352,
+     "sequential_area_um2": 137707.5168,
+     "cells_without_area": [
+      "soc_sram_i"
+     ],
+     "blackbox_modules": [
+      "soc_sram_i"
+     ],
+     "macro_instance_counts_by_type": {
+      "soc_sram_i": 2
+     },
+     "macro_instance_count": 2,
+     "memory_mapping": {
+      "status": "mixed",
+      "reason": null,
+      "modules": [
+       {
+        "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+        "status": "optimized_away",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32,
+        "pre_lowering_memories": 0,
+        "final_memories": 0
+       },
+       {
+        "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 64,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       },
+       {
+        "module": "boot_rom",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32768,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       }
+      ],
+      "script_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "structural": {
+      "latches": 0,
+      "expected_latches": 0,
+      "unexpected_latches": 0,
+      "comb_loops": 0,
+      "multi_driven": 0,
+      "has_critical": false
+     },
+     "warnings": {
+      "total": 18,
+      "by_category": {
+       "latch_inferred": 7,
+       "macro_area_excluded": 1,
+       "other": 10
+      },
+      "representatives": [
+       {
+        "category": "latch_inferred",
+        "count": 7,
+        "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_sv2v.v:1915$333': $auto$proc_dlatch.cc:547:proc_dlatch$10834"
+       },
+       {
+        "category": "macro_area_excluded",
+        "count": 1,
+        "text": "area_um2 excludes the hard macro(s) soc_sram_i: the standard-cell liberty stat -liberty was handed has no area for them. soc_sram_i has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+       },
+       {
+        "category": "other",
+        "count": 10,
+        "text": "Replacing memory \\pmp_addr_rdata with list of registers. See flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_sv2v.v:3448"
+       }
+      ]
+     },
+     "latch_map": {
+      "mapped": {
+       "negative": {
+        "cell": "sg13g2_dllrq_1",
+        "enable": "GATE_N",
+        "data": "D",
+        "q": "Q"
+       }
+      },
+      "validated": true,
+      "techmap_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "cell_exclusions": {
+      "mode": "additive",
+      "requested": [],
+      "library_defaults": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "effective": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "validated": null,
+      "engine_supports_dont_use": true
+     },
+     "netlist_sha256": "11790b3fe6849e1aab8a7d550918a3e526764853d2edddb662106adeaeff726c",
+     "instance_counts_by_type": {
+      "sg13g2_a21o_1": 519,
+      "sg13g2_a21o_2": 1,
+      "sg13g2_a21oi_1": 1505,
+      "sg13g2_a21oi_2": 11,
+      "sg13g2_a221oi_1": 393,
+      "sg13g2_a22oi_1": 1760,
+      "sg13g2_and2_1": 475,
+      "sg13g2_and2_2": 1,
+      "sg13g2_and3_1": 40,
+      "sg13g2_and3_2": 2,
+      "sg13g2_and4_1": 97,
+      "sg13g2_and4_2": 14,
+      "sg13g2_buf_1": 1017,
+      "sg13g2_buf_16": 49,
+      "sg13g2_buf_2": 227,
+      "sg13g2_buf_4": 63,
+      "sg13g2_buf_8": 63,
+      "sg13g2_dfrbpq_1": 2811,
+      "sg13g2_dllrq_1": 1,
+      "sg13g2_inv_1": 997,
+      "sg13g2_inv_2": 2,
+      "sg13g2_inv_4": 1,
+      "sg13g2_mux2_1": 2480,
+      "sg13g2_mux2_2": 72,
+      "sg13g2_mux4_1": 259,
+      "sg13g2_nand2_1": 1930,
+      "sg13g2_nand2_2": 8,
+      "sg13g2_nand2b_1": 405,
+      "sg13g2_nand2b_2": 6,
+      "sg13g2_nand3_1": 401,
+      "sg13g2_nand3b_1": 41,
+      "sg13g2_nand4_1": 283,
+      "sg13g2_nor2_1": 1154,
+      "sg13g2_nor2_2": 23,
+      "sg13g2_nor2b_1": 383,
+      "sg13g2_nor2b_2": 8,
+      "sg13g2_nor3_1": 242,
+      "sg13g2_nor3_2": 25,
+      "sg13g2_nor4_1": 106,
+      "sg13g2_nor4_2": 98,
+      "sg13g2_o21ai_1": 1945,
+      "sg13g2_or2_1": 218,
+      "sg13g2_or2_2": 3,
+      "sg13g2_or3_1": 110,
+      "sg13g2_or3_2": 5,
+      "sg13g2_or4_1": 29,
+      "sg13g2_tiehi": 42,
+      "sg13g2_tielo": 1794,
+      "sg13g2_xnor2_1": 684,
+      "sg13g2_xor2_1": 353,
+      "soc_sram_i": 2
+     },
+     "provenance": {
+      "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+      "klayout_version": "0.30.14"
+     },
+     "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "version": "fetched:0.3.0",
+      "source": "--pdk-root flag"
+     },
+     "sv_frontend": {
+      "route": "sv2v",
+      "sv2v_version": "sv2v v0.0.13"
+     },
+     "netlist_sha256_file": "11790b3fe6849e1aab8a7d550918a3e526764853d2edddb662106adeaeff726c"
+    },
+    "script": "# Commit-safe form (issue #1870): the liberty below is written relative\n# to $PDK_ROOT, which Yosys does NOT expand -- this file is the artifact\n# to commit, not the one to run. Run the rehydrated sibling\n# 'synth_soc_top.run.ys' (regenerated by every `klt synthesize` run), or\n# substitute your own PDK install root for $PDK_ROOT first.\nread_liberty -lib $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\nread_verilog -D SOC_ROM_HEX=flow/build/area/inputs/origin/firmware/boot/boot_rom.hex -D SYNTHESIS flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_sv2v.v\nread_verilog -lib flow/area/blackbox/soc_sram_i_blackbox.v\nchparam -set ISRAM_AW 10 -set DSRAM_AW 10 -set ISRAM_1RW 1 soc_top\nhierarchy -check -top soc_top\nsynth -top soc_top\ntechmap -map flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_latch_map.v\ndfflibmap -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -constr flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2\nclean\nsetundef -zero\nhilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO\nclean\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -json -top soc_top\nwrite_verilog -noattr flow/build/area/tmppnr_ye3i/synth_soc_boot/.klt/synthesize/soc_top/soc_top_synth.v\n",
+    "netlist_bytes": 2209772,
+    "instances": 23158
+   },
+   "soc_dense": {
+    "request": {
+     "schema": "klt.synthesize.request/1",
+     "engine": "yosys",
+     "sv_frontend": "sv2v",
+     "sources": [
+      "../../inputs/origin/rtl/rst_sync.sv",
+      "../../inputs/origin/rtl/obi_xbar.sv",
+      "../../inputs/origin/rtl/boot_rom.sv",
+      "../../inputs/origin/rtl/uart.sv",
+      "../../inputs/origin/rtl/gpio.sv",
+      "../../inputs/origin/rtl/timer.sv",
+      "../../inputs/origin/rtl/soc_fabric.sv",
+      "../../inputs/origin/rtl/soc_top.sv",
+      "../cve2_top.v"
+     ],
+     "hdl_toplevel": "soc_top",
+     "run_id": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/tmppnr_ye3i/dense.hex",
+      "SYNTHESIS": null
+     },
+     "macros": [
+      {
+       "cell": "soc_sram_i",
+       "verilog_blackbox": "../../../../area/blackbox/soc_sram_i_blackbox.v"
+      }
+     ],
+     "latch_map": {
+      "negative": {
+       "cell": "sg13g2_dllrq_1",
+       "enable": "GATE_N",
+       "data": "D",
+       "q": "Q"
+      }
+     },
+     "pdk": {
+      "cell_library": "sg13g2_stdcell",
+      "corner": "typ_1p20V_25C"
+     },
+     "constraints": {
+      "clock_period_ns": null
+     }
+    },
+    "response": {
+     "status": "ok",
+     "engine_version": "0.67+post",
+     "hdl_toplevel": "soc_top",
+     "parameters": {
+      "ISRAM_AW": 10,
+      "DSRAM_AW": 10,
+      "ISRAM_1RW": 1
+     },
+     "defines": {
+      "SOC_ROM_HEX": "flow/build/area/tmppnr_ye3i/dense.hex",
+      "SYNTHESIS": null
+     },
+     "instance_count": 25569,
+     "area_um2": 381073.7826,
+     "sequential_area_um2": 137756.5056,
+     "cells_without_area": [
+      "soc_sram_i"
+     ],
+     "blackbox_modules": [
+      "soc_sram_i"
+     ],
+     "macro_instance_counts_by_type": {
+      "soc_sram_i": 2
+     },
+     "macro_instance_count": 2,
+     "memory_mapping": {
+      "status": "mixed",
+      "reason": null,
+      "modules": [
+       {
+        "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+        "status": "optimized_away",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32,
+        "pre_lowering_memories": 0,
+        "final_memories": 0
+       },
+       {
+        "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 64,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       },
+       {
+        "module": "boot_rom",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 32768,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+       }
+      ],
+      "script_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "structural": {
+      "latches": 0,
+      "expected_latches": 0,
+      "unexpected_latches": 0,
+      "comb_loops": 0,
+      "multi_driven": 0,
+      "has_critical": false
+     },
+     "warnings": {
+      "total": 18,
+      "by_category": {
+       "latch_inferred": 7,
+       "macro_area_excluded": 1,
+       "other": 10
+      },
+      "representatives": [
+       {
+        "category": "latch_inferred",
+        "count": 7,
+        "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_sv2v.v:1915$333': $auto$proc_dlatch.cc:547:proc_dlatch$10834"
+       },
+       {
+        "category": "macro_area_excluded",
+        "count": 1,
+        "text": "area_um2 excludes the hard macro(s) soc_sram_i: the standard-cell liberty stat -liberty was handed has no area for them. soc_sram_i has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+       },
+       {
+        "category": "other",
+        "count": 10,
+        "text": "Replacing memory \\pmp_addr_rdata with list of registers. See flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_sv2v.v:3448"
+       }
+      ]
+     },
+     "latch_map": {
+      "mapped": {
+       "negative": {
+        "cell": "sg13g2_dllrq_1",
+        "enable": "GATE_N",
+        "data": "D",
+        "q": "Q"
+       }
+      },
+      "validated": true,
+      "techmap_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "cell_exclusions": {
+      "mode": "additive",
+      "requested": [],
+      "library_defaults": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "effective": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "validated": null,
+      "engine_supports_dont_use": true
+     },
+     "netlist_sha256": "69eeeb386e6f656dd4564e7e56dc203276d203fe7bd0b12e7311f32d8b7a3dee",
+     "instance_counts_by_type": {
+      "sg13g2_a21o_1": 571,
+      "sg13g2_a21o_2": 1,
+      "sg13g2_a21oi_1": 1919,
+      "sg13g2_a21oi_2": 13,
+      "sg13g2_a221oi_1": 582,
+      "sg13g2_a22oi_1": 1899,
+      "sg13g2_and2_1": 543,
+      "sg13g2_and2_2": 2,
+      "sg13g2_and3_1": 63,
+      "sg13g2_and3_2": 2,
+      "sg13g2_and4_1": 99,
+      "sg13g2_and4_2": 14,
+      "sg13g2_buf_1": 1236,
+      "sg13g2_buf_16": 49,
+      "sg13g2_buf_2": 277,
+      "sg13g2_buf_4": 63,
+      "sg13g2_buf_8": 61,
+      "sg13g2_dfrbpq_1": 2812,
+      "sg13g2_dllrq_1": 1,
+      "sg13g2_inv_1": 994,
+      "sg13g2_inv_2": 3,
+      "sg13g2_inv_4": 1,
+      "sg13g2_mux2_1": 2482,
+      "sg13g2_mux2_2": 72,
+      "sg13g2_mux4_1": 275,
+      "sg13g2_nand2_1": 2249,
+      "sg13g2_nand2_2": 11,
+      "sg13g2_nand2b_1": 484,
+      "sg13g2_nand2b_2": 5,
+      "sg13g2_nand3_1": 594,
+      "sg13g2_nand3b_1": 54,
+      "sg13g2_nand4_1": 313,
+      "sg13g2_nor2_1": 1369,
+      "sg13g2_nor2_2": 22,
+      "sg13g2_nor2b_1": 410,
+      "sg13g2_nor2b_2": 9,
+      "sg13g2_nor3_1": 320,
+      "sg13g2_nor3_2": 23,
+      "sg13g2_nor4_1": 101,
+      "sg13g2_nor4_2": 95,
+      "sg13g2_o21ai_1": 2213,
+      "sg13g2_or2_1": 222,
+      "sg13g2_or2_2": 3,
+      "sg13g2_or3_1": 120,
+      "sg13g2_or3_2": 5,
+      "sg13g2_or4_1": 30,
+      "sg13g2_tiehi": 43,
+      "sg13g2_tielo": 1794,
+      "sg13g2_xnor2_1": 686,
+      "sg13g2_xor2_1": 358,
+      "soc_sram_i": 2
+     },
+     "provenance": {
+      "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+      "klayout_version": "0.30.14"
+     },
+     "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "version": "fetched:0.3.0",
+      "source": "--pdk-root flag"
+     },
+     "sv_frontend": {
+      "route": "sv2v",
+      "sv2v_version": "sv2v v0.0.13"
+     },
+     "netlist_sha256_file": "69eeeb386e6f656dd4564e7e56dc203276d203fe7bd0b12e7311f32d8b7a3dee"
+    },
+    "script": "# Commit-safe form (issue #1870): the liberty below is written relative\n# to $PDK_ROOT, which Yosys does NOT expand -- this file is the artifact\n# to commit, not the one to run. Run the rehydrated sibling\n# 'synth_soc_top.run.ys' (regenerated by every `klt synthesize` run), or\n# substitute your own PDK install root for $PDK_ROOT first.\nread_liberty -lib $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\nread_verilog -D SOC_ROM_HEX=flow/build/area/tmppnr_ye3i/dense.hex -D SYNTHESIS flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_sv2v.v\nread_verilog -lib flow/area/blackbox/soc_sram_i_blackbox.v\nchparam -set ISRAM_AW 10 -set DSRAM_AW 10 -set ISRAM_1RW 1 soc_top\nhierarchy -check -top soc_top\nsynth -top soc_top\ntechmap -map flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_latch_map.v\ndfflibmap -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -constr flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2\nclean\nsetundef -zero\nhilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO\nclean\ntee -q -o flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -json -top soc_top\nwrite_verilog -noattr flow/build/area/tmppnr_ye3i/synth_soc_dense/.klt/synthesize/soc_top/soc_top_synth.v\n",
+    "netlist_bytes": 2466687,
+    "instances": 25569
+   },
+   "wrapper": {
+    "request": {
+     "schema": "klt.synthesize.request/1",
+     "engine": "yosys",
+     "sv_frontend": "sv2v",
+     "sources": [
+      "../../inputs/origin/rtl/soc_sram_i.sv"
+     ],
+     "hdl_toplevel": "soc_sram_i",
+     "run_id": "soc_sram_i",
+     "parameters": {
+      "AW": 11,
+      "USE_PORT1": 0
+     },
+     "defines": {
+      "SOC_SRAM_MACRO": null
+     },
+     "macros": [
+      {
+       "cell": "sky130_sram_2kbyte_1rw1r_32x512_8",
+       "verilog_blackbox": "../../../../area/blackbox/sky130_sram_macro_blackbox.v"
+      }
+     ],
+     "latch_map": {
+      "negative": {
+       "cell": "sg13g2_dllrq_1",
+       "enable": "GATE_N",
+       "data": "D",
+       "q": "Q"
+      }
+     },
+     "pdk": {
+      "cell_library": "sg13g2_stdcell",
+      "corner": "typ_1p20V_25C"
+     },
+     "constraints": {
+      "clock_period_ns": null
+     }
+    },
+    "response": {
+     "status": "ok",
+     "engine_version": "0.67+post",
+     "hdl_toplevel": "soc_sram_i",
+     "parameters": {
+      "AW": 11,
+      "USE_PORT1": 0
+     },
+     "defines": {
+      "SOC_SRAM_MACRO": null
+     },
+     "instance_count": 97,
+     "area_um2": 1954.1088,
+     "sequential_area_um2": 97.9776,
+     "cells_without_area": [
+      "sky130_sram_2kbyte_1rw1r_32x512_8"
+     ],
+     "blackbox_modules": [
+      "sky130_sram_2kbyte_1rw1r_32x512_8"
+     ],
+     "macro_instance_counts_by_type": {
+      "sky130_sram_2kbyte_1rw1r_32x512_8": 4
+     },
+     "macro_instance_count": 4,
+     "memory_mapping": {
+      "status": "none_detected",
+      "reason": null,
+      "modules": [],
+      "script_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "structural": {
+      "latches": 0,
+      "expected_latches": 0,
+      "unexpected_latches": 0,
+      "comb_loops": 0,
+      "multi_driven": 0,
+      "has_critical": false
+     },
+     "warnings": {
+      "total": 1,
+      "by_category": {
+       "macro_area_excluded": 1
+      },
+      "representatives": [
+       {
+        "category": "macro_area_excluded",
+        "count": 1,
+        "text": "area_um2 excludes the hard macro(s) sky130_sram_2kbyte_1rw1r_32x512_8: the standard-cell liberty stat -liberty was handed has no area for them. sky130_sram_2kbyte_1rw1r_32x512_8 has no macro liberty (response.macros[].lib is null: LEF-only, verilog_blackbox-only or abstract-less), so no area is available for it here."
+       }
+      ]
+     },
+     "latch_map": {
+      "mapped": {
+       "negative": {
+        "cell": "sg13g2_dllrq_1",
+        "enable": "GATE_N",
+        "data": "D",
+        "q": "Q"
+       }
+      },
+      "validated": true,
+      "techmap_path": {
+       "path": null,
+       "scope": "external"
+      }
+     },
+     "cell_exclusions": {
+      "mode": "additive",
+      "requested": [],
+      "library_defaults": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "effective": [
+       "sg13g2_lgcp_1",
+       "sg13g2_sighold",
+       "sg13g2_slgcp_1",
+       "sg13g2_sdfbbp_1",
+       "sg13g2_dfrbp_2"
+      ],
+      "validated": null,
+      "engine_supports_dont_use": true
+     },
+     "netlist_sha256": "6776493f2cb896558852fa5c556e55f4628bd57759e05d50a6e0ab95ea7e0063",
+     "instance_counts_by_type": {
+      "sg13g2_buf_16": 4,
+      "sg13g2_buf_2": 2,
+      "sg13g2_buf_4": 1,
+      "sg13g2_buf_8": 1,
+      "sg13g2_dfrbpq_1": 2,
+      "sg13g2_mux2_1": 2,
+      "sg13g2_mux4_1": 32,
+      "sg13g2_nand2_1": 2,
+      "sg13g2_nand2b_1": 2,
+      "sg13g2_nor2_1": 1,
+      "sg13g2_nor2b_1": 2,
+      "sg13g2_tiehi": 6,
+      "sg13g2_tielo": 36,
+      "sky130_sram_2kbyte_1rw1r_32x512_8": 4
+     },
+     "provenance": {
+      "klt_version": "0.10.11.dev31+g0e5917d1ac8d",
+      "klt_git_commit": "0e5917d1ac8d9cd9fab2250f9cb6b621e850ed46",
+      "klayout_version": "0.30.14"
+     },
+     "deck_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+     "pdk": {
+      "name": "ihp-sg13g2",
+      "version": "fetched:0.3.0",
+      "source": "--pdk-root flag"
+     },
+     "sv_frontend": {
+      "route": "sv2v",
+      "sv2v_version": "sv2v v0.0.13"
+     },
+     "netlist_sha256_file": "6776493f2cb896558852fa5c556e55f4628bd57759e05d50a6e0ab95ea7e0063"
+    },
+    "script": "# Commit-safe form (issue #1870): the liberty below is written relative\n# to $PDK_ROOT, which Yosys does NOT expand -- this file is the artifact\n# to commit, not the one to run. Run the rehydrated sibling\n# 'synth_soc_sram_i.run.ys' (regenerated by every `klt synthesize` run), or\n# substitute your own PDK install root for $PDK_ROOT first.\nread_liberty -lib $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\nread_verilog -D SOC_SRAM_MACRO flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_sv2v.v\nread_verilog -lib flow/area/blackbox/sky130_sram_macro_blackbox.v\nchparam -set AW 11 -set USE_PORT1 0 soc_sram_i\nhierarchy -check -top soc_sram_i\nsynth -top soc_sram_i\ntechmap -map flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_latch_map.v\ndfflibmap -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib\ntee -q -o flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_abc.log abc -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -constr flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_abc.constr -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_sdfbbp_1 -dont_use sg13g2_dfrbp_2\nclean\nsetundef -zero\nhilomap -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO\nclean\ntee -q -o flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_stats.json stat -liberty $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -json -top soc_sram_i\nwrite_verilog -noattr flow/build/area/tmppnr_ye3i/synth_wrapper/.klt/synthesize/soc_sram_i/soc_sram_i_synth.v\n",
+    "netlist_bytes": 12756,
+    "instances": 97
+   }
+  },
+  "cell_exclusions": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ]
+ },
+ "logic": {
+  "total_um2": 357606.144,
+  "sequential_um2": 137756.5056,
+  "instance_count": 23095,
+  "blocks": [
+   {
+    "path": "soc_top",
+    "instance": "",
+    "module": "soc_top",
+    "own_um2": 1741.8239999999937,
+    "total_um2": 357606.1440000056,
+    "cells": 240,
+    "total_cells": 23095,
+    "black_boxes": {},
+    "children": 3
+   },
+   {
+    "path": "u_core",
+    "instance": "u_core",
+    "module": "cve2_top",
+    "own_um2": 146.9664,
+    "total_um2": 318414.0456000057,
+    "cells": 6,
+    "total_cells": 20497,
+    "black_boxes": {},
+    "children": 2
+   },
+   {
+    "path": "u_core.core_clock_gate_i",
+    "instance": "core_clock_gate_i",
+    "module": "cve2_clock_gate",
+    "own_um2": 47.1744,
+    "total_um2": 47.1744,
+    "cells": 3,
+    "total_cells": 3,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core",
+    "instance": "u_cve2_core",
+    "module": "cve2_core",
+    "own_um2": 185.0688,
+    "total_um2": 318219.9048000057,
+    "cells": 19,
+    "total_cells": 20488,
+    "black_boxes": {},
+    "children": 7
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i",
+    "instance": "cs_registers_i",
+    "module": "cve2_cs_registers",
+    "own_um2": 21523.7736000003,
+    "total_um2": 111578.90940000021,
+    "cells": 2182,
+    "total_cells": 7724,
+    "black_boxes": {},
+    "children": 29
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[0].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[0].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[1].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[1].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[2].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[2].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[3].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[3].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[4].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[4].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[5].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[5].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[6].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[6].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[7].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[7].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4858.509599999993,
+    "total_um2": 4858.509599999993,
+    "cells": 364,
+    "total_cells": 364,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[8].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[8].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_cntrs[9].gen_imp.mcounters_variable_i",
+    "instance": "gen_cntrs[9].gen_imp.mcounters_variable_i",
+    "module": "cve2_counter",
+    "own_um2": 4930.97219999999,
+    "total_um2": 4930.97219999999,
+    "cells": 373,
+    "total_cells": 373,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_trigger_regs.g_dbg_tmatch_reg[0].u_tmatch_control_csr",
+    "instance": "gen_trigger_regs.g_dbg_tmatch_reg[0].u_tmatch_control_csr",
+    "module": "cve2_csr",
+    "own_um2": 74.3904,
+    "total_um2": 74.3904,
+    "cells": 3,
+    "total_cells": 3,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_trigger_regs.g_dbg_tmatch_reg[0].u_tmatch_value_csr",
+    "instance": "gen_trigger_regs.g_dbg_tmatch_reg[0].u_tmatch_value_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.gen_trigger_regs.u_tselect_csr",
+    "instance": "gen_trigger_regs.u_tselect_csr",
+    "module": "cve2_csr",
+    "own_um2": 74.3904,
+    "total_um2": 74.3904,
+    "cells": 3,
+    "total_cells": 3,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.mcycle_counter_i",
+    "instance": "mcycle_counter_i",
+    "module": "cve2_counter",
+    "own_um2": 7250.2289999999975,
+    "total_um2": 7250.2289999999975,
+    "cells": 536,
+    "total_cells": 536,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.minstret_counter_i",
+    "instance": "minstret_counter_i",
+    "module": "cve2_counter",
+    "own_um2": 6963.1001999999935,
+    "total_um2": 6963.1001999999935,
+    "cells": 478,
+    "total_cells": 478,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_dcsr_csr",
+    "instance": "u_dcsr_csr",
+    "module": "cve2_csr",
+    "own_um2": 2356.905600000002,
+    "total_um2": 2356.905600000002,
+    "cells": 75,
+    "total_cells": 75,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_depc_csr",
+    "instance": "u_depc_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_dscratch0_csr",
+    "instance": "u_dscratch0_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_dscratch1_csr",
+    "instance": "u_dscratch1_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mcause_csr",
+    "instance": "u_mcause_csr",
+    "module": "cve2_csr",
+    "own_um2": 500.7743999999999,
+    "total_um2": 500.7743999999999,
+    "cells": 16,
+    "total_cells": 16,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mepc_csr",
+    "instance": "u_mepc_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mie_csr",
+    "instance": "u_mie_csr",
+    "module": "cve2_csr",
+    "own_um2": 1389.8304,
+    "total_um2": 1389.8304,
+    "cells": 41,
+    "total_cells": 41,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mscratch_csr",
+    "instance": "u_mscratch_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mstack_cause_csr",
+    "instance": "u_mstack_cause_csr",
+    "module": "cve2_csr",
+    "own_um2": 500.7743999999999,
+    "total_um2": 500.7743999999999,
+    "cells": 16,
+    "total_cells": 16,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mstack_csr",
+    "instance": "u_mstack_csr",
+    "module": "cve2_csr",
+    "own_um2": 219.5424,
+    "total_um2": 219.5424,
+    "cells": 13,
+    "total_cells": 13,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mstack_epc_csr",
+    "instance": "u_mstack_epc_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mstatus_csr",
+    "instance": "u_mstatus_csr",
+    "module": "cve2_csr",
+    "own_um2": 417.3119999999999,
+    "total_um2": 417.3119999999999,
+    "cells": 17,
+    "total_cells": 17,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mtval_csr",
+    "instance": "u_mtval_csr",
+    "module": "cve2_csr",
+    "own_um2": 2340.576000000002,
+    "total_um2": 2340.576000000002,
+    "cells": 69,
+    "total_cells": 69,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.cs_registers_i.u_mtvec_csr",
+    "instance": "u_mtvec_csr",
+    "module": "cve2_csr",
+    "own_um2": 2346.019200000002,
+    "total_um2": 2346.019200000002,
+    "cells": 71,
+    "total_cells": 71,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.ex_block_i",
+    "instance": "ex_block_i",
+    "module": "cve2_ex_block",
+    "own_um2": 2215.382399999999,
+    "total_um2": 51526.88100000095,
+    "cells": 117,
+    "total_cells": 4645,
+    "black_boxes": {},
+    "children": 2
+   },
+   {
+    "path": "u_core.u_cve2_core.ex_block_i.alu_i",
+    "instance": "alu_i",
+    "module": "cve2_alu",
+    "own_um2": 10460.923200000092,
+    "total_um2": 10460.923200000092,
+    "cells": 986,
+    "total_cells": 986,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.ex_block_i.genblk2.gen_multdiv_fast.multdiv_i",
+    "instance": "genblk2.gen_multdiv_fast.multdiv_i",
+    "module": "cve2_multdiv_fast",
+    "own_um2": 38850.57540000085,
+    "total_um2": 38850.57540000085,
+    "cells": 3542,
+    "total_cells": 3542,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.id_stage_i",
+    "instance": "id_stage_i",
+    "module": "cve2_id_stage",
+    "own_um2": 11028.56580000019,
+    "total_um2": 17956.398600000186,
+    "cells": 811,
+    "total_cells": 1483,
+    "black_boxes": {},
+    "children": 2
+   },
+   {
+    "path": "u_core.u_cve2_core.id_stage_i.controller_i",
+    "instance": "controller_i",
+    "module": "cve2_controller",
+    "own_um2": 4507.536600000005,
+    "total_um2": 4507.536600000005,
+    "cells": 399,
+    "total_cells": 399,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.id_stage_i.decoder_i",
+    "instance": "decoder_i",
+    "module": "cve2_decoder",
+    "own_um2": 2420.296199999991,
+    "total_um2": 2420.296199999991,
+    "cells": 273,
+    "total_cells": 273,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.if_stage_i",
+    "instance": "if_stage_i",
+    "module": "cve2_if_stage",
+    "own_um2": 8464.51619999998,
+    "total_um2": 29791.276199999902,
+    "cells": 440,
+    "total_cells": 1740,
+    "black_boxes": {},
+    "children": 2
+   },
+   {
+    "path": "u_core.u_cve2_core.if_stage_i.compressed_decoder_i",
+    "instance": "compressed_decoder_i",
+    "module": "cve2_compressed_decoder",
+    "own_um2": 2597.578199999996,
+    "total_um2": 2597.578199999996,
+    "cells": 282,
+    "total_cells": 282,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.if_stage_i.prefetch_buffer_i",
+    "instance": "prefetch_buffer_i",
+    "module": "cve2_prefetch_buffer",
+    "own_um2": 6060.096,
+    "total_um2": 18729.181799999926,
+    "cells": 278,
+    "total_cells": 1018,
+    "black_boxes": {},
+    "children": 1
+   },
+   {
+    "path": "u_core.u_cve2_core.if_stage_i.prefetch_buffer_i.fifo_i",
+    "instance": "fifo_i",
+    "module": "cve2_fetch_fifo",
+    "own_um2": 12669.085799999928,
+    "total_um2": 12669.085799999928,
+    "cells": 740,
+    "total_cells": 740,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.load_store_unit_i",
+    "instance": "load_store_unit_i",
+    "module": "cve2_load_store_unit",
+    "own_um2": 8520.535799999996,
+    "total_um2": 8520.535799999996,
+    "cells": 555,
+    "total_cells": 555,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.register_file_i",
+    "instance": "register_file_i",
+    "module": "cve2_register_file_ff",
+    "own_um2": 97981.64460000447,
+    "total_um2": 97981.64460000447,
+    "cells": 4248,
+    "total_cells": 4248,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_core.u_cve2_core.wb_i",
+    "instance": "wb_i",
+    "module": "cve2_wb",
+    "own_um2": 679.1904000000002,
+    "total_um2": 679.1904000000002,
+    "cells": 74,
+    "total_cells": 74,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_fabric",
+    "instance": "u_fabric",
+    "module": "soc_fabric",
+    "own_um2": 1012.4352000000008,
+    "total_um2": 37345.03919999987,
+    "cells": 84,
+    "total_cells": 2355,
+    "black_boxes": {},
+    "children": 7
+   },
+   {
+    "path": "u_fabric.g_isram_1rw.u_isram",
+    "instance": "g_isram_1rw.u_isram",
+    "module": "soc_sram_i",
+    "own_um2": 0.0,
+    "total_um2": 0.0,
+    "cells": 0,
+    "total_cells": 1,
+    "black_boxes": {
+     "soc_sram_i": 1
+    },
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_dsram",
+    "instance": "u_dsram",
+    "module": "soc_sram_i",
+    "own_um2": 0.0,
+    "total_um2": 0.0,
+    "cells": 0,
+    "total_cells": 1,
+    "black_boxes": {
+     "soc_sram_i": 1
+    },
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_gpio",
+    "instance": "u_gpio",
+    "module": "gpio",
+    "own_um2": 4709.728800000003,
+    "total_um2": 4709.728800000003,
+    "cells": 214,
+    "total_cells": 214,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_rom",
+    "instance": "u_rom",
+    "module": "boot_rom",
+    "own_um2": 3376.2959999999953,
+    "total_um2": 3376.2959999999953,
+    "cells": 247,
+    "total_cells": 247,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_timer",
+    "instance": "u_timer",
+    "module": "timer",
+    "own_um2": 15122.267999999889,
+    "total_um2": 15122.267999999889,
+    "cells": 966,
+    "total_cells": 966,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_uart",
+    "instance": "u_uart",
+    "module": "uart",
+    "own_um2": 10030.948199999986,
+    "total_um2": 10030.948199999986,
+    "cells": 558,
+    "total_cells": 558,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_fabric.u_xbar",
+    "instance": "u_xbar",
+    "module": "obi_xbar",
+    "own_um2": 3093.3629999999966,
+    "total_um2": 3093.3629999999966,
+    "cells": 284,
+    "total_cells": 284,
+    "black_boxes": {},
+    "children": 0
+   },
+   {
+    "path": "u_rst_sync",
+    "instance": "u_rst_sync",
+    "module": "rst_sync",
+    "own_um2": 105.23519999999999,
+    "total_um2": 105.23519999999999,
+    "cells": 3,
+    "total_cells": 3,
+    "black_boxes": {},
+    "children": 0
+   }
+  ],
+  "images": {
+   "banner": {
+    "source": "origin",
+    "sha256": "2011a7b95b82a11eee90026f30ad9061deb48e3e3e3062cfe861c0be1f5fa366",
+    "words": 48,
+    "boot_rom_um2": 3376.2959999999953,
+    "soc_um2": 357606.144
+   },
+   "boot": {
+    "source": "origin",
+    "sha256": "e775e123d30f51545700f445ac3b56b2f9540ccdaf5616410c029a87714961b2",
+    "words": 66,
+    "boot_rom_um2": 3987.8621999999923,
+    "soc_um2": 358373.6352
+   },
+   "dense": {
+    "source": "synthetic",
+    "sha256": "5dbb092338f4cb7926c322673ade68bc3938a8cf245ae15656c088cf0ba16637",
+    "words": 512,
+    "boot_rom_um2": 26807.684400000548,
+    "soc_um2": 381073.7826
+   }
+  },
+  "banks_per_wrapper": 4.0,
+  "wrapper_standin_um2": 1954.1087999999957,
+  "core_breakdown": {
+   "own_um2": 185.0688,
+   "total_um2": 318219.9048000057,
+   "blocks": [
+    {
+     "module": "cve2_cs_registers",
+     "instances": 1,
+     "total_um2": 111578.90940000021
+    },
+    {
+     "module": "cve2_register_file_ff",
+     "instances": 1,
+     "total_um2": 97981.64460000447
+    },
+    {
+     "module": "cve2_ex_block",
+     "instances": 1,
+     "total_um2": 51526.88100000095
+    },
+    {
+     "module": "cve2_if_stage",
+     "instances": 1,
+     "total_um2": 29791.276199999902
+    },
+    {
+     "module": "cve2_id_stage",
+     "instances": 1,
+     "total_um2": 17956.398600000186
+    },
+    {
+     "module": "cve2_load_store_unit",
+     "instances": 1,
+     "total_um2": 8520.535799999996
+    },
+    {
+     "module": "cve2_wb",
+     "instances": 1,
+     "total_um2": 679.1904000000002
+    }
+   ]
+  }
+ },
+ "study": {
+  "estimate": true,
+  "parameters": [
+   {
+    "key": "logic_um2",
+    "label": "logic area (standard cells)",
+    "unit": "\u00b5m\u00b2",
+    "low": 357606.144,
+    "nominal": 357606.144,
+    "high": 381073.7826,
+    "source": "this study: the lower figure is the origin's synthesis image, the upper a half-full boot ROM image"
+   },
+   {
+    "key": "utilisation",
+    "label": "standard-cell utilisation",
+    "unit": "%",
+    "low": 0.4,
+    "nominal": 0.4,
+    "high": 0.7,
+    "source": "retarget/pdk/sg13g2.yml (`utilisation: 40`) for the nominal; the upper end has no source"
+   },
+   {
+    "key": "halo_um",
+    "label": "halo around each macro",
+    "unit": "\u00b5m",
+    "low": 2.0,
+    "nominal": 5.0,
+    "high": 10.0,
+    "source": "PR #9 decision 9 counts a 5 \u00b5m halo; the range has no source"
+   },
+   {
+    "key": "channel_um",
+    "label": "routing channel between halos",
+    "unit": "\u00b5m",
+    "low": 5.0,
+    "nominal": 10.0,
+    "high": 20.0,
+    "source": "no source; a 10 \u00b5m channel holds 23 tracks of Metal3 or Metal5 at the 0.42 \u00b5m pitch"
+   },
+   {
+    "key": "ring_um",
+    "label": "power ring, per side",
+    "unit": "\u00b5m",
+    "low": 5.0,
+    "nominal": 10.0,
+    "high": 20.0,
+    "source": "no source; both rings are inside it"
+   }
+  ],
+  "bound_mm2": 1.2,
+  "outline_eight_mm2": 2.0606331408,
+  "nominal": {
+   "eight": {
+    "params": {
+     "banks": 8,
+     "logic_um2": 357606.144,
+     "utilisation": 0.4,
+     "halo_um": 5.0,
+     "channel_um": 10.0,
+     "ring_um": 10.0,
+     "max_aspect": 2.0
+    },
+    "banks": 8,
+    "cols": 4,
+    "rows": 2,
+    "core": {
+     "width_um": 1796.96,
+     "height_um": 1777.7,
+     "area_mm2": 3.194455792,
+     "aspect": 1.0108342239973
+    },
+    "ring_um": 10.0,
+    "inner": [
+     10.0,
+     10.0,
+     1786.96,
+     1767.7
+    ],
+    "halo_um": 5.0,
+    "channel_um": 10.0,
+    "gap_um": 20.0,
+    "macros": [
+     {
+      "name": "bank0",
+      "side": "isram",
+      "x": 25.0,
+      "y": 509.91,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank1",
+      "side": "isram",
+      "x": 25.0,
+      "y": 1146.305,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank2",
+      "side": "isram",
+      "x": 462.88,
+      "y": 509.91,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank3",
+      "side": "isram",
+      "x": 462.88,
+      "y": 1146.305,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank4",
+      "side": "dsram",
+      "x": 900.76,
+      "y": 509.91,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank5",
+      "side": "dsram",
+      "x": 900.76,
+      "y": 1146.305,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank6",
+      "side": "dsram",
+      "x": 1338.64,
+      "y": 509.91,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank7",
+      "side": "dsram",
+      "x": 1338.64,
+      "y": 1146.305,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     }
+    ],
+    "array_box": [
+     10.0,
+     494.91,
+     1761.52,
+     1767.7
+    ],
+    "channels": [
+     [
+      10.0,
+      494.91,
+      20.0,
+      1131.305
+     ],
+     [
+      20.0,
+      494.91,
+      447.88,
+      504.91
+     ],
+     [
+      10.0,
+      1131.305,
+      20.0,
+      1767.7
+     ],
+     [
+      20.0,
+      1131.305,
+      447.88,
+      1141.305
+     ],
+     [
+      447.88,
+      494.91,
+      457.88,
+      1131.305
+     ],
+     [
+      457.88,
+      494.91,
+      885.76,
+      504.91
+     ],
+     [
+      447.88,
+      1131.305,
+      457.88,
+      1767.7
+     ],
+     [
+      457.88,
+      1131.305,
+      885.76,
+      1141.305
+     ],
+     [
+      885.76,
+      494.91,
+      895.76,
+      1131.305
+     ],
+     [
+      895.76,
+      494.91,
+      1323.64,
+      504.91
+     ],
+     [
+      885.76,
+      1131.305,
+      895.76,
+      1767.7
+     ],
+     [
+      895.76,
+      1131.305,
+      1323.64,
+      1141.305
+     ],
+     [
+      1323.64,
+      494.91,
+      1333.64,
+      1131.305
+     ],
+     [
+      1333.64,
+      494.91,
+      1761.52,
+      504.91
+     ],
+     [
+      1323.64,
+      1131.305,
+      1333.64,
+      1767.7
+     ],
+     [
+      1333.64,
+      1131.305,
+      1761.52,
+      1141.305
+     ]
+    ],
+    "unused_slot": null,
+    "std_cells": [
+     [
+      1761.52,
+      10.0,
+      1786.96,
+      1767.7
+     ],
+     [
+      10.0,
+      10.0,
+      1761.52,
+      494.91
+     ]
+    ],
+    "areas_mm2": {
+     "macros": 2.0606331408,
+     "halos": 0.08354199999999977,
+     "channels": 0.085142,
+     "std_region": 0.8940454511999998,
+     "ring": 0.07109320000000019,
+     "core": 3.194455792
+    },
+    "utilisation": 0.39998653706029846,
+    "checks": [
+     {
+      "name": "the floorplan holds the requested number of banks",
+      "ok": true,
+      "detail": "8 of 8"
+     },
+     {
+      "name": "no two macro outlines overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two halos overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two channels overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "routing channels are clear of macro halos",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "every macro, halo and channel lies inside the core",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region is clear of macros, halos and channels",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region holds the logic at the stated utilisation",
+      "ok": true,
+      "detail": "894045.5 um2 at 0.40 holds 357618.2 of 357606.1 um2"
+     },
+     {
+      "name": "the core is not below the sum of the macro outlines",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the area budget adds up to the core",
+      "ok": true,
+      "detail": "keepout 2229317.141 um2, macros + halos + channels 2229317.141 um2, core Rect(x0=0, y0=0, x1=1796.96, y1=1777.6999999999998), expected Rect(x0=0, y0=0, x1=1796.96, y1=1777.6999999999998)"
+     },
+     {
+      "name": "the core is within the aspect limit",
+      "ok": true,
+      "detail": "1.011:1 of 2.0:1"
+     }
+    ],
+    "ok": true
+   },
+   "largest": {
+    "params": {
+     "banks": 0,
+     "logic_um2": 357606.144,
+     "utilisation": 0.4,
+     "halo_um": 5.0,
+     "channel_um": 10.0,
+     "ring_um": 10.0,
+     "max_aspect": 2.0
+    },
+    "banks": 0,
+    "cols": 1,
+    "rows": 1,
+    "core": {
+     "width_um": 981.44,
+     "height_um": 949.88,
+     "area_mm2": 0.9322502272,
+     "aspect": 1.0332252495052006
+    },
+    "ring_um": 10.0,
+    "inner": [
+     10.0,
+     10.0,
+     971.44,
+     939.88
+    ],
+    "halo_um": 5.0,
+    "channel_um": 10.0,
+    "gap_um": 20.0,
+    "macros": [],
+    "array_box": null,
+    "channels": [],
+    "unused_slot": null,
+    "std_cells": [
+     [
+      10.0,
+      10.0,
+      971.44,
+      939.88
+     ]
+    ],
+    "areas_mm2": {
+     "macros": 0.0,
+     "halos": 0.0,
+     "channels": 0.0,
+     "std_region": 0.8940238272,
+     "ring": 0.03822640000000002,
+     "core": 0.9322502272
+    },
+    "utilisation": 0.3999962116445927,
+    "checks": [
+     {
+      "name": "the floorplan holds the requested number of banks",
+      "ok": true,
+      "detail": "0 of 0"
+     },
+     {
+      "name": "no two macro outlines overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two halos overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two channels overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "routing channels are clear of macro halos",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "every macro, halo and channel lies inside the core",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region is clear of macros, halos and channels",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region holds the logic at the stated utilisation",
+      "ok": true,
+      "detail": "894023.8 um2 at 0.40 holds 357609.5 of 357606.1 um2"
+     },
+     {
+      "name": "the core is not below the sum of the macro outlines",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the area budget adds up to the core",
+      "ok": true,
+      "detail": "keepout 0.000 um2, macros + halos + channels 0.000 um2, core Rect(x0=0, y0=0, x1=981.4399999999999, y1=949.88), expected Rect(x0=0, y0=0, x1=981.4399999999999, y1=949.88)"
+     },
+     {
+      "name": "the core is within the aspect limit",
+      "ok": true,
+      "detail": "1.033:1 of 2.0:1"
+     }
+    ],
+    "ok": true
+   },
+   "largest_banks": 0,
+   "core_by_banks": {
+    "0": 0.9322502272,
+    "1": 1.2164066655999999,
+    "2": 1.4999874207999997,
+    "3": 1.7830431424,
+    "4": 2.0658413535999998,
+    "5": 2.3482600768,
+    "6": 2.6305222143999996,
+    "7": 2.912713984,
+    "8": 3.194455792,
+    "9": 3.4762892032,
+    "10": 3.757813024,
+    "11": 4.039387791999999,
+    "12": 4.320758886399999,
+    "13": 4.6021217536,
+    "14": 4.8834213088,
+    "15": 5.164514944,
+    "16": 5.4460314112,
+    "17": 5.7269836095999995,
+    "18": 6.007954431999999,
+    "19": 6.288662272,
+    "20": 6.5694921664,
+    "21": 6.8503960096,
+    "22": 7.131089171199998,
+    "23": 7.41183208,
+    "24": 7.692533631999999,
+    "25": 7.973743647999998,
+    "26": 8.2543103968,
+    "27": 8.5347122368,
+    "28": 8.815218649599998,
+    "29": 9.0957996256,
+    "30": 9.376189004799999,
+    "31": 9.657846515200001,
+    "32": 9.937096115199997
+   }
+  },
+  "floorplan_checks": [
+   {
+    "name": "nominal: every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "logic area (standard cells) (high): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "standard-cell utilisation (high): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "halo around each macro (low): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "halo around each macro (high): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "routing channel between halos (low): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "routing channel between halos (high): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "power ring, per side (low): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   },
+   {
+    "name": "power ring, per side (high): every floorplan passes its geometry checks",
+    "ok": true,
+    "detail": "33 floorplans"
+   }
+  ],
+  "sensitivity_method": "one parameter at a time; all others nominal",
+  "sensitivity": [
+   {
+    "parameter": "logic_um2",
+    "label": "logic area (standard cells)",
+    "unit": "\u00b5m\u00b2",
+    "level": "low",
+    "value": 357606.144,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "logic_um2",
+    "label": "logic area (standard cells)",
+    "unit": "\u00b5m\u00b2",
+    "level": "nominal",
+    "value": 357606.144,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "logic_um2",
+    "label": "logic area (standard cells)",
+    "unit": "\u00b5m\u00b2",
+    "level": "high",
+    "value": 381073.7826,
+    "eight_core_mm2": 3.2537764287999997,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9921724096
+   },
+   {
+    "parameter": "utilisation",
+    "label": "standard-cell utilisation",
+    "unit": "%",
+    "level": "low",
+    "value": 0.4,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "utilisation",
+    "label": "standard-cell utilisation",
+    "unit": "%",
+    "level": "nominal",
+    "value": 0.4,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "utilisation",
+    "label": "standard-cell utilisation",
+    "unit": "%",
+    "level": "high",
+    "value": 0.7,
+    "eight_core_mm2": 2.8070049279999996,
+    "largest_banks": 2,
+    "largest_core_mm2": 1.109953984
+   },
+   {
+    "parameter": "halo_um",
+    "label": "halo around each macro",
+    "unit": "\u00b5m",
+    "level": "low",
+    "value": 2.0,
+    "eight_core_mm2": 3.1426320639999994,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "halo_um",
+    "label": "halo around each macro",
+    "unit": "\u00b5m",
+    "level": "nominal",
+    "value": 5.0,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "halo_um",
+    "label": "halo around each macro",
+    "unit": "\u00b5m",
+    "level": "high",
+    "value": 10.0,
+    "eight_core_mm2": 3.2821777408,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "channel_um",
+    "label": "routing channel between halos",
+    "unit": "\u00b5m",
+    "level": "low",
+    "value": 5.0,
+    "eight_core_mm2": 3.1511735104,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "channel_um",
+    "label": "routing channel between halos",
+    "unit": "\u00b5m",
+    "level": "nominal",
+    "value": 10.0,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "channel_um",
+    "label": "routing channel between halos",
+    "unit": "\u00b5m",
+    "level": "high",
+    "value": 20.0,
+    "eight_core_mm2": 3.2821777408,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "ring_um",
+    "label": "power ring, per side",
+    "unit": "\u00b5m",
+    "level": "low",
+    "value": 5.0,
+    "eight_core_mm2": 3.1588091919999997,
+    "largest_banks": 1,
+    "largest_core_mm2": 1.1944484656
+   },
+   {
+    "parameter": "ring_um",
+    "label": "power ring, per side",
+    "unit": "\u00b5m",
+    "level": "nominal",
+    "value": 10.0,
+    "eight_core_mm2": 3.194455792,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9322502272
+   },
+   {
+    "parameter": "ring_um",
+    "label": "power ring, per side",
+    "unit": "\u00b5m",
+    "level": "high",
+    "value": 20.0,
+    "eight_core_mm2": 3.2663489919999997,
+    "largest_banks": 0,
+    "largest_core_mm2": 0.9712766272
+   }
+  ],
+  "controls": [
+   {
+    "name": "two overlapping macros",
+    "expected": "no two macro outlines overlap",
+    "rejected": [
+     "no two macro outlines overlap",
+     "no two halos overlap"
+    ],
+    "ok": true
+   },
+   {
+    "name": "a macro outside the core",
+    "expected": "every macro, halo and channel lies inside the core",
+    "rejected": [
+     "every macro, halo and channel lies inside the core"
+    ],
+    "ok": true
+   },
+   {
+    "name": "too little logic area",
+    "expected": "the standard-cell region holds the logic at the stated utilisation",
+    "rejected": [
+     "the standard-cell region holds the logic at the stated utilisation"
+    ],
+    "ok": true
+   }
+  ],
+  "estimates": {
+   "eight_banks_core_mm2": {
+    "low": 2.8070049279999996,
+    "nominal": 3.194455792,
+    "high": 3.2821777408
+   },
+   "largest_capacity_kib": {
+    "low": 0,
+    "nominal": 0,
+    "high": 2
+   }
+  },
+  "with_wrapper_standin": {
+   "logic_um2": 361514.36159999995,
+   "eight": {
+    "params": {
+     "banks": 8,
+     "logic_um2": 361514.36159999995,
+     "utilisation": 0.4,
+     "halo_um": 5.0,
+     "channel_um": 10.0,
+     "ring_um": 10.0,
+     "max_aspect": 2.0
+    },
+    "banks": 8,
+    "cols": 4,
+    "rows": 2,
+    "core": {
+     "width_um": 1821.92,
+     "height_um": 1758.8,
+     "area_mm2": 3.204392896,
+     "aspect": 1.0358881055264952
+    },
+    "ring_um": 10.0,
+    "inner": [
+     10.0,
+     10.0,
+     1811.92,
+     1748.8
+    ],
+    "halo_um": 5.0,
+    "channel_um": 10.0,
+    "gap_um": 20.0,
+    "macros": [
+     {
+      "name": "bank0",
+      "side": "isram",
+      "x": 25.0,
+      "y": 491.01,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank1",
+      "side": "isram",
+      "x": 25.0,
+      "y": 1127.405,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank2",
+      "side": "isram",
+      "x": 462.88,
+      "y": 491.01,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank3",
+      "side": "isram",
+      "x": 462.88,
+      "y": 1127.405,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank4",
+      "side": "dsram",
+      "x": 900.76,
+      "y": 491.01,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank5",
+      "side": "dsram",
+      "x": 900.76,
+      "y": 1127.405,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank6",
+      "side": "dsram",
+      "x": 1338.64,
+      "y": 491.01,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     },
+     {
+      "name": "bank7",
+      "side": "dsram",
+      "x": 1338.64,
+      "y": 1127.405,
+      "orientation": "R0",
+      "width_um": 417.88,
+      "height_um": 616.395
+     }
+    ],
+    "array_box": [
+     10.0,
+     476.01,
+     1761.52,
+     1748.8
+    ],
+    "channels": [
+     [
+      10.0,
+      476.01,
+      20.0,
+      1112.405
+     ],
+     [
+      20.0,
+      476.01,
+      447.88,
+      486.01
+     ],
+     [
+      10.0,
+      1112.405,
+      20.0,
+      1748.8
+     ],
+     [
+      20.0,
+      1112.405,
+      447.88,
+      1122.405
+     ],
+     [
+      447.88,
+      476.01,
+      457.88,
+      1112.405
+     ],
+     [
+      457.88,
+      476.01,
+      885.76,
+      486.01
+     ],
+     [
+      447.88,
+      1112.405,
+      457.88,
+      1748.8
+     ],
+     [
+      457.88,
+      1112.405,
+      885.76,
+      1122.405
+     ],
+     [
+      885.76,
+      476.01,
+      895.76,
+      1112.405
+     ],
+     [
+      895.76,
+      476.01,
+      1323.64,
+      486.01
+     ],
+     [
+      885.76,
+      1112.405,
+      895.76,
+      1748.8
+     ],
+     [
+      895.76,
+      1112.405,
+      1323.64,
+      1122.405
+     ],
+     [
+      1323.64,
+      476.01,
+      1333.64,
+      1112.405
+     ],
+     [
+      1333.64,
+      476.01,
+      1761.52,
+      486.01
+     ],
+     [
+      1323.64,
+      1112.405,
+      1333.64,
+      1748.8
+     ],
+     [
+      1333.64,
+      1112.405,
+      1761.52,
+      1122.405
+     ]
+    ],
+    "unused_slot": null,
+    "std_cells": [
+     [
+      1761.52,
+      10.0,
+      1811.92,
+      1748.8
+     ],
+     [
+      10.0,
+      10.0,
+      1761.52,
+      476.01
+     ]
+    ],
+    "areas_mm2": {
+     "macros": 2.0606331408,
+     "halos": 0.08354199999999977,
+     "channels": 0.085142,
+     "std_region": 0.9038613551999998,
+     "ring": 0.0712143999999999,
+     "core": 3.204392896
+    },
+    "utilisation": 0.3999666093922189,
+    "checks": [
+     {
+      "name": "the floorplan holds the requested number of banks",
+      "ok": true,
+      "detail": "8 of 8"
+     },
+     {
+      "name": "no two macro outlines overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two halos overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "no two channels overlap",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "routing channels are clear of macro halos",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "every macro, halo and channel lies inside the core",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region is clear of macros, halos and channels",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the standard-cell region holds the logic at the stated utilisation",
+      "ok": true,
+      "detail": "903861.4 um2 at 0.40 holds 361544.5 of 361514.4 um2"
+     },
+     {
+      "name": "the core is not below the sum of the macro outlines",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "name": "the area budget adds up to the core",
+      "ok": true,
+      "detail": "keepout 2229317.141 um2, macros + halos + channels 2229317.141 um2, core Rect(x0=0, y0=0, x1=1821.9199999999998, y1=1758.8), expected Rect(x0=0, y0=0, x1=1821.9199999999998, y1=1758.8)"
+     },
+     {
+      "name": "the core is within the aspect limit",
+      "ok": true,
+      "detail": "1.036:1 of 2.0:1"
+     }
+    ],
+    "ok": true
+   }
+  }
+ },
+ "parameters": [
+  {
+   "key": "logic_um2",
+   "label": "logic area (standard cells)",
+   "unit": "\u00b5m\u00b2",
+   "low": 357606.144,
+   "nominal": 357606.144,
+   "high": 381073.7826,
+   "source": "this study: the lower figure is the origin's synthesis image, the upper a half-full boot ROM image"
+  },
+  {
+   "key": "utilisation",
+   "label": "standard-cell utilisation",
+   "unit": "%",
+   "low": 0.4,
+   "nominal": 0.4,
+   "high": 0.7,
+   "source": "retarget/pdk/sg13g2.yml (`utilisation: 40`) for the nominal; the upper end has no source"
+  },
+  {
+   "key": "halo_um",
+   "label": "halo around each macro",
+   "unit": "\u00b5m",
+   "low": 2.0,
+   "nominal": 5.0,
+   "high": 10.0,
+   "source": "PR #9 decision 9 counts a 5 \u00b5m halo; the range has no source"
+  },
+  {
+   "key": "channel_um",
+   "label": "routing channel between halos",
+   "unit": "\u00b5m",
+   "low": 5.0,
+   "nominal": 10.0,
+   "high": 20.0,
+   "source": "no source; a 10 \u00b5m channel holds 23 tracks of Metal3 or Metal5 at the 0.42 \u00b5m pitch"
+  },
+  {
+   "key": "ring_um",
+   "label": "power ring, per side",
+   "unit": "\u00b5m",
+   "low": 5.0,
+   "nominal": 10.0,
+   "high": 20.0,
+   "source": "no source; both rings are inside it"
+  }
+ ],
+ "checks": [
+  {
+   "name": "the latch map names a negative latch of the library",
+   "ok": true,
+   "detail": "sg13g2_dllrq_1: Latch(enable='!GATE_N', data_in='D', pins=('Q', 'D', 'GATE_N', 'RESET_B'))"
+  },
+  {
+   "name": "the origin's conversion script still says what the conversion command assumes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the origin's synthesis request names the sources, top and image the study synthesizes",
+   "ok": true,
+   "detail": "['boot_rom.sv', 'gpio.sv', 'obi_xbar.sv', 'rst_sync.sv', 'soc_fabric.sv', 'soc_sram_i.sv', 'soc_top.sv', 'timer.sv', 'uart.sv'], top soc_top, image firmware/soc/banner.hex"
+  },
+  {
+   "name": "the black box has the origin wrapper's port list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "soc_banner: the netlist on disk is the one the report hashed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "soc_banner: the Liberty the run used is the pinned one",
+   "ok": true,
+   "detail": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
+  },
+  {
+   "name": "soc_banner: the block areas add up to the reported total",
+   "ok": true,
+   "detail": "357606.1440000056 of 357606.144"
+  },
+  {
+   "name": "soc_banner: the instances read back are the instances reported",
+   "ok": true,
+   "detail": "23095 of 23095"
+  },
+  {
+   "name": "soc_banner: every cell is a library cell except the declared black boxes",
+   "ok": true,
+   "detail": "soc_sram_i"
+  },
+  {
+   "name": "soc_banner: no memory survives mapping",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the memories are black boxes",
+   "ok": true,
+   "detail": "banner: 2 wrappers (u_fabric.g_isram_1rw.u_isram, u_fabric.u_dsram), 4 banks each"
+  },
+  {
+   "name": "no memory array is inferred in an SRAM's place",
+   "ok": true,
+   "detail": "banner: memory rows for the wrapper: []"
+  },
+  {
+   "name": "the structural report is clean",
+   "ok": true,
+   "detail": "banner"
+  },
+  {
+   "name": "soc_boot: the netlist on disk is the one the report hashed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "soc_boot: the Liberty the run used is the pinned one",
+   "ok": true,
+   "detail": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
+  },
+  {
+   "name": "soc_boot: the block areas add up to the reported total",
+   "ok": true,
+   "detail": "358373.6352000055 of 358373.6352"
+  },
+  {
+   "name": "soc_boot: the instances read back are the instances reported",
+   "ok": true,
+   "detail": "23158 of 23158"
+  },
+  {
+   "name": "soc_boot: every cell is a library cell except the declared black boxes",
+   "ok": true,
+   "detail": "soc_sram_i"
+  },
+  {
+   "name": "soc_boot: no memory survives mapping",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the memories are black boxes",
+   "ok": true,
+   "detail": "boot: 2 wrappers (u_fabric.g_isram_1rw.u_isram, u_fabric.u_dsram), 4 banks each"
+  },
+  {
+   "name": "no memory array is inferred in an SRAM's place",
+   "ok": true,
+   "detail": "boot: memory rows for the wrapper: []"
+  },
+  {
+   "name": "the structural report is clean",
+   "ok": true,
+   "detail": "boot"
+  },
+  {
+   "name": "soc_dense: the netlist on disk is the one the report hashed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "soc_dense: the Liberty the run used is the pinned one",
+   "ok": true,
+   "detail": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
+  },
+  {
+   "name": "soc_dense: the block areas add up to the reported total",
+   "ok": true,
+   "detail": "381073.78260000615 of 381073.7826"
+  },
+  {
+   "name": "soc_dense: the instances read back are the instances reported",
+   "ok": true,
+   "detail": "25569 of 25569"
+  },
+  {
+   "name": "soc_dense: every cell is a library cell except the declared black boxes",
+   "ok": true,
+   "detail": "soc_sram_i"
+  },
+  {
+   "name": "soc_dense: no memory survives mapping",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the memories are black boxes",
+   "ok": true,
+   "detail": "dense: 2 wrappers (u_fabric.g_isram_1rw.u_isram, u_fabric.u_dsram), 4 banks each"
+  },
+  {
+   "name": "no memory array is inferred in an SRAM's place",
+   "ok": true,
+   "detail": "dense: memory rows for the wrapper: []"
+  },
+  {
+   "name": "the structural report is clean",
+   "ok": true,
+   "detail": "dense"
+  },
+  {
+   "name": "wrapper: the netlist on disk is the one the report hashed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wrapper: the Liberty the run used is the pinned one",
+   "ok": true,
+   "detail": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
+  },
+  {
+   "name": "wrapper: the block areas add up to the reported total",
+   "ok": true,
+   "detail": "1954.1087999999957 of 1954.1088"
+  },
+  {
+   "name": "wrapper: the instances read back are the instances reported",
+   "ok": true,
+   "detail": "97 of 97"
+  },
+  {
+   "name": "wrapper: every cell is a library cell except the declared black boxes",
+   "ok": true,
+   "detail": "sky130_sram_2kbyte_1rw1r_32x512_8"
+  },
+  {
+   "name": "wrapper: no memory survives mapping",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the wrapper stand-in instantiates four macro black boxes and no array",
+   "ok": true,
+   "detail": "1954.1 um2 of glue"
+  },
+  {
+   "name": "nominal: every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "logic area (standard cells) (high): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "standard-cell utilisation (high): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "halo around each macro (low): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "halo around each macro (high): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "routing channel between halos (low): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "routing channel between halos (high): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "power ring, per side (low): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "power ring, per side (high): every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "33 floorplans"
+  },
+  {
+   "name": "the floorplan check rejects two overlapping macros",
+   "ok": true,
+   "detail": "no two macro outlines overlap, no two halos overlap"
+  },
+  {
+   "name": "the floorplan check rejects a macro outside the core",
+   "ok": true,
+   "detail": "every macro, halo and channel lies inside the core"
+  },
+  {
+   "name": "the floorplan check rejects too little logic area",
+   "ok": true,
+   "detail": "the standard-cell region holds the logic at the stated utilisation"
+  },
+  {
+   "name": "wrapper stand-in: every floorplan passes its geometry checks",
+   "ok": true,
+   "detail": "1 floorplans"
+  }
+ ],
+ "ok": true,
+ "inputs": [
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/rst_sync.sv",
+   "sha256": "4dce9a6ba45905a9569e2965beefe2d8ddac56d1e7a6c934ce09e28b92999f73",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/obi_xbar.sv",
+   "sha256": "b6b0ad1a10b6b3a12314d92f0e3fe4116cfc2567aeeee7a9c49b5710c1c17563",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/boot_rom.sv",
+   "sha256": "c916354996771d105d903205a49416d2cb56f2fe4f8643c226cdd3400a48ed0a",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/uart.sv",
+   "sha256": "446c2cd6fb645688e14db650ea5fa64a205c36bf6ac215a56513646397b7d306",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/gpio.sv",
+   "sha256": "a7800f53030b5699ba62e86da2f8e7b49c519bb53f7a3549f346fe158eb937e9",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/timer.sv",
+   "sha256": "894cdf96da88cba81d9c14d32822cd33a547114699fc4e19d527a7087aa4c881",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/soc_fabric.sv",
+   "sha256": "a2041aee25bab15aaf973842798a84b5ac18305536a44ee9b675f9d1b3706a1f",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rtl",
+   "path": "rtl/soc_top.sv",
+   "sha256": "64665a2dc88778cef7e207eb78ffce9d2a4f9770f396eac8be947fa0e75d01ee",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "wrapper-standin",
+   "path": "rtl/soc_sram_i.sv",
+   "sha256": "b81749981c6d4d1edfdac965ed699adf570cbcd40a26d74b1eba897e4b7791a6",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rom-image-banner",
+   "path": "firmware/soc/banner.hex",
+   "sha256": "2011a7b95b82a11eee90026f30ad9061deb48e3e3e3062cfe861c0be1f5fa366",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "rom-image-boot",
+   "path": "firmware/boot/boot_rom.hex",
+   "sha256": "e775e123d30f51545700f445ac3b56b2f9540ccdaf5616410c029a87714961b2",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "core-lock",
+   "path": "reuse.lock.json",
+   "sha256": "f218ceeea54ed11f09a3325cb3336294de1fdfb3328b2c87ca857c52cfa73e10",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "reference-convert",
+   "path": "scripts/convert-cve2.sh",
+   "sha256": "c2019952553730fd00b8721856cf771b58ccb9a6767aec20379a78b5e1553963",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "origin",
+   "url": "2AMLogic/sky130-riscv-soc",
+   "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+   "release": null,
+   "role": "reference-request",
+   "path": "flow/soc/synth_request.json",
+   "sha256": "9ccd658756f7e5fa209998c621d8a45c9fd8bc25bb082ce9e46021bdde8410ed",
+   "via": "sibling:sky130-riscv-soc",
+   "verified": true
+  },
+  {
+   "repo": "macro",
+   "url": "2AMLogic/sg13g2-sram",
+   "commit": "ac268711f2e14d037813e2f638e1d40fde4fa1a8",
+   "release": null,
+   "role": "macro-lef",
+   "path": "layout/sram_256x32/macro.lef",
+   "sha256": "f70241c171901be7c536614ea64c59b2061f7c3d0f9693b28ae4117add2a4907",
+   "via": "sibling:sg13g2-sram",
+   "verified": true
+  },
+  {
+   "repo": "pdk",
+   "url": "IHP-GmbH/IHP-Open-PDK",
+   "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+   "release": "v0.3.0",
+   "role": "liberty",
+   "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib",
+   "sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+   "via": "PDK install",
+   "verified": true
+  },
+  {
+   "repo": "pdk",
+   "url": "IHP-GmbH/IHP-Open-PDK",
+   "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+   "release": "v0.3.0",
+   "role": "tech-lef",
+   "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef",
+   "sha256": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+   "via": "PDK install",
+   "verified": true
+  },
+  {
+   "repo": "pdk",
+   "url": "IHP-GmbH/IHP-Open-PDK",
+   "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+   "release": "v0.3.0",
+   "role": "cell-lef",
+   "path": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef",
+   "sha256": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+   "via": "PDK install",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "LICENSE",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_alu.sv",
+   "sha256": "756fd26f1bfc3996c685e0f3fb846ae4c7b973140e8d3b69ad5e284a9a32ea0c",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_clock_gate.sv",
+   "sha256": "10c5666623b9e1eb0be9d3566c7eab1f4fec37a40e1aff1ec396474d8232705e",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_compressed_decoder.sv",
+   "sha256": "c872067466e64789a9abbc588f747c29573ddced5a5815978e336bdcb55743db",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_controller.sv",
+   "sha256": "5f5a05d177ed7e500b28c77e4e708fe4e4af73d00fc659c9648a95bed235b865",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_core.sv",
+   "sha256": "abc24c7b17f3aa1bee46a7cc166627ee2af6453e2052d94e23879b7c9720c622",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_counter.sv",
+   "sha256": "1ab6bb193cb75c9e44e86ac702f6765a329ab9ff669d861960a0122f29fe71f2",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_cs_registers.sv",
+   "sha256": "5169cb70fc491b4828dd12fda1435f8f24a60f59b0ed5e4599f345be2f0ee318",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_csr.sv",
+   "sha256": "453d45844fe57004bd2d92baec30b78f3c95e282dda0cacc9feed4981bf9614a",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_decoder.sv",
+   "sha256": "c5291a98e2b8b20b92ce05dec31963cc14e9a10acfeded7afb4e40225da960d3",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_ex_block.sv",
+   "sha256": "2437e51c3725c7815f4b14f114c22407b367a442d2f7684114069bba58867050",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_fetch_fifo.sv",
+   "sha256": "2f8c0df3b28c36168918ffe7c872187d69d98f8610262c4638ee0989abcf2728",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_id_stage.sv",
+   "sha256": "76d9f38e21d66d712ba9886a3ccf60acd23034e9e9674ececf2825c13a91e371",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_if_stage.sv",
+   "sha256": "c42468e108838a1c78bdddde679ba520d4acf9396176637c7b30a4f06a23a325",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_load_store_unit.sv",
+   "sha256": "d7f23ac068c9ef6afeef0b1f56a96ee0bf3a7ae51f43352f46a81199c72b1f56",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_multdiv_fast.sv",
+   "sha256": "0dc472630421e02d3e138eaca857ea2f1b1ef719a7b5830fbb1e654a624eac52",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_multdiv_slow.sv",
+   "sha256": "9ef95c2abd6bdd8afb8b8d333dc1ad6f32d099bdace6a7d241359c93d2d878b5",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_pkg.sv",
+   "sha256": "b656d1bae7dd486e7a4a87eb67f9d99a473988212d988f19ce2753c83645c038",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_pmp.sv",
+   "sha256": "fa63493ce456cd686b4b3faab1242d1860dd41084b24b668cde83511bb9df805",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_pmp_reset_default.svh",
+   "sha256": "a557eeec799ae8e1d535fe0ed0f9ba963b1d8fe16481c52ad348111670d94cdb",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_prefetch_buffer.sv",
+   "sha256": "345ff7275ee8e0cd3f0e86051deea98e320cca71ee3336a6175d867caa5e8379",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_register_file_ff.sv",
+   "sha256": "4eeb8486f78d4c649397537979e5b668a3e16a1ce2b2ee2387eabab042161e0a",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_top.sv",
+   "sha256": "d7bdb559738c0ccbe8f92ee3f194e92d7f9223f1066ed63f3a2bb1850e240b82",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "rtl/cve2_wb.sv",
+   "sha256": "77157d52a21daaac8c63e585b9acae97a878ecce7a8c4e0571c2b6315d01f796",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "syn/README.md",
+   "sha256": "f109a143f2cdd4d9de5fdedf4bb111c3f7a38609f653c02a1b97ffd31381d4bd",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/dv/sv/dv_utils/dv_fcov_macros.svh",
+   "sha256": "b07af285c90c267c7116852cc0e33ffc3f71901e85e9bc3c5e19d272d2376bba",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert.sv",
+   "sha256": "616924f28816e80caee1df1b103228322b74f531c51f8829a3b14b2c6ea1fef7",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_dummy_macros.svh",
+   "sha256": "e8a3676be9a8d0eec724ce8e2f3d1295bf94b3a7c6777b3933e40a01f5cd2185",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_sec_cm.svh",
+   "sha256": "2a0c8afc09650d18d8d30adb244793bf8b57d73b87a17beb8119624f355904e9",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_standard_macros.svh",
+   "sha256": "d0b543e7f5aa0bee22e0fc23c6ffc286cadcc888f8ac5a6153668b59d2f9660b",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_yosys_macros.svh",
+   "sha256": "37144f4341f844d7021848d3043187aabab17247b93358c98a24184d34685d87",
+   "via": "sibling:cve2",
+   "verified": true
+  },
+  {
+   "repo": "core",
+   "url": "openhwgroup/cve2",
+   "commit": "d7f21568028a1114be663599bd42145dccf28928",
+   "release": null,
+   "role": "core",
+   "path": "vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_pkg.sv",
+   "sha256": "4492e3f0a6615703239364fa2f52a41e0bf73c5335916b7cd82a311a9af09147",
+   "via": "sibling:cve2",
+   "verified": true
+  }
+ ],
+ "tools": {
+  "klt": "klt 0.10.11.dev31+g0e5917d1ac8d",
+  "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+  "sv2v": "sv2v v0.0.13",
+  "pdk_root": "/workspace/cache/area-pr20.7lWuS7/release/ihp-open-pdk",
+  "pdk_version": "fetched:0.3.0",
+  "python": "3.12.3"
+ },
+ "source_commit": "ed6673ca0ef8ec4726cc253127040b165c5d2549",
+ "history": {
+  "superseded_by": "20261221T223810Z-9e438af",
+  "supersedes": [
+   {
+    "record": "20261221T215316Z-6e65c11",
+    "reason": "Searching whole placement rows and sites reduced the nominal eight-bank estimate from 3.197659 to 3.194456 mm\u00b2. Every bank count in the one-at-a-time sweep passed the geometry checks used for this record."
+   }
+  ],
+  "correction": {
+   "record": "20261222T045934Z-d245042",
+   "reason": "The wire widths in this record\u2019s `tech.routing` table for Metal1 through Metal5 and TopMetal2 came from cut or spacing thresholds. The later record gives the widths declared by the layers."
+  }
+ }
+}

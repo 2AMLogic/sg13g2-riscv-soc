@@ -1,0 +1,48 @@
+{
+ "schema": "klt.synthesize.request/1",
+ "engine": "yosys",
+ "sv_frontend": "sv2v",
+ "sources": [
+  "../../inputs/origin/rtl/rst_sync.sv",
+  "../../inputs/origin/rtl/obi_xbar.sv",
+  "../../inputs/origin/rtl/boot_rom.sv",
+  "../../inputs/origin/rtl/uart.sv",
+  "../../inputs/origin/rtl/gpio.sv",
+  "../../inputs/origin/rtl/timer.sv",
+  "../../inputs/origin/rtl/soc_fabric.sv",
+  "../../inputs/origin/rtl/soc_top.sv",
+  "../cve2_top.v"
+ ],
+ "hdl_toplevel": "soc_top",
+ "run_id": "soc_top",
+ "parameters": {
+  "ISRAM_AW": 10,
+  "DSRAM_AW": 10,
+  "ISRAM_1RW": 1
+ },
+ "defines": {
+  "SOC_ROM_HEX": "flow/build/area/tmpo4eo1115/dense.hex",
+  "SYNTHESIS": null
+ },
+ "macros": [
+  {
+   "cell": "soc_sram_i",
+   "verilog_blackbox": "../../../../area/blackbox/soc_sram_i_blackbox.v"
+  }
+ ],
+ "latch_map": {
+  "negative": {
+   "cell": "sg13g2_dllrq_1",
+   "enable": "GATE_N",
+   "data": "D",
+   "q": "Q"
+  }
+ },
+ "pdk": {
+  "cell_library": "sg13g2_stdcell",
+  "corner": "typ_1p20V_25C"
+ },
+ "constraints": {
+  "clock_period_ns": null
+ }
+}
