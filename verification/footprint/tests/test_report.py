@@ -24,6 +24,7 @@ SOURCE_FILES = (
     f"{STIMULUS}/session.expect",
 )
 RESTATED = ("64 and 128 bytes", "32-entry", "Ten commands", "initialized data, so the image")
+RESTATED_GEOMETRY = ("4 KiB + 4 KiB", "real 4,096-byte lengths", "fits in 8 KiB", "Sum of 8,192", "Strict 4 KiB link")
 FORGE = "https://github.com/example/example"
 OUTPUTS = ("verification/footprint/build", "verification/records/footprint/20260101T000000Z-abcdef0")
 
@@ -36,6 +37,27 @@ def recorded():
 def copy_of_record(**changes):
     doc = copy.deepcopy(recorded())
     doc.update(changes)
+    return doc
+
+
+def halved_record():
+    """The record with each SRAM at 2,048 bytes: a renderer fixture, not a measurement.
+
+    Only the capacities and what follows from them change; what each build
+    needed and what the simulator saw stay as recorded.
+    """
+    doc = copy_of_record()
+    for result in doc["results"].values():
+        for key in report.KEYS:
+            region = result["regions"][key]
+            region["available"] = 2048
+            region["headroom"] = region["available"] - region["required"]
+            region["fits"] = region["headroom"] >= 0
+        verdict = result["verdict"]
+        verdict["overflowing"] = [key for key in report.KEYS if not result["regions"][key]["fits"]]
+        verdict["fits"] = not verdict["overflowing"]
+        verdict["combined_available"] = 2 * 2048
+        verdict["combined_fits"] = verdict["combined_required"] <= verdict["combined_available"]
     return doc
 
 
@@ -72,6 +94,34 @@ class WorkloadDescription(unittest.TestCase):
     def test_no_source_reference_is_relative_to_the_record_directory(self):
         for doc in (copy_of_record(), copy_of_record(source_tree_dirty=True, source_url=FORGE)):
             self.assertNotRegex(report.render(doc), r"\]\(\.\./\.\./")
+
+
+class MemoryGeometry(unittest.TestCase):
+    """The SRAM sizes and the stack top come from the record, not from the report's labels."""
+
+    def test_no_label_restates_a_sram_capacity(self):
+        for doc in (copy_of_record(), halved_record()):
+            text = report.render(doc)
+            self.assertEqual(text.splitlines()[0], "# Firmware footprint on the proposed SRAM split")
+            for restated in RESTATED_GEOMETRY:
+                self.assertNotIn(restated, text)
+
+    def test_capacity_tables_follow_the_record(self):
+        text = report.render(halved_record())
+        result = text.split("## Result")[1].split("## Workload")[0]
+        self.assertIn(
+            "| Instruction SRAM (`0x10000000`) | 2,536 | 2,048 | −488 | 123.8 % | **OVERFLOW by 488** |", result
+        )
+        self.assertIn("| Data SRAM (`0x20000000`) | 768 | 2,048 | 1,280 | 37.5 % | fits |", result)
+        self.assertIn("add up to 3,304 of 4,096 bytes", result)
+        self.assertEqual(text.count("| Available | | | 2,048 | | |"), 2)
+        limits = text.split("## Limit checks")[1].split("## Consistency checks")[0]
+        self.assertIn("| Build | Instruction SRAM | Data SRAM | Sum | Result | Strict link | Simulator |", limits)
+
+    def test_stack_row_gives_the_data_sram_base_plus_its_capacity(self):
+        self.assertIn("| Stack, worst case | bound | grows down from `0x20001000` |", report.render(copy_of_record()))
+        self.assertIn("| Stack, worst case | bound | grows down from `0x20000800` |", report.render(halved_record()))
+        self.assertNotIn("grows down from `0x20001000`", report.render(halved_record()))
 
 
 class SourceReferences(unittest.TestCase):

@@ -98,6 +98,11 @@ def _static_touched(sim, dsram):
     return f"{_n(touched)} of the {_n(static)} bytes of static data{share}"
 
 
+def _stack_top(dsram):
+    """The address the stack grows down from: the recorded data SRAM base plus its available bytes."""
+    return f"{int(dsram['base'], 16) + dsram['available']:#010x}"
+
+
 def render(doc):
     base = doc["results"]["baseline"]
     isram, dsram = base["regions"]["isram"], base["regions"]["dsram"]
@@ -111,7 +116,7 @@ def render(doc):
     out = []
     add = out.append
 
-    add("# Firmware footprint on the proposed 4 KiB + 4 KiB SRAM split")
+    add("# Firmware footprint on the proposed SRAM split")
     add("")
     add(
         f"Record `{doc['record']}`. Workload `{workload['name']}`, revision `{workload['digest'][:12]}`. "
@@ -171,7 +176,7 @@ def render(doc):
         f"- ELF sha256 `{base['elf_sha256']}`; the linker map is [`baseline.map`](baseline.map). The map "
         f"comes from the measurement link, which keeps the real region origins and makes each region 1 MiB "
         f"long so that an over-size image still links and can be measured. A second, strict link uses the "
-        f"real 4,096-byte lengths; its outcome is in [Limit checks](#limit-checks)."
+        f"real region lengths; its outcome is in [Limit checks](#limit-checks)."
     )
     add("")
 
@@ -233,7 +238,8 @@ def render(doc):
             dsram["sections"],
             [
                 f"| Static data | | | {_n(dsram['static'])} | | {dsram['padding']} |",
-                f"| Stack, worst case | bound | grows down from `0x20001000` | {_n(dsram['stack_bound'])} | | |",
+                f"| Stack, worst case | bound | grows down from `{_stack_top(dsram)}` "
+                f"| {_n(dsram['stack_bound'])} | | |",
                 "| Heap | none | | 0 | | |",
                 f"| **Required** | | | **{_n(dsram['required'])}** | | |",
                 f"| Available | | | {_n(dsram['available'])} | | |",
@@ -311,10 +317,11 @@ def render(doc):
     add("")
     add(
         "Two more builds of the same sources show that an overflow of one memory is reported when the "
-        "total still fits in 8 KiB. They are checks of the method. The baseline above is the measurement."
+        "total still fits in the two memories combined. They are checks of the method. The baseline above "
+        "is the measurement."
     )
     add("")
-    add("| Build | Instruction SRAM | Data SRAM | Sum of 8,192 | Result | Strict 4 KiB link | Simulator |")
+    add("| Build | Instruction SRAM | Data SRAM | Sum | Result | Strict link | Simulator |")
     add("|---|---:|---:|---:|---|---|---|")
     for name, result in doc["results"].items():
         regions = result["regions"]
