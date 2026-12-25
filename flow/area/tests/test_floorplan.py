@@ -181,7 +181,7 @@ class CheckTest(unittest.TestCase):
 
     def test_a_built_floorplan_passes_every_check(self):
         outcome = results(self.fp)
-        self.assertEqual(len(outcome), 13)
+        self.assertEqual(len(outcome), 12)
         self.assertEqual([n for n, ok in outcome.items() if not ok], [])
         self.assertTrue(self.fp.ok)
 

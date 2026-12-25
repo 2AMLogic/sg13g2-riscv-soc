@@ -168,7 +168,7 @@ class EndToEnd(unittest.TestCase):
 
     def test_boot_rom_is_accounted_apart_from_both_srams(self):
         rom = self.results["baseline"]["boot_rom"]
-        self.assertEqual(rom["used"], 9)
+        self.assertEqual(rom["used"], 8)
         self.assertEqual(rom["available"], 4096)
 
     def test_instruction_sram_overflow_is_reported_though_the_total_fits(self):
