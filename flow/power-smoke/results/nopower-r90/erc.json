@@ -1,0 +1,1248 @@
+{
+  "schema_version": 2,
+  "file": {
+    "path": null,
+    "scope": "external"
+  },
+  "top": "power_smoke",
+  "spec": "flow/power-smoke/erc/supply.json",
+  "pdk": null,
+  "findings_only": true,
+  "gate_role": "gatpoly",
+  "gate_count": 17683,
+  "antenna_tables_omitted": false,
+  "gates": [],
+  "nets": [
+    {
+      "name": "VDD",
+      "matched_islands": 49,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    },
+    {
+      "name": "VSS",
+      "matched_islands": 55,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    }
+  ],
+  "erc_findings": [
+    {
+      "rule": "erc.unconnected_net",
+      "description": "declared net 'VDD' resolves to 49 disconnected electrical islands (expected exactly one)",
+      "net": "VDD",
+      "other_net": null,
+      "gate_id": null,
+      "layer": null,
+      "bbox": {
+        "left": 42585,
+        "bottom": 153415,
+        "right": 689760,
+        "top": 625260
+      },
+      "islands": [
+        {
+          "bbox": {
+            "left": 645120,
+            "bottom": 153415,
+            "right": 657120,
+            "top": 155200
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 154760,
+            "right": 672480,
+            "top": 156545
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 642185,
+            "bottom": 160000,
+            "right": 642685,
+            "top": 160500
+          },
+          "layer": "metal2",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 677760,
+            "bottom": 162320,
+            "right": 689760,
+            "top": 164105
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 662400,
+            "bottom": 297935,
+            "right": 664320,
+            "top": 298840
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 305960,
+            "right": 673440,
+            "top": 307860
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 313055,
+            "right": 674880,
+            "top": 315420
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 319620,
+            "right": 673440,
+            "top": 321985
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661920,
+            "bottom": 328175,
+            "right": 674880,
+            "top": 330540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661920,
+            "bottom": 334740,
+            "right": 677760,
+            "top": 338100
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 678240,
+            "bottom": 335735,
+            "right": 680160,
+            "top": 336640
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 342300,
+            "right": 675360,
+            "top": 345660
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660960,
+            "bottom": 350855,
+            "right": 673920,
+            "top": 353220
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 357535,
+            "right": 681600,
+            "top": 360780
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 364980,
+            "right": 673440,
+            "top": 367345
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 42585,
+            "bottom": 160000,
+            "right": 655535,
+            "top": 577880
+          },
+          "layer": "metal4",
+          "shape_count": 8589
+        },
+        {
+          "bbox": {
+            "left": 667680,
+            "bottom": 395335,
+            "right": 679680,
+            "top": 397120
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 675360,
+            "bottom": 410455,
+            "right": 687360,
+            "top": 413585
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 426920,
+            "right": 673440,
+            "top": 428820
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 434015,
+            "right": 674400,
+            "top": 436380
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 665280,
+            "bottom": 441575,
+            "right": 678240,
+            "top": 443940
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 663840,
+            "bottom": 448255,
+            "right": 684000,
+            "top": 451500
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 455700,
+            "right": 679680,
+            "top": 459060
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 681600,
+            "bottom": 457160,
+            "right": 683520,
+            "top": 458065
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 676800,
+            "bottom": 463260,
+            "right": 689760,
+            "top": 465160
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660960,
+            "bottom": 463395,
+            "right": 675360,
+            "top": 466620
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 470820,
+            "right": 676320,
+            "top": 474180
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 672000,
+            "bottom": 478495,
+            "right": 685920,
+            "top": 481740
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 666720,
+            "bottom": 479375,
+            "right": 669600,
+            "top": 480745
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 679680,
+            "bottom": 486935,
+            "right": 681600,
+            "top": 487840
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 663360,
+            "bottom": 486935,
+            "right": 676320,
+            "top": 489300
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 493500,
+            "right": 674880,
+            "top": 496860
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 501060,
+            "right": 673440,
+            "top": 503425
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 508620,
+            "right": 674400,
+            "top": 510985
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 517640,
+            "right": 664320,
+            "top": 519275
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 525200,
+            "right": 664320,
+            "top": 526835
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 560160,
+            "bottom": 584485,
+            "right": 564960,
+            "top": 587460
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 566880,
+            "bottom": 584485,
+            "right": 578400,
+            "top": 587315
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 580320,
+            "bottom": 584485,
+            "right": 584160,
+            "top": 586120
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 590400,
+            "bottom": 584485,
+            "right": 600960,
+            "top": 587315
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 605280,
+            "bottom": 584485,
+            "right": 609120,
+            "top": 587315
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 609600,
+            "bottom": 584485,
+            "right": 613440,
+            "top": 586120
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 617760,
+            "bottom": 584485,
+            "right": 621600,
+            "top": 586120
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 575520,
+            "bottom": 591900,
+            "right": 579360,
+            "top": 593680
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 582720,
+            "bottom": 591900,
+            "right": 586560,
+            "top": 593680
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 572640,
+            "bottom": 599460,
+            "right": 576480,
+            "top": 601240
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 577920,
+            "bottom": 607020,
+            "right": 581760,
+            "top": 608800
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 565920,
+            "bottom": 615920,
+            "right": 569760,
+            "top": 617700
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 566400,
+            "bottom": 622140,
+            "right": 576000,
+            "top": 625260
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        }
+      ]
+    },
+    {
+      "rule": "erc.unconnected_net",
+      "description": "declared net 'VSS' resolves to 55 disconnected electrical islands (expected exactly one)",
+      "net": "VSS",
+      "other_net": null,
+      "gate_id": null,
+      "layer": null,
+      "bbox": {
+        "left": 40000,
+        "bottom": 150980,
+        "right": 689760,
+        "top": 627700
+      },
+      "islands": [
+        {
+          "bbox": {
+            "left": 645120,
+            "bottom": 150980,
+            "right": 657120,
+            "top": 152410
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 157550,
+            "right": 672480,
+            "top": 158980
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 641185,
+            "bottom": 160000,
+            "right": 641685,
+            "top": 160500
+          },
+          "layer": "metal2",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 677760,
+            "bottom": 165110,
+            "right": 689760,
+            "top": 166540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 662400,
+            "bottom": 294620,
+            "right": 664320,
+            "top": 295600
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 308770,
+            "right": 673440,
+            "top": 310720
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 316330,
+            "right": 674880,
+            "top": 318710
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 671040,
+            "bottom": 324320,
+            "right": 673440,
+            "top": 325840
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661920,
+            "bottom": 331450,
+            "right": 677760,
+            "top": 333830
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 678240,
+            "bottom": 332420,
+            "right": 680160,
+            "top": 333400
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 339010,
+            "right": 674880,
+            "top": 341390
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 346570,
+            "right": 675360,
+            "top": 348520
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660960,
+            "bottom": 354130,
+            "right": 681600,
+            "top": 356530
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 361690,
+            "right": 673440,
+            "top": 364070
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 667200,
+            "bottom": 369680,
+            "right": 669120,
+            "top": 370660
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 671040,
+            "bottom": 369680,
+            "right": 672960,
+            "top": 370660
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 40000,
+            "bottom": 160000,
+            "right": 655150,
+            "top": 576480
+          },
+          "layer": "metal4",
+          "shape_count": 8635
+        },
+        {
+          "bbox": {
+            "left": 667680,
+            "bottom": 392900,
+            "right": 679680,
+            "top": 394330
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 675360,
+            "bottom": 408020,
+            "right": 687360,
+            "top": 409450
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 675360,
+            "bottom": 414590,
+            "right": 687360,
+            "top": 416020
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 429730,
+            "right": 673440,
+            "top": 431680
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 437290,
+            "right": 674400,
+            "top": 439240
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 665280,
+            "bottom": 444850,
+            "right": 684000,
+            "top": 447250
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 452410,
+            "right": 678720,
+            "top": 454790
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 666720,
+            "bottom": 459970,
+            "right": 689760,
+            "top": 462370
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660960,
+            "bottom": 467530,
+            "right": 676320,
+            "top": 469910
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 475090,
+            "right": 684000,
+            "top": 477490
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 666720,
+            "bottom": 483080,
+            "right": 672000,
+            "top": 484600
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 672960,
+            "bottom": 482650,
+            "right": 685920,
+            "top": 484600
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 490210,
+            "right": 676320,
+            "top": 492590
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 497770,
+            "right": 674400,
+            "top": 500150
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 661440,
+            "bottom": 505760,
+            "right": 674400,
+            "top": 507710
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 664800,
+            "bottom": 513320,
+            "right": 666720,
+            "top": 514300
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 520220,
+            "right": 664320,
+            "top": 521860
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 660480,
+            "bottom": 527780,
+            "right": 664320,
+            "top": 529420
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 560160,
+            "bottom": 581900,
+            "right": 564000,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 566880,
+            "bottom": 581900,
+            "right": 570720,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 572160,
+            "bottom": 581900,
+            "right": 576000,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 580320,
+            "bottom": 581900,
+            "right": 584160,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 590400,
+            "bottom": 581900,
+            "right": 594240,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 597120,
+            "bottom": 581900,
+            "right": 600960,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 605280,
+            "bottom": 581900,
+            "right": 609120,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 609600,
+            "bottom": 581900,
+            "right": 613440,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 617760,
+            "bottom": 581900,
+            "right": 621600,
+            "top": 583540
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 561120,
+            "bottom": 588410,
+            "right": 564960,
+            "top": 589900
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 568800,
+            "bottom": 588260,
+            "right": 572640,
+            "top": 589900
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 574560,
+            "bottom": 588260,
+            "right": 579360,
+            "top": 590950
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 582720,
+            "bottom": 589460,
+            "right": 586560,
+            "top": 590950
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 593760,
+            "bottom": 588260,
+            "right": 597600,
+            "top": 589900
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 605280,
+            "bottom": 588260,
+            "right": 609120,
+            "top": 589900
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 572640,
+            "bottom": 597020,
+            "right": 576480,
+            "top": 598510
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 577920,
+            "bottom": 604580,
+            "right": 581760,
+            "top": 606070
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 565920,
+            "bottom": 618650,
+            "right": 569760,
+            "top": 620140
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 572160,
+            "bottom": 619700,
+            "right": 576000,
+            "top": 621190
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 566400,
+            "bottom": 626060,
+            "right": 574080,
+            "top": 627700
+          },
+          "layer": "metal1",
+          "shape_count": 1
+        }
+      ]
+    }
+  ],
+  "erc_finding_count": 2,
+  "erc_status": "violations",
+  "status": "violations",
+  "coverage": {
+    "scope": "antenna",
+    "schema_version": 1,
+    "known": true,
+    "checked": [],
+    "skipped": [
+      {
+        "id": "antenna:[\"levels\"]",
+        "reason": "findings_only",
+        "count": 123781
+      }
+    ],
+    "inapplicable": [
+      {
+        "id": "antenna:[\"gate_reference_levels\"]",
+        "reason": "gate_reference_level",
+        "count": 17683
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "findings_only",
+      "gate_reference_level"
+    ]
+  },
+  "erc_coverage": {
+    "scope": "connectivity",
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "erc.floating_gate:[]",
+      "erc.missing_tie:[\"nwell_vdd\"]",
+      "erc.missing_tie:[\"psub_vss\"]",
+      "erc.net_connectivity:[\"VDD\"]",
+      "erc.net_connectivity:[\"VSS\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "erc.supply_short",
+        "missing": [
+          "--deck naming the PDK family, so the isolation layers can be measured",
+          "declare ties[].isolation_boxes for isolated regions, or common_native_substrate: true for a shared native substrate"
+        ],
+        "reason": "substrate_isolation_undecidable"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "missing_tie_checked": true,
+    "checked_by_assertion": [],
+    "checked_by_well_assertion": [
+      "erc.missing_tie:[\"psub_vss\"]"
+    ],
+    "layers_in_stream_without_declaration": [
+      "8/2",
+      "30/2",
+      "63/0",
+      "99/31",
+      "189/4"
+    ],
+    "well_assertion_coverage": [],
+    "well_selection_coverage": []
+  },
+  "ties_disclosure": null,
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:7e68113a3353b9c7a3db03c34971a04b0e317ad01bbbe76b185105b7982b75c5",
+      "role": "layout"
+    },
+    "spec": {
+      "content_hash": "sha256:740f313017a88b1e443623118a38b361b0027d8da71ff3d7d6a21688fee9fb39"
+    },
+    "devices": [],
+    "net_exclusions": [],
+    "label_layers": [
+      {
+        "name": "gatpoly",
+        "label_layer": "5/1",
+        "label_text_count": 8192
+      },
+      {
+        "name": "metal1",
+        "label_layer": "8/25",
+        "label_text_count": 11729
+      },
+      {
+        "name": "metal2",
+        "label_layer": "10/25",
+        "label_text_count": 78
+      },
+      {
+        "name": "metal3",
+        "label_layer": "30/25",
+        "label_text_count": 28
+      },
+      {
+        "name": "metal4",
+        "label_layer": "50/25",
+        "label_text_count": 0
+      },
+      {
+        "name": "metal5",
+        "label_layer": "67/25",
+        "label_text_count": 2
+      },
+      {
+        "name": "topmetal1",
+        "label_layer": "126/25",
+        "label_text_count": 0
+      },
+      {
+        "name": "topmetal2",
+        "label_layer": "134/25",
+        "label_text_count": 0
+      }
+    ]
+  },
+  "compact": {
+    "gate_count": 17683,
+    "antenna_levels_skipped": 123781,
+    "antenna_reference_levels": 17683,
+    "floating_gate_checked": 17683,
+    "skipped_reason": "findings_only"
+  },
+  "missing_tie_total": 0
+}

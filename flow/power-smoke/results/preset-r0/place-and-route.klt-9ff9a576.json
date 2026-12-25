@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "openroad 'floorplan' stage exited with code 1: KLT_MACRO_GAP_WIRED 0 0 64 KLT_MACRO_GAP_WIRED 1 0 12 [CRITICAL ORD-2008] unknown master term type"
+  }
+}

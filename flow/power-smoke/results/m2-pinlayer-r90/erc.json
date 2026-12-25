@@ -1,0 +1,269 @@
+{
+  "schema_version": 2,
+  "file": {
+    "path": null,
+    "scope": "external"
+  },
+  "top": "power_smoke",
+  "spec": "flow/power-smoke/erc/supply.json",
+  "pdk": null,
+  "findings_only": true,
+  "gate_role": "gatpoly",
+  "gate_count": 17683,
+  "antenna_tables_omitted": false,
+  "gates": [],
+  "nets": [
+    {
+      "name": "VDD",
+      "matched_islands": 3,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    },
+    {
+      "name": "VSS",
+      "matched_islands": 3,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    }
+  ],
+  "erc_findings": [
+    {
+      "rule": "erc.unconnected_net",
+      "description": "declared net 'VDD' resolves to 3 disconnected electrical islands (expected exactly one)",
+      "net": "VDD",
+      "other_net": null,
+      "gate_id": null,
+      "layer": null,
+      "bbox": {
+        "left": 4800,
+        "bottom": 7340,
+        "right": 695040,
+        "top": 794020
+      },
+      "islands": [
+        {
+          "bbox": {
+            "left": 4800,
+            "bottom": 7340,
+            "right": 695040,
+            "top": 794020
+          },
+          "layer": "metal1",
+          "shape_count": 2414
+        },
+        {
+          "bbox": {
+            "left": 642185,
+            "bottom": 160000,
+            "right": 642685,
+            "top": 160500
+          },
+          "layer": "metal2",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 42585,
+            "bottom": 160000,
+            "right": 655535,
+            "top": 577880
+          },
+          "layer": "metal4",
+          "shape_count": 8589
+        }
+      ]
+    },
+    {
+      "rule": "erc.unconnected_net",
+      "description": "declared net 'VSS' resolves to 3 disconnected electrical islands (expected exactly one)",
+      "net": "VSS",
+      "other_net": null,
+      "gate_id": null,
+      "layer": null,
+      "bbox": {
+        "left": 4800,
+        "bottom": 6930,
+        "right": 695040,
+        "top": 794430
+      },
+      "islands": [
+        {
+          "bbox": {
+            "left": 4800,
+            "bottom": 6930,
+            "right": 695040,
+            "top": 794430
+          },
+          "layer": "metal1",
+          "shape_count": 2451
+        },
+        {
+          "bbox": {
+            "left": 641185,
+            "bottom": 160000,
+            "right": 641685,
+            "top": 160500
+          },
+          "layer": "metal2",
+          "shape_count": 1
+        },
+        {
+          "bbox": {
+            "left": 40000,
+            "bottom": 160000,
+            "right": 655150,
+            "top": 576480
+          },
+          "layer": "metal4",
+          "shape_count": 8635
+        }
+      ]
+    }
+  ],
+  "erc_finding_count": 2,
+  "erc_status": "violations",
+  "status": "violations",
+  "coverage": {
+    "scope": "antenna",
+    "schema_version": 1,
+    "known": true,
+    "checked": [],
+    "skipped": [
+      {
+        "id": "antenna:[\"levels\"]",
+        "reason": "findings_only",
+        "count": 123781
+      }
+    ],
+    "inapplicable": [
+      {
+        "id": "antenna:[\"gate_reference_levels\"]",
+        "reason": "gate_reference_level",
+        "count": 17683
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "findings_only",
+      "gate_reference_level"
+    ]
+  },
+  "erc_coverage": {
+    "scope": "connectivity",
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "erc.floating_gate:[]",
+      "erc.missing_tie:[\"nwell_vdd\"]",
+      "erc.missing_tie:[\"psub_vss\"]",
+      "erc.net_connectivity:[\"VDD\"]",
+      "erc.net_connectivity:[\"VSS\"]"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "erc.supply_short",
+        "missing": [
+          "--deck naming the PDK family, so the isolation layers can be measured",
+          "declare ties[].isolation_boxes for isolated regions, or common_native_substrate: true for a shared native substrate"
+        ],
+        "reason": "substrate_isolation_undecidable"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "missing_tie_checked": true,
+    "checked_by_assertion": [],
+    "checked_by_well_assertion": [
+      "erc.missing_tie:[\"psub_vss\"]"
+    ],
+    "layers_in_stream_without_declaration": [
+      "8/2",
+      "10/2",
+      "30/2",
+      "63/0",
+      "99/31",
+      "189/4"
+    ],
+    "well_assertion_coverage": [],
+    "well_selection_coverage": []
+  },
+  "ties_disclosure": null,
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:b08ee56024975378694de26b41ace40ef0fd29081bc74b07651095dc57319f0f",
+      "role": "layout"
+    },
+    "spec": {
+      "content_hash": "sha256:740f313017a88b1e443623118a38b361b0027d8da71ff3d7d6a21688fee9fb39"
+    },
+    "devices": [],
+    "net_exclusions": [],
+    "label_layers": [
+      {
+        "name": "gatpoly",
+        "label_layer": "5/1",
+        "label_text_count": 8192
+      },
+      {
+        "name": "metal1",
+        "label_layer": "8/25",
+        "label_text_count": 162727
+      },
+      {
+        "name": "metal2",
+        "label_layer": "10/25",
+        "label_text_count": 80
+      },
+      {
+        "name": "metal3",
+        "label_layer": "30/25",
+        "label_text_count": 28
+      },
+      {
+        "name": "metal4",
+        "label_layer": "50/25",
+        "label_text_count": 0
+      },
+      {
+        "name": "metal5",
+        "label_layer": "67/25",
+        "label_text_count": 2
+      },
+      {
+        "name": "topmetal1",
+        "label_layer": "126/25",
+        "label_text_count": 0
+      },
+      {
+        "name": "topmetal2",
+        "label_layer": "134/25",
+        "label_text_count": 0
+      }
+    ]
+  },
+  "compact": {
+    "gate_count": 17683,
+    "antenna_levels_skipped": 123781,
+    "antenna_reference_levels": 17683,
+    "floating_gate_checked": 17683,
+    "skipped_reason": "findings_only"
+  },
+  "missing_tie_total": 0
+}

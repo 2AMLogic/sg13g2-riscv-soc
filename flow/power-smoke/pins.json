@@ -1,0 +1,44 @@
+{
+  "_comment": "Inputs and tools of the power-smoke flow test (issue #29). run.py checks every one before it runs anything.",
+  "klt": {
+    "commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "version": "klt 0.10.9",
+    "klayout": "0.30.14"
+  },
+  "klt_crash_check": {
+    "_comment": "A later klt commit on which the same preset request crashes in the floorplan stage. Run for that one record only.",
+    "commit": "9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "version": "klt 0.10.12.dev16+g9ff9a5764e1a"
+  },
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "yosys_prefix": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159",
+  "preset_usage": {
+    "repository": "2AMLogic/sg13g2-noc",
+    "commit": "4420359819e4c3ed8dcc677d0ab206e2df0954d5",
+    "path": "layout/smoke/requests/place-and-route.json"
+  },
+  "macro": {
+    "repository": "2AMLogic/sg13g2-sram",
+    "commit": "ac268711f2e14d037813e2f638e1d40fde4fa1a8",
+    "lef": {
+      "path": "layout/sram_256x32/macro.lef",
+      "sha256": "f70241c171901be7c536614ea64c59b2061f7c3d0f9693b28ae4117add2a4907"
+    },
+    "gds": {
+      "path": "layout/sram_256x32/macro.gds",
+      "sha256": "abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00"
+    },
+    "gds_to_lef_frame_um": [230.9, 154.81]
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "release": "v0.3.0",
+    "variant": "ihp-sg13g2",
+    "files": {
+      "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+      "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+      "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+      "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f"
+    }
+  }
+}
