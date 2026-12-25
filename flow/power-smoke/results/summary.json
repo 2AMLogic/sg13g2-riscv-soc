@@ -1,0 +1,216 @@
+{
+  "label": "flow test only: no area, timing or signoff claim",
+  "tools": {
+    "klt": {
+      "commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+      "version": "klt 0.10.9",
+      "klayout": "0.30.14"
+    },
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159"
+  },
+  "preset_usage": {
+    "repository": "2AMLogic/sg13g2-noc",
+    "commit": "4420359819e4c3ed8dcc677d0ab206e2df0954d5",
+    "path": "layout/smoke/requests/place-and-route.json"
+  },
+  "macro_commit": "ac268711f2e14d037813e2f638e1d40fde4fa1a8",
+  "sha256": {
+    "inputs/macro.gds": "abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+    "inputs/macro.lef": "f70241c171901be7c536614ea64c59b2061f7c3d0f9693b28ae4117add2a4907",
+    "inputs/macro_lef_frame.gds": "8233402b752640e5ef6331a2ff094be7bcad0e9780e28f9d1ba0cf6c0fe4b6a0",
+    "netlist": "1225056b5cfa0d8e651cc12098c57d05d14da26fffb08c50b29d24a170af41d8",
+    "layout/preset-r0": "1bfbf85dad544cd088214146d3e491e3ea6813c97100fd022a029808030f22b7",
+    "layout/preset-r90": "6fb7772ee108202e341256ac0d252405024422db42e0127fe4083e994846d0ca",
+    "layout/m2-abut-r90": "6795c01f8db6e1c24510e824feab5614a36f4a5c80efddbe5285e902c4c65c62",
+    "layout/m2-pinlayer-r90": "b08ee56024975378694de26b41ace40ef0fd29081bc74b07651095dc57319f0f",
+    "layout/nopower-r90": "7e68113a3353b9c7a3db03c34971a04b0e317ad01bbbe76b185105b7982b75c5",
+    "layout/control-bridged": "c1ce469e034c8bb7f59ab44d2d78004d8e6220d96043263233fc2bb75fe54aef",
+    "pdk/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "pdk/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "pdk/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "pdk/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f"
+  },
+  "place_and_route": {
+    "preset-halo": {
+      "status": "rejected",
+      "error": "request.macros[].halo for instance 'u_sram' needs a request.power strap *above* the macro's own P/G layer 'Metal2' to connect up to, but request.power.straps declares Metal1, TopMetal1, TopMetal2 (layers are ordered by their trailing number)"
+    },
+    "preset-r0": {
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0
+    },
+    "preset-r90": {
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0
+    },
+    "m5-halo-r0": {
+      "status": "rejected",
+      "error": "openroad 'floorplan' stage failed: [ERROR PDN-0006] VDD on Metal2 is blocked by obstructions on Metal3, Metal4 for u_sram"
+    },
+    "m2-halo0-r90": {
+      "status": "rejected",
+      "error": "openroad 'floorplan' stage failed: [ERROR PDN-0006] VDD on Metal2 is blocked by obstructions on Metal3, Metal4 for u_sram"
+    },
+    "m2-abut-r90": {
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0
+    },
+    "m2-pinlayer-r90": {
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0
+    },
+    "nopower-r90": {
+      "status": "routed",
+      "power_pdn": false,
+      "route_drc_violations": 0
+    }
+  },
+  "grid_reaches": {
+    "preset-r0": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "preset-r90": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "m2-abut-r90": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "m2-pinlayer-r90": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "nopower-r90": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 49
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 55
+      }
+    },
+    "control-bridged": {
+      "VDD": {
+        "a_lef_pin": true,
+        "b_m5_trunk": false,
+        "as_built_islands": 2
+      },
+      "VSS": {
+        "a_lef_pin": true,
+        "b_m5_trunk": false,
+        "as_built_islands": 2
+      }
+    }
+  },
+  "closest_grid_to_pin": {
+    "m2-abut-r90": {
+      "VDD": {
+        "stripe_layer": "Metal2",
+        "stripe_width_um": 0.5,
+        "stripe_end_y_um": 155.2,
+        "pin_near_edge_y_um": 160.0,
+        "gap_um": 4.8,
+        "vias_on_stripe": {
+          "via1_2_500_440_1_1_410_410": 20
+        }
+      },
+      "VSS": {
+        "stripe_layer": "Metal2",
+        "stripe_width_um": 0.5,
+        "stripe_end_y_um": 158.98,
+        "pin_near_edge_y_um": 160.0,
+        "gap_um": 1.02,
+        "vias_on_stripe": {
+          "via1_2_500_440_1_1_410_410": 21
+        }
+      }
+    },
+    "m2-pinlayer-r90": {
+      "VDD": {
+        "stripe_layer": "Metal2",
+        "stripe_width_um": 0.5,
+        "stripe_end_y_um": 159.55,
+        "pin_near_edge_y_um": 160.0,
+        "gap_um": 0.45,
+        "vias_on_stripe": {
+          "via6_7_1570_2200_1_1_1960_1960": 2,
+          "via5_6_1080_2200_2_1_840_840": 2,
+          "via4_5_530_2200_5_1_410_410": 2,
+          "via3_4_530_2200_5_1_410_410": 2,
+          "via2_3_500_2200_5_1_410_410": 2
+        }
+      },
+      "VSS": {
+        "stripe_layer": "Metal2",
+        "stripe_width_um": 0.5,
+        "stripe_end_y_um": 159.55,
+        "pin_near_edge_y_um": 160.0,
+        "gap_um": 0.45,
+        "vias_on_stripe": {
+          "via6_7_1570_2200_1_1_1960_1960": 2,
+          "via5_6_1080_2200_2_1_840_840": 2,
+          "via4_5_530_2200_5_1_410_410": 2,
+          "via3_4_530_2200_5_1_410_410": 2,
+          "via2_3_500_2200_5_1_410_410": 2
+        }
+      }
+    }
+  },
+  "control_patch_boxes_um": [
+    [
+      642.185,
+      159.55,
+      642.685,
+      160.0
+    ],
+    [
+      641.185,
+      159.55,
+      641.685,
+      160.0
+    ]
+  ],
+  "failures": []
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "klt.place_and_route.request/1",
+  "engine": "openroad",
+  "netlist": "../synth/.klt/synthesize/power-smoke/power_smoke_synth.v",
+  "hdl_toplevel": "power_smoke",
+  "pdk": {
+    "cell_library": "sg13g2_stdcell"
+  },
+  "floorplan": {
+    "method": "explicit",
+    "die_area_um": [
+      0,
+      0,
+      700,
+      800
+    ],
+    "core_area_um": [
+      4.8,
+      7.56,
+      695.04,
+      793.8
+    ],
+    "site": "CoreSite"
+  },
+  "io": {
+    "layer_h": "Metal3",
+    "layer_v": "Metal2"
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 20.0
+  },
+  "seed": 1,
+  "target_stage": "route",
+  "macros": [
+    {
+      "instance": "u_sram",
+      "cell": "macro",
+      "lef": "../inputs/macro.lef",
+      "gds": "../inputs/macro_lef_frame.gds",
+      "x_um": 200,
+      "y_um": 20,
+      "orientation": "R0",
+      "halo": {
+        "left": 2.0,
+        "bottom": 1.0,
+        "right": 2.0,
+        "top": 2.0
+      }
+    }
+  ],
+  "power": {
+    "power_net": "VDD",
+    "ground_net": "VSS",
+    "straps": [
+      {
+        "layer": "Metal1",
+        "width_um": 0.44,
+        "pitch_um": 7.56,
+        "offset_um": 0.0,
+        "followpins": true
+      },
+      {
+        "layer": "Metal5",
+        "width_um": 2.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0
+      },
+      {
+        "layer": "TopMetal1",
+        "width_um": 2.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0
+      },
+      {
+        "layer": "TopMetal2",
+        "width_um": 2.2,
+        "pitch_um": 75.6,
+        "offset_um": 13.6,
+        "spacing_um": 4.0
+      }
+    ]
+  }
+}

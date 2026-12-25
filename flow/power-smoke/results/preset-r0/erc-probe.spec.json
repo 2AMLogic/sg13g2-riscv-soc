@@ -1,0 +1,150 @@
+{
+  "stackup": [
+    {
+      "name": "gatpoly",
+      "layer": "5/0",
+      "role": "gate",
+      "active_layer": "1/0",
+      "label_layer": "5/1"
+    },
+    {
+      "name": "metal1",
+      "layer": "8/0",
+      "label_layer": "8/25"
+    },
+    {
+      "name": "metal2",
+      "layer": "10/0",
+      "label_layer": "10/25"
+    },
+    {
+      "name": "metal3",
+      "layer": "30/0",
+      "label_layer": "30/25"
+    },
+    {
+      "name": "metal4",
+      "layer": "50/0",
+      "label_layer": "50/25"
+    },
+    {
+      "name": "metal5",
+      "layer": "67/0",
+      "label_layer": "67/25"
+    },
+    {
+      "name": "topmetal1",
+      "layer": "126/0",
+      "label_layer": "126/25"
+    },
+    {
+      "name": "topmetal2",
+      "layer": "134/0",
+      "label_layer": "134/25"
+    }
+  ],
+  "vias": [
+    {
+      "name": "cont",
+      "layer": "6/0",
+      "between": [
+        "gatpoly",
+        "metal1"
+      ]
+    },
+    {
+      "name": "via1",
+      "layer": "19/0",
+      "between": [
+        "metal1",
+        "metal2"
+      ]
+    },
+    {
+      "name": "via2",
+      "layer": "29/0",
+      "between": [
+        "metal2",
+        "metal3"
+      ]
+    },
+    {
+      "name": "via3",
+      "layer": "49/0",
+      "between": [
+        "metal3",
+        "metal4"
+      ]
+    },
+    {
+      "name": "via4",
+      "layer": "66/0",
+      "between": [
+        "metal4",
+        "metal5"
+      ]
+    },
+    {
+      "name": "topvia1",
+      "layer": "125/0",
+      "between": [
+        "metal5",
+        "topmetal1"
+      ]
+    },
+    {
+      "name": "topvia2",
+      "layer": "133/0",
+      "between": [
+        "topmetal1",
+        "topmetal2"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "VDD",
+      "kind": "supply",
+      "expected_conductor_boxes": {
+        "metal2": [
+          [
+            200.0,
+            33.71,
+            200.5,
+            34.21
+          ]
+        ],
+        "metal5": [
+          [
+            617.08,
+            320.0,
+            617.88,
+            330.0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "VSS",
+      "kind": "supply",
+      "expected_conductor_boxes": {
+        "metal2": [
+          [
+            200.0,
+            34.71,
+            200.5,
+            35.21
+          ]
+        ],
+        "metal5": [
+          [
+            615.68,
+            320.0,
+            616.48,
+            330.0
+          ]
+        ]
+      }
+    }
+  ]
+}

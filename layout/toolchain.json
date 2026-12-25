@@ -49,12 +49,26 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "Issue #29 (first real pin, replacing the placeholder above): klt_install is",
+    "klayout-tools af426809 (tag v0.10.9). The results under",
+    "flow/power-smoke/results/ were produced with it (synthesize,",
+    "place-and-route, erc), with the klayout wheel 0.30.14 forced by",
+    "flow/power-smoke/pins.json. `klt drc` is listed because layout/ will need",
+    "it; nothing in this repository has graded a layout with it yet. The fleet",
+    "klt at the time (9ff9a576, 0.10.12.dev16) was not chosen: its macro pin-gap",
+    "probe aborts the floorplan stage for the pinned SRAM macro",
+    "(2AMLogic/klayout-tools#11124). No layout/ runner exists yet to check this",
+    "file; flow/power-smoke/run.py checks its own copy of the pin in pins.json."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@942cc2b43dd75289c63ba651ad06ab2d9f22eae0",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "erc",
+    "place-and-route",
+    "synthesize"
   ],
-  "klt_last_verified_commit": "942cc2b43dd75289c63ba651ad06ab2d9f22eae0",
+  "klt_last_verified_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
   "klayout_package_min": "klayout>=0.30"
 }

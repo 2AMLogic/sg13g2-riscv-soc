@@ -1,0 +1,12 @@
+{
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": ["../../rtl/power_smoke.v"],
+  "hdl_toplevel": "power_smoke",
+  "pdk": {"cell_library": "sg13g2_stdcell"},
+  "macros": [
+    {"cell": "macro", "verilog_blackbox": "../../rtl/macro_blackbox.v", "lef": "../inputs/macro.lef"}
+  ],
+  "constraints": {"clock_period_ns": 20.0},
+  "run_id": "power-smoke"
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "request.macros[].halo for instance 'u_sram' needs a request.power strap *above* the macro's own P/G layer 'Metal2' to connect up to, but request.power.straps declares Metal1, TopMetal1, TopMetal2 (layers are ordered by their trailing number)"
+  }
+}
