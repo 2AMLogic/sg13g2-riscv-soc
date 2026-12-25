@@ -10,6 +10,13 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #32**: ci: run the area and footprint test suites and wire the npm check scripts
+- **PR #31**: flow: prove whether a P&R power grid reaches one SRAM macro's supply pins
+- **Issue #28** (closed): Run the area and firmware-footprint test suites in CI and wire the npm check scripts to them
+- **Issue #29** (closed): Prove a place-and-route power grid that reaches one SRAM macro's supply pins on SG13G2
+
 ### 2026-12-22
 
 - **PR #20**: feat: add rerunnable area-budget study for SRAM banks and core area
