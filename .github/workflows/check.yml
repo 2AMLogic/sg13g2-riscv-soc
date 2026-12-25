@@ -1,0 +1,37 @@
+name: check
+
+# Runs scripts/check-ci.sh, the same script `npm run check:ci` and `npm test`
+# run: the reuse check, both harness test suites, the area record check and
+# ruff. Nothing here synthesizes, uses a PDK or fetches design sources.
+#
+# The footprint end-to-end tests run with Ubuntu's RISC-V GCC (13.2.0). One
+# test stays skipped: test_latest_record_is_reproduced, because the committed
+# footprint record was made with another compiler. CI therefore does NOT check
+# that the record reproduces.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Pinned, not ubuntu-latest: the compiler version below belongs to 24.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned RISC-V GCC and ruff
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-riscv64-unknown-elf=13.2.0-11ubuntu1+12 \
+            binutils-riscv64-unknown-elf
+          riscv64-unknown-elf-gcc --version
+          pipx install ruff==0.17.1
+      - name: scripts/check-ci.sh
+        run: bash scripts/check-ci.sh
