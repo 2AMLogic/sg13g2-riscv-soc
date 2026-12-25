@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T11:07:44Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T06:30:43Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,12 +26,14 @@ _None._
 
 - **#2**: Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan
 - **#3**: Pin SoC RTL and cocotb firmware boot suite from sky130-riscv-soc and wire sg13g2-sram macro wrapper *(held)*
+- **#29**: Prove a place-and-route power grid that reaches one SRAM macro's supply pins on SG13G2
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#28**: Run the area and firmware-footprint test suites in CI and wire the npm check scripts to them
+- **#29**: Prove a place-and-route power grid that reaches one SRAM macro's supply pins on SG13G2
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -62,6 +64,8 @@ _None._
 Issues carrying `loom:curated`.
 
 - **#2**: Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan *(curated)*
+- **#28**: Run the area and firmware-footprint test suites in CI and wire the npm check scripts to them *(curated)*
+- **#29**: Prove a place-and-route power grid that reaches one SRAM macro's supply pins on SG13G2 *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -78,13 +82,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Important | 3 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
+| Curated | 3 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
