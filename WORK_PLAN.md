@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T12:00:55Z (snapshot; compare against live labels)_
+_Generated: 2026-12-26T18:25:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -24,7 +24,6 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#2**: Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan
 - **#3**: Pin SoC RTL and cocotb firmware boot suite from sky130-riscv-soc and wire sg13g2-sram macro wrapper *(held)*
 
 ## Ready
@@ -43,7 +42,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#2**: Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan
+_None._
 
 ## PRs Awaiting Review
 
@@ -61,7 +60,7 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#2**: Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
@@ -78,13 +77,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
+| Curated | 0 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
