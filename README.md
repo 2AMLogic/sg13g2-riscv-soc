@@ -30,8 +30,9 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Specification phase.** The draft specification and reuse boundary have landed.
+The [single-SRAM power-grid smoke test](flow/power-smoke/README.md) measured
+connectivity on a test design. The SoC itself has no post-layout results.
 
 **Not being built yet:**
 - **On-die PLL clock generator, POR/brownout analog supervisor, and full bond-pad ring.** System clock and reset inputs arrive at the core macro boundary, pairing at chip level with [`sg13g2-pll`](https://github.com/2AMLogic/sg13g2-pll), [`sg13g2-temp-por`](https://github.com/2AMLogic/sg13g2-temp-por), and [`sg13g2-io-ring`](https://github.com/2AMLogic/sg13g2-io-ring).
@@ -59,8 +60,9 @@ using IHP SG13G2, not just this repo.
 | Peripherals & external bus | UART, 16-bit GPIO, SPI master, 64-bit timer, boot-ROM / external memory interface | JTAG debug TAP |
 | Placed-and-routed SoC core area (including SRAM macros & halo/PDN) | `<= 1.20 mm²` | `<= 0.75 mm²` |
 
-Issue #2 takes this target spec through review. The draft is
-[`spec/soc.md`](spec/soc.md) (`Status: proposed`); the reuse boundary that
+[PR #9](https://github.com/2AMLogic/sg13g2-riscv-soc/pull/9) closed issue #2
+by merging the draft.
+The [specification](spec/soc.md) is proposed and awaits ratification. The reuse boundary that
 keeps the RTL and firmware single-sourced is [`REUSE.md`](REUSE.md). A
 separate EE reviewer and a separate market reviewer, neither the author of
 the PR or of the design, read centrally pinned instructions and record their
@@ -78,7 +80,7 @@ measurements/  silicon characterization (empty until tape-out)
 reports/       generated per-PDK results + cross-node scoring
 retarget/      per-PDK flow config, pins, retarget.py
 rtl/           Verilog sources
-spec/          ratified spec + decision records
+spec/          proposed SoC specification and decision records
 verification/  cocotb testbenches
 WORK_LOG.md    merged pull requests and closed issues
 WORK_PLAN.md   snapshot of GitHub backlog labels
