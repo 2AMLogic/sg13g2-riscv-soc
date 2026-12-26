@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-25
 
+- **PR #9**: docs: propose SG13G2 SoC spec, SRAM porting record and reuse boundary
+- **Issue #2** (closed): Draft SG13G2 RV32IMC SoC specification, memory map, and sg13g2-sram macro-integration porting plan
 - **PR #32**: ci: run the area and footprint test suites and wire the npm check scripts
 - **PR #31**: flow: prove whether a P&R power grid reaches one SRAM macro's supply pins
 - **Issue #28** (closed): Run the area and firmware-footprint test suites in CI and wire the npm check scripts to them
