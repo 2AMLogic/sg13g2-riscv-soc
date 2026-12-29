@@ -139,7 +139,7 @@ A synthesized ROM is logic, and its cell area follows its content. The SoC was m
 | undriven_net | `cve2_load_store_unit.rdata_h_ext[16]` | The sign extension of a half-word load. No cell reads `rdata_h_ext` in this core, and its sign bit is left without a driver. | read only by `rdata_h_ext[31:17]`, which nothing reads | banner, boot, dense |
 | undriven_net | `cve2_prefetch_buffer.instr_addr[1:0]` | The instruction address is aligned to a word before it is used; bits [1:0] are read only by `stored_addr_d`, which nothing reads. | read only by `stored_addr_d[1:0]`, which nothing reads | banner, boot, dense |
 
-The seven undriven nets are dead logic the synthesizer left in place. The open pin is not: the netlist is an area figure here, and nothing simulates or places it. The mapping #5 does must tie `RESET_B` inactive or use a clock-gating cell.
+The listed undriven nets are dead logic left by synthesis.
 
 - **SRAM wrapper, stand-in: 1,954.11 µm² per four-bank wrapper.** The origin's own wrapper in its macro build, mapped the same way: four bank selects, the output mux and the registered bank select. This port's wrapper is not written yet and will differ (byte mask, polarity); its glue is left out of the total above.
 - With two such wrappers added (361,514.36 µm² of logic), the eight-bank core is 3.206 mm².

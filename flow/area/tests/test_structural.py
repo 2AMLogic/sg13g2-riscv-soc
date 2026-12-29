@@ -300,6 +300,21 @@ class DeadReadsTest(unittest.TestCase):
         )
         self.assertEqual((ok, evidence), (False, "read through an assign"))
 
+    def test_an_assign_with_unequal_widths_is_taken_whole(self):
+        ok, evidence = dead(
+            """(o);
+  output o;
+  wire [1:0] w;
+  wire [3:0] extended;
+  wire unused_w_0;
+  assign extended = w;
+  assign o = extended[0];
+  assign unused_w_0 = w[0];""",
+            "w",
+            [0],
+        )
+        self.assertEqual((ok, evidence), (False, "read through an assign"))
+
     def test_an_escaped_identifier_is_one_name(self):
         head = """(a);
   input a;
@@ -405,6 +420,39 @@ class VerdictTest(unittest.TestCase):
                 verdict = judge(report([], **{key: 1}))
                 self.assertEqual(verdict["rejected"], [f"{key} 1"])
                 self.assertFalse(verdict["ok"])
+
+    def test_missing_or_invalid_structural_counts_fail(self):
+        for key in ("comb_loops", "multi_driven", "unexpected_latches"):
+            with self.subTest(key=key):
+                block = report()
+                del block[key]
+                verdict = judge(block)
+                self.assertFalse(verdict["ok"])
+                self.assertIn(f"{key} is missing", verdict["detail"])
+                verdict = judge(report(**{key: None}))
+                self.assertFalse(verdict["ok"])
+                self.assertIn(key, verdict["detail"])
+
+    def test_missing_or_invalid_critical_flag_fails(self):
+        block = report()
+        del block["has_critical"]
+        for response in (block, report(has_critical="false")):
+            with self.subTest(flag=response.get("has_critical")):
+                verdict = judge(response)
+                self.assertFalse(verdict["ok"])
+                self.assertIn("has_critical", verdict["detail"])
+
+    def test_unexplained_critical_flag_fails(self):
+        verdict = judge(report([], has_critical=True))
+        self.assertFalse(verdict["ok"])
+        self.assertIn("has_critical", verdict["detail"])
+
+    def test_unknown_structural_category_is_reported_even_with_accepted_findings(self):
+        for findings in ([], THE_EIGHT):
+            with self.subTest(accepted=len(findings)):
+                verdict = judge(report(findings, has_critical=True, tristate_conflicts=3))
+                self.assertFalse(verdict["ok"])
+                self.assertIn("tristate_conflicts", verdict["detail"])
 
     def test_counts_that_disagree_with_the_list_fail(self):
         for block in (

@@ -84,7 +84,9 @@ until every file has verified.
    for a latch, a loop or a multiply-driven net. Every run must have no
    loop, multiply-driven net or unexpected latch, no cell the scan could not
    check other than the declared black boxes, and no finding outside
-   `structural.ACCEPTED`. That table names each accepted finding by kind,
+   `structural.ACCEPTED`. A missing structural counter fails the run. When
+   `has_critical` is set, the report must name the findings and use fields the
+   harness recognizes. The table names each accepted finding by kind,
    module, net or pin and bits, with the reason it is benign, and a finding
    passes only while the netlist still shows the reason: the undriven bits
    must be read by nothing but `assign`s whose targets nothing read
@@ -118,8 +120,8 @@ make -C flow/area check     # re-run the floorplan checks on the latest record; 
 checkout: it fetches, checks and measures. A second `record` or `verify`
 reproduces the same figures on the same tools. The structural report needs
 `klt` `0.10.15.dev766+gf8010b904faa` or a later build, the first that names
-the open inputs of the written netlist; an earlier build reports none of
-them and passes the eight findings unexamined. `measure` and `record` exit 1
+the open inputs of the written netlist. Earlier builds lack the required
+open-input and undriven-net counts. `measure` and `record` exit 1
 when a check fails; `record` then writes nothing. `check` exits 1 when a
 committed floorplan fails a check or an overlapping one is not rejected.
 

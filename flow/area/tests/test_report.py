@@ -128,9 +128,11 @@ class RenderTest(unittest.TestCase):
             "`cve2_if_stage.fetch_addr_n[0]`",
             "read only by `unused_fetch_addr_n0`, which nothing reads",
             "| every image |",
-            "The seven undriven nets are dead logic",
+            "The listed undriven nets are dead logic",
         ):
             self.assertIn(needle, section)
+        doc["synthesis"]["runs"]["soc_banner"]["structural_verdict"]["accepted"].pop()
+        self.assertNotIn("undriven nets are dead logic", report.render(doc))
         self.assertNotIn("### Open inputs", report.render(sample_doc()))
 
     def test_verify_detects_each_changed_headline_value(self):

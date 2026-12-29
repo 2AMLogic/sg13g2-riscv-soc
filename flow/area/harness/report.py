@@ -516,13 +516,9 @@ def _open_inputs(runs):
             "---|---|---|---|---",
         )
     )
-    out += [
-        "",
-        "The seven undriven nets are dead logic the synthesizer left in place. The open pin is not: the netlist is an "
-        "area figure here, and nothing simulates or places it. The mapping #5 does must tie `RESET_B` inactive or "
-        "use a clock-gating cell.",
-        "",
-    ]
+    if any(kind == structural.NET for kind, *_ in findings):
+        out += ["", "The listed undriven nets are dead logic left by synthesis."]
+    out.append("")
     return out
 
 

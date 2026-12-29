@@ -4,9 +4,9 @@
 cell or an `assign` reads and nothing drives -- and sets `has_critical` for any of them, as for a latch, a loop or a
 multiply-driven net. To the study each finding is a defect until shown otherwise: a run passes only when its report has
 no loop, multiply-driven net or unexpected latch, every finding is one of `ACCEPTED` below, matched on its kind, module,
-net or pin and bits, and the netlist still carries the evidence. An undriven net passes only while its bits reach
-no cell
-and no module port (`dead_reads`); the open pin only while it is the one the study's own latch map leaves unconnected.
+net or pin and bits, and the netlist still carries the evidence. A set `has_critical` must be explained by findings in
+the report. An undriven net passes only while its bits reach no cell and no module port (`dead_reads`). The open pin
+passes only while it is the one the study's own latch map leaves unconnected.
 """
 
 import re
@@ -17,6 +17,16 @@ from .netlist import IDENT, INSTANCE, _name, base_name
 PIN = "open_input_pin"
 NET = "undriven_net"
 COUNTED = ("comb_loops", "multi_driven", "unexpected_latches")
+_OPEN_INPUT_COUNTS = ((PIN, "open_input_pins"), (NET, "undriven_nets"))
+_KNOWN_FIELDS = {
+    *COUNTED,
+    *(key for _, key in _OPEN_INPUT_COUNTS),
+    "latches",
+    "expected_latches",
+    "has_critical",
+    "open_inputs",
+    "unchecked_cells",
+}
 
 
 @dataclass(frozen=True)
@@ -233,7 +243,11 @@ def _reads(text, name):
                 sinks |= _coarse(what.group("names"), widths)
         elif kind == "assign":
             lhs, rhs = what.split("=", 1)
-            assigns.append((_evaluate(lhs, widths), _evaluate(rhs, widths), _coarse(lhs, widths), _coarse(rhs, widths)))
+            lhs_bits, rhs_bits = _evaluate(lhs, widths), _evaluate(rhs, widths)
+            # Pair width-matched Yosys assigns bit by bit. Propagate liveness for whole wires when sizing is needed.
+            if lhs_bits is not None and rhs_bits is not None and len(lhs_bits) != len(rhs_bits):
+                lhs_bits = rhs_bits = None
+            assigns.append((lhs_bits, rhs_bits, _coarse(lhs, widths), _coarse(rhs, widths)))
         else:
             for expression in [what] if kind == "ansi" else _CONNECTION.findall(what):
                 bits = _evaluate(expression, widths)
@@ -244,7 +258,7 @@ def _reads(text, name):
         changed = False
         for lhs, rhs, lhs_wires, rhs_wires in assigns:
             if lhs is not None and rhs is not None:
-                for target, source in zip(lhs, rhs, strict=False):
+                for target, source in zip(lhs, rhs, strict=True):
                     if target in live and source is not None and source not in live:
                         live.add(source)
                         changed = True
@@ -278,7 +292,9 @@ def dead_reads(text, module, net, bits):
         return False, f"module {module} is not in the netlist"
     readers = {}
     for lhs, rhs, _, _ in scan.assigns:
-        for target, source in zip(lhs or [], rhs or [], strict=False):
+        if lhs is None or rhs is None:
+            continue
+        for target, source in zip(lhs, rhs, strict=True):
             if source and source[0] == net and source[1] in bits and target:
                 readers.setdefault(target[0], set()).add(target[1])
     if any((net, b) in scan.sinks for b in bits):
@@ -293,8 +309,7 @@ def dead_reads(text, module, net, bits):
 
 
 def untied_pins(declared, latch):
-    """The pins of the latch cell the map names that the map leaves unconnected: those it does not wire. None
-    when the Liberty does not describe the cell."""
+    """The latch cell pins left unconnected by the map, or an empty list for a cell absent from Liberty."""
     return sorted(set(declared.pins if declared else ()) - {latch["enable"], latch["data"], latch["q"]})
 
 
@@ -323,9 +338,28 @@ def verdict(structural, netlist_text, *, latch, declared, unchecked, accepted):
     latch map entry and the Liberty's description of its cell, `unchecked` the cell types the study declares as
     black boxes (the only ones the scan may leave unchecked) and `accepted` the findings this run may carry.
     """
-    rejected = [f"{k} {structural[k]}" for k in COUNTED if structural.get(k)]
+    rejected = []
+    for key in COUNTED:
+        if key not in structural:
+            rejected.append(f"{key} is missing")
+            continue
+        count = structural[key]
+        if type(count) is not int or count < 0:
+            rejected.append(f"{key} must be a nonnegative integer, got {count!r}")
+        elif count:
+            rejected.append(f"{key} {count}")
     findings = list(structural.get("open_inputs") or [])
-    for kind, key in ((PIN, "open_input_pins"), (NET, "undriven_nets")):
+    critical = structural.get("has_critical")
+    if not isinstance(critical, bool):
+        rejected.append("has_critical must be a boolean")
+    elif critical:
+        # An aggregate flag cannot tell us if a new field is critical even when known findings explain the flag.
+        unknown = sorted(structural.keys() - _KNOWN_FIELDS)
+        if unknown:
+            rejected.append(f"has_critical with unrecognized structural fields: {', '.join(unknown)}")
+        elif not findings and not rejected:
+            rejected.append("has_critical is true but the report names no critical findings")
+    for kind, key in _OPEN_INPUT_COUNTS:
         listed = sum(f["kind"] == kind for f in findings)
         if structural.get(key) != listed:
             rejected.append(f"{key} is {structural.get(key)} but the list names {listed}")
