@@ -1,0 +1,339 @@
+"""Buffer the reset synchronizer's output net of the synthesis netlist, and check what that changed.
+
+OpenROAD's `repair_design -pre_placement` runs on that one net; every other net is `dont_touch`. It runs here
+and not through `klt synthesize`'s `preplacement_repair`, which cannot read the `#(...)` overrides on the SRAM
+black boxes (2AMLogic/klayout-tools#11877).
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+
+TOP = "soc_top"
+MEMORY = "soc_sram_i"
+SYNC = "u_rst_sync/"
+BUFFER = re.compile(r"sg13g2_buf_\d+$")
+
+
+class RepairError(Exception):
+    pass
+
+
+def black_box_ports(blackbox, address_width, cell=MEMORY):
+    """`(name, direction, width or None)` of the black box's ports, with `AW` at `address_width`."""
+    out = []
+    for direction, span, name in re.findall(r"^\s*(input|output)\s+wire\s+(?:\[([^\]]+)\]\s+)?(\w+)", blackbox, re.M):
+        if not span:
+            width = None
+        elif span == "AW-1:0":
+            width = address_width
+        else:
+            high, low = span.split(":")
+            width = int(high) - int(low) + 1
+        out.append((name, direction, width))
+    return out
+
+
+def stub_lef(ports, cell=MEMORY):
+    """A pin-only LEF for the black box, so OpenROAD keeps its connections. The outline means nothing."""
+    out = ["VERSION 5.8 ;", 'BUSBITCHARS "[]" ;', 'DIVIDERCHAR "/" ;', f"MACRO {cell}", "  CLASS BLOCK ;"]
+    out.append("  SIZE 100 BY 100 ;")
+    for name, direction, width in ports:
+        for pin in [name] if width is None else [f"{name}[{i}]" for i in range(width)]:
+            out += [f"  PIN {pin}", f"    DIRECTION {direction.upper()} ;", f"  END {pin}"]
+    return "\n".join(out + [f"END {cell}", "END LIBRARY", ""])
+
+
+def black_box_at(blackbox, parameters):
+    """The black box with its parameter defaults set to `parameters`, for netlists that carry no `#(...)`."""
+    for name, value in parameters.items():
+        blackbox, count = re.subn(rf"(\bparameter\s+{name}\s*=\s*)[^,\n)]+", rf"\g<1>{value}", blackbox)
+        if count != 1:
+            raise RepairError(f"the black box has no single parameter {name}")
+    return blackbox
+
+
+class Netlist:
+    """A flat module of Yosys's `write_json`, indexed by the bit each pin is on."""
+
+    def __init__(self, document, top=TOP):
+        module = document["modules"][top]
+        self.cells = module["cells"]
+        self.ports = {name: (p["direction"], p["bits"]) for name, p in module["ports"].items()}
+        self.driver = {}
+        for name, (direction, bits) in self.ports.items():
+            if direction != "output":
+                for i, bit in enumerate(bits):
+                    self._drive(bit, ("port", name, i))
+        for name, cell in self.cells.items():
+            if set(cell["connections"]) - set(cell.get("port_directions", {})):
+                raise RepairError(f"pin directions of {name} ({cell['type']}) are unknown")
+            for pin, bits in cell["connections"].items():
+                if cell["port_directions"][pin] != "input":
+                    for i, bit in enumerate(bits):
+                        self._drive(bit, ("cell", name, pin, i))
+
+    def _drive(self, bit, source):
+        if isinstance(bit, int):
+            if bit in self.driver:
+                raise RepairError(f"two drivers on one net: {self.driver[bit]} and {source}")
+            self.driver[bit] = source
+
+    def loads(self):
+        """`(load, bit)` of every cell input pin bit and every top output bit."""
+        for name, cell in self.cells.items():
+            for pin, bits in cell["connections"].items():
+                if cell["port_directions"][pin] == "input":
+                    for i, bit in enumerate(bits):
+                        yield ("cell", name, pin, i), bit
+        for name, (direction, bits) in self.ports.items():
+            if direction == "output":
+                for i, bit in enumerate(bits):
+                    yield ("port", name, i), bit
+
+    def source(self, bit, through=frozenset()):
+        """What drives `bit`, looking back through the buffers named in `through`."""
+        seen = set()
+        while isinstance(bit, int):
+            found = self.driver.get(bit)
+            if found is None:
+                return ("undriven",)
+            if found[0] != "cell" or found[1] not in through:
+                return found
+            if found[1] in seen:
+                raise RepairError(f"a loop of added buffers at {found[1]}")
+            seen.add(found[1])
+            bit = self.cells[found[1]]["connections"]["A"][0]
+        return ("constant", bit)
+
+
+def compare_connectivity(before, after):
+    """Is `after` exactly `before` plus buffers? Every difference, as text; empty when there is none.
+
+    Every instance of `before` must be in `after` with the same type, every added instance must be a library
+    buffer, and every load must have the same driver once the added buffers are looked through.
+    """
+    problems = []
+    added = frozenset(after.cells) - frozenset(before.cells)
+    problems += [f"instance removed: {n}" for n in sorted(set(before.cells) - set(after.cells))]
+    for name in sorted(set(before.cells) & set(after.cells)):
+        if before.cells[name]["type"] != after.cells[name]["type"]:
+            problems.append(f"cell changed: {name}")
+    for name in sorted(added):
+        cell = after.cells[name]
+        if not BUFFER.match(cell["type"]) or set(cell["connections"]) != {"A", "X"}:
+            problems.append(f"added instance is not a buffer: {name} ({cell['type']})")
+    if {n: (d, len(b)) for n, (d, b) in before.ports.items()} != {n: (d, len(b)) for n, (d, b) in after.ports.items()}:
+        problems.append("top ports differ")
+    if problems:
+        return problems
+    old = {load: before.source(bit) for load, bit in before.loads()}
+    kept = [(load, bit) for load, bit in after.loads() if not (load[0] == "cell" and load[1] in added)]
+    new = {load: after.source(bit, added) for load, bit in kept}
+    for load in sorted(set(old) | set(new), key=str):
+        if old.get(load) != new.get(load):
+            problems.append(f"{load}: driven by {old.get(load)}, now {new.get(load)}")
+    return problems
+
+
+def reset_network(netlist):
+    """The synchronizer's output net and the buffers on it: driver pins with their loads, and the sinks."""
+    loads = {}
+    for load, bit in netlist.loads():
+        loads.setdefault(bit, []).append(load)
+    roots = [
+        (bit, source)
+        for bit, source in netlist.driver.items()
+        if source[0] == "cell" and source[1].startswith(SYNC) and len(loads.get(bit, [])) > 0
+    ]
+    # The first synchronizer flop only feeds the second; the second drives the reset.
+    roots = [(bit, s) for bit, s in roots if not all(n[0] == "cell" and n[1].startswith(SYNC) for n in loads[bit])]
+    if len(roots) != 1:
+        raise RepairError(f"expected one reset net out of {SYNC}, found {[s for _, s in roots]}")
+    drivers, sinks, todo = [], [], [roots[0]]
+    while todo:
+        bit, source = todo.pop()
+        found = loads.get(bit, [])
+        drivers.append({"instance": source[1], "pin": source[2], "fanout": len(found)})
+        for load in found:
+            cell = netlist.cells.get(load[1]) if load[0] == "cell" else None
+            if cell and BUFFER.match(cell["type"]):
+                todo.append((cell["connections"]["X"][0], ("cell", load[1], "X", 0)))
+            else:
+                sinks.append(load)
+    return drivers, sinks
+
+
+def sta_pin(instance, pin):
+    """OpenSTA's name of a pin of a flat netlist: a `/` inside the instance name is escaped."""
+    return instance.replace("/", "\\/") + "/" + pin
+
+
+def parse_violations(report):
+    """The rows of `report_check_types -violators -no_line_splits` under each `max ...` heading."""
+    kind, out = None, []
+    for line in report.splitlines():
+        heading = re.match(r"max (slew|capacitance|fanout)\s*$", line.strip())
+        if heading:
+            kind = "max_transition" if heading.group(1) == "slew" else f"max_{heading.group(1)}"
+        elif "(VIOLATED)" in line:
+            fields = line.split()
+            if kind is None or len(fields) != 5:
+                raise RepairError(f"cannot read electrical violation: {line}")
+            out.append({"check": kind, "pin": fields[0], "limit": float(fields[1]), "value": float(fields[2])})
+    return out
+
+
+def _run(command, cwd, env, timeout=3600):
+    done = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    return done.returncode, done.stdout, done.stderr
+
+
+def _tool(command, cwd, env):
+    code, out, err = _run(command, cwd, env)
+    if code:
+        raise RepairError(f"{command[0]} exited {code}: {(out + err).strip()[-2000:]}")
+    return out
+
+
+def _write(path, text):
+    with open(path, "w") as fh:
+        fh.write(text)
+
+
+def _read(path):
+    with open(path) as fh:
+        return fh.read()
+
+
+def _libraries(pdk_dir, corner):
+    cells = os.path.join(pdk_dir, "libs.ref", "sg13g2_stdcell")
+    return (
+        os.path.join(cells, "lib", f"sg13g2_stdcell_{corner}.lib"),
+        os.path.join(cells, "lef", "sg13g2_tech.lef"),
+        os.path.join(cells, "lef", "sg13g2_stdcell.lef"),
+    )
+
+
+def _openroad(run_dir, env, name, pdk_dir, corner, netlist, body):
+    liberty, tech, cells = _libraries(pdk_dir, corner)
+    script = [f"read_liberty {liberty}", f"read_lef {tech}", f"read_lef {cells}", "read_lef sram_stub.lef"]
+    script += [f"read_verilog {netlist}", f"link_design {TOP}", "create_clock -name clk_i -period 20 [get_ports clk_i]"]
+    _write(os.path.join(run_dir, name), "\n".join(script + body) + "\n")
+    return _tool(["openroad", "-no_init", "-exit", name], run_dir, env)
+
+
+def _netlist_json(run_dir, env, pdk_dir, netlist):
+    liberty = _libraries(pdk_dir, "typ_1p20V_25C")[0]
+    out = netlist.replace(".v", ".json")
+    script = f"read_liberty -lib {liberty}; read_verilog -lib blackbox.v; read_verilog {netlist}; "
+    script += f"hierarchy -top {TOP}; flatten; write_json {out}"
+    _tool(["yosys", "-q", "-p", script], run_dir, env)
+    with open(os.path.join(run_dir, out)) as fh:
+        return Netlist(json.load(fh))
+
+
+def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, env, strip):
+    """Write `buffered.v` in `run_dir` from the `synthesized` netlist; returns the two netlists and the facts.
+
+    `flat.v` is the synthesis netlist flattened by Yosys, without the `#(...)` overrides (`strip`).
+    """
+    shutil.copy(synthesized, os.path.join(run_dir, "synth.v"))
+    blackbox = black_box_at(_read(blackbox_path), parameters)
+    _write(os.path.join(run_dir, "blackbox.v"), blackbox)
+    _write(os.path.join(run_dir, "sram_stub.lef"), stub_lef(black_box_ports(blackbox, parameters["AW"])))
+    liberty = _libraries(pdk_dir, "typ_1p20V_25C")[0]
+    script = [f"read_liberty -lib {liberty}", "read_verilog -lib blackbox.v", "read_verilog synth.v"]
+    script += [f"hierarchy -top {TOP}", "flatten -noscopeinfo -separator /"]
+    script += ["write_verilog -noattr -simple-lhs flat.v"]
+    _write(os.path.join(run_dir, "flat.ys"), "\n".join(script) + "\n")
+    _tool(["yosys", "-q", "flat.ys"], run_dir, env)
+    text, removed = strip(_read(os.path.join(run_dir, "flat.v")))
+    _write(os.path.join(run_dir, "flat.v"), text)
+
+    before = _netlist_json(run_dir, env, pdk_dir, "flat.v")
+    drivers, sinks = reset_network(before)
+    if len(drivers) != 1:
+        raise RepairError("the synthesis netlist already has buffers on the reset net")
+    root = sta_pin(drivers[0]["instance"], drivers[0]["pin"])
+    repair = [f"set_dont_use {{{cell}}}" for cell in dont_use]
+    repair += [
+        f"set reset [get_full_name [[sta::find_pin {{{root}}}] net]]",
+        "foreach net [get_nets *] { if {[get_full_name $net] ne $reset} { set_dont_touch $net } }",
+        "repair_design -pre_placement",
+        "write_verilog buffered.v",
+    ]
+    buffered = os.path.join(run_dir, "buffered.v")
+    _openroad(run_dir, env, "repair.tcl", pdk_dir, "typ_1p20V_25C", "flat.v", repair)
+    first = _read(buffered)
+    _openroad(run_dir, env, "repair.tcl", pdk_dir, "typ_1p20V_25C", "flat.v", repair)
+    if _read(buffered) != first:
+        raise RepairError("two repair runs on one input gave different netlists")
+    after = _netlist_json(run_dir, env, pdk_dir, "buffered.v")
+    return before, after, {"overrides_removed": removed, "root_pin": f"{drivers[0]['instance']}/{drivers[0]['pin']}"}
+
+
+def equivalence(run_dir, pdk_dir, env, macros):
+    """`klt equiv` of `flat.v` against `buffered.v`, as the tool reports it: the whole design, then with the
+    memory instances cut out."""
+    liberty = _libraries(pdk_dir, "typ_1p20V_25C")[0]
+    side = {"top": TOP, "liberty": liberty, "blackbox_verilog": ["blackbox.v"]}
+    request = {
+        "schema": "klt.equiv.request/1",
+        "engine": "yosys-sequential",
+        "timeout_s": 600,
+        "gold": dict(side, sources=["flat.v"]),
+        "gate": dict(side, sources=["buffered.v"]),
+    }
+    out = []
+    for name, extra in (("whole design", {}), ("memory instances cut", {"opaque_cut": sorted(macros)})):
+        _write(os.path.join(run_dir, "equiv.json"), json.dumps(dict(request, **extra), indent=1))
+        _, stdout, stderr = _run(["klt", "equiv", "equiv.json", "--format", "json"], run_dir, env)
+        try:
+            # `klt` writes an error document to stderr, a verdict to stdout.
+            response = json.loads(stdout.strip() or stderr[stderr.find("{") :])
+        except ValueError:
+            raise RepairError(f"klt equiv gave no response: {stderr.strip()[-2000:]}") from None
+        error = response.get("error")
+        out.append(
+            {
+                "attempt": name,
+                "engine": "yosys-sequential",
+                "status": "error" if error else response["status"],
+                "messages": sorted(
+                    {error["message"]} if error else {d["message"] for d in response.get("diagnostics", [])}
+                ),
+            }
+        )
+    return out
+
+
+def corner_electrical(run_dir, env, pdk_dir, corner, drivers, sinks):
+    """Largest fan-out, slew and load on the reset network at `corner`, and its slew and capacitance violations."""
+    pins = [sta_pin(d["instance"], d["pin"]) for d in drivers]
+    body = ["report_check_types -max_slew -max_capacitance -violators -no_line_splits"]
+    body.append("foreach name {" + " ".join(f"{{{p}}}" for p in pins) + "} {")
+    body.append("  set pin [sta::find_pin $name]")
+    body.append('  puts "PIN $name [get_property $pin slew_max]"')
+    body.append("  report_net -digits 6 [get_full_name [$pin net]]")
+    body.append("}")
+    out = _openroad(run_dir, env, f"electrical_{corner}.tcl", pdk_dir, corner, "buffered.v", body)
+    found = re.findall(r"^PIN (\S+) (\S+)$.*?^\s*Pin capacitance: (?:[\d.]+-)?([\d.]+)", out, re.M | re.S)
+    if [name for name, _, _ in found] != pins:
+        raise RepairError(f"{corner}: not every reset driver was reported")
+    network = set(pins)
+    for load in sinks:
+        network.add(sta_pin(load[1], load[2]) if load[0] == "cell" else load[1])
+    violations = parse_violations(out.split("\nPIN ")[0])
+    on_reset = [v for v in violations if v["pin"].split("[")[0] in network or v["pin"] in network]
+    for violation in on_reset:
+        violation["pin"] = violation["pin"].replace("\\/", "/")
+    return {
+        "corner": corner,
+        "max_fanout": max(d["fanout"] for d in drivers),
+        "max_slew_ns": round(max(float(slew) for _, slew, _ in found), 5),
+        "max_capacitance_pf": round(max(float(cap) for _, _, cap in found), 5),
+        "violations": on_reset,
+    }

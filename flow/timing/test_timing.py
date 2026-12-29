@@ -2,6 +2,7 @@
 
 import unittest
 
+import reset_buffer
 import timing
 
 NETLIST = """module soc_top(clk_i);
@@ -152,6 +153,71 @@ class Summary(unittest.TestCase):
         other = dict(corner(), worst_setup_path={"startpoint": "z/Q", "endpoint": "z/D"})
         with self.assertRaises(timing.TimingError):
             timing.corner_summary(other, 8, [])
+
+
+def cell(kind, **pins):
+    directions = {pin: "output" if pin in ("Q", "X") else "input" for pin in pins}
+    return {"type": kind, "port_directions": directions, "connections": {p: [b] for p, b in pins.items()}}
+
+
+def design(cells):
+    ports = {"clk_i": {"direction": "input", "bits": [2]}, "q": {"direction": "output", "bits": [5]}}
+    return reset_buffer.Netlist({"modules": {"soc_top": {"ports": ports, "cells": cells}}})
+
+
+def unbuffered():
+    return {
+        "u_rst_sync/_0_": cell("sg13g2_dfrbpq_1", CLK=2, D="1", Q=3),
+        "u_rst_sync/_1_": cell("sg13g2_dfrbpq_1", CLK=2, D=3, Q=4),
+        "a": cell("sg13g2_dfrbpq_1", CLK=2, D=5, RESET_B=4, Q=5),
+        "b": cell("sg13g2_dfrbpq_1", CLK=2, D=5, RESET_B=4, Q=6),
+    }
+
+
+def buffered():
+    cells = unbuffered()
+    cells["gain1"] = cell("sg13g2_buf_8", A=4, X=7)
+    cells["gain2"] = cell("sg13g2_buf_2", A=7, X=8)
+    cells["a"]["connections"]["RESET_B"] = [7]
+    cells["b"]["connections"]["RESET_B"] = [8]
+    return cells
+
+
+class ResetBuffer(unittest.TestCase):
+    def test_buffers_alone_are_no_difference(self):
+        self.assertEqual(reset_buffer.compare_connectivity(design(unbuffered()), design(buffered())), [])
+
+    def test_a_moved_pin_an_inverter_and_a_lost_cell_are_differences(self):
+        moved, inverter, lost = buffered(), buffered(), buffered()
+        moved["b"]["connections"]["RESET_B"] = [3]
+        inverter["gain1"]["type"] = "sg13g2_inv_1"
+        del lost["b"]
+        for cells in (moved, inverter, lost):
+            self.assertTrue(reset_buffer.compare_connectivity(design(unbuffered()), design(cells)))
+
+    def test_the_reset_network_is_followed_through_its_buffers(self):
+        drivers, sinks = reset_buffer.reset_network(design(buffered()))
+        self.assertEqual([d["instance"] for d in drivers], ["u_rst_sync/_1_", "gain1", "gain2"])
+        self.assertEqual([d["fanout"] for d in drivers], [1, 2, 1])
+        self.assertEqual(sorted(s[1] for s in sinks), ["a", "b"])
+
+    def test_violations_are_read_under_their_heading(self):
+        report = "max slew\n\nPin Limit Slew Slack\n---\ngain1/X 2.5 3.0 -0.5 (VIOLATED)\n\n"
+        report += "max capacitance\n\nx/Q 0.3 0.4 -0.1 (VIOLATED)\n"
+        found = reset_buffer.parse_violations(report)
+        self.assertEqual(
+            [(v["check"], v["pin"]) for v in found], [("max_transition", "gain1/X"), ("max_capacitance", "x/Q")]
+        )
+
+    def test_the_stub_lef_has_every_pin_bit(self):
+        lef = reset_buffer.stub_lef(reset_buffer.black_box_ports(BLACKBOX, 2))
+        self.assertEqual(lef.count("DIRECTION"), 1 + 1 + 1 + 4 + 2 + 32 + 32 + 1 + 1 + 2 + 32)
+
+    def test_the_memory_parameters_are_read_and_set_on_the_black_box(self):
+        parameters = timing.memory_parameters(NETLIST)
+        self.assertEqual(parameters, {"AW": 2, "USE_PORT1": 0})
+        box = reset_buffer.black_box_at("#(\n    parameter AW = 11,\n    parameter USE_PORT1 = 1'b1\n)", parameters)
+        self.assertEqual(box, "#(\n    parameter AW = 2,\n    parameter USE_PORT1 = 0\n)")
 
 
 if __name__ == "__main__":

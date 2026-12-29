@@ -1,6 +1,6 @@
 # Pre-route timing estimate
 
-Times the area study's SoC netlist at 20 ns at `slow_1p08V_125C`, `typ_1p20V_25C` and
+Times the area study's SoC netlist, with its reset net buffered, at 20 ns at `slow_1p08V_125C`, `typ_1p20V_25C` and
 `fast_1p32V_m40C`, to show early whether the logic is near 50 MHz on SG13G2. It is **not signoff
 evidence**: nothing is placed or routed. Routed three-corner timing is #6.
 
@@ -22,10 +22,18 @@ make -C flow/timing check    # each record's README matches its timing.json; nee
 1. Runs `harness measure` of [`flow/area`](../area/README.md) and takes the `soc_boot` netlist (the
    origin's boot image). It does not start a second synthesis flow. A failed area check stops the run;
    the open inputs of the mapped netlist are accepted by name there, each with its evidence.
-2. Removes the `#(...)` override from the two `soc_sram_i` instances, which OpenSTA cannot read.
-3. Runs one `klt sta` request over the three corners: ideal clock on `clk_i`, no wire-load model, no
+2. `reset_buffer.py`: flattens that netlist with Yosys, removes the `#(...)` override from the two
+   `soc_sram_i` instances (OpenSTA cannot read it), and runs OpenROAD `repair_design -pre_placement` on the
+   reset synchronizer's output net only. `rtl/` is not touched. `klt synthesize`'s `preplacement_repair` is not
+   used: it fails on those overrides
+   ([klayout-tools#11877](https://github.com/2AMLogic/klayout-tools/issues/11877)).
+3. Checks the result: `klt equiv`, whose verdict the record quotes, and a structural comparison that the
+   buffered netlist is the unbuffered one plus buffers. Any difference stops the run.
+4. Measures the reset network's fan-out, slew, load and violations at each corner with OpenROAD.
+5. Runs one `klt sta` request over the three corners: ideal clock on `clk_i`, no wire-load model, no
    I/O delays, `soc_sram_i` an untimed black box.
-4. Counts the black box's pins from the netlist, reduces the response and writes the record. It stops
-   if a corner is unconstrained, a violator list is truncated or a failing group has no stage table.
+6. Counts the black box's pins, reduces the response and writes the record. It stops if a corner is
+   unconstrained, a violator list is truncated or a failing group has no stage table.
 
+The netlists and scripts of a run are under `flow/build/timing/buffer/`; a record keeps hashes and figures.
 The attribution rule is stated in each record.

@@ -1,7 +1,8 @@
 """Pre-route logic timing estimate of the area study's SoC netlist: `python3 timing.py {measure,record,check}`.
 
-The netlist is the area harness's own (`flow/area`, boot-ROM image `boot`). `klt sta` times it at three
-corners with an ideal clock, no wire-load model and no I/O delays. See README.md.
+The netlist is the area harness's own (`flow/area`, boot-ROM image `boot`) with the reset net buffered
+(`reset_buffer.py`). `klt sta` times it at three corners with an ideal clock, no wire-load model and no I/O
+delays. See README.md.
 """
 
 import argparse
@@ -14,12 +15,14 @@ import subprocess
 import sys
 import time
 
+import reset_buffer
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 AREA = os.path.join(REPO, "flow", "area")
 sys.path.insert(0, AREA)
 
-from harness import netlist  # noqa: E402
+from harness import liberty, netlist  # noqa: E402
 
 BUILD = os.path.join(REPO, "flow", "build", "timing")
 RECORDS = os.path.join(REPO, "verification", "records", "timing")
@@ -245,14 +248,121 @@ def trimmed(response):
     return kept
 
 
+def check_kinds(corner):
+    """Worst slack and violating endpoints of setup, hold, recovery and removal, each apart from the others."""
+    out = {}
+    for kind, side, asynchronous in (
+        ("setup", "setup", False),
+        ("hold", "hold", False),
+        ("recovery", "setup", True),
+        ("removal", "hold", True),
+    ):
+        rows = [g for g in corner["groups"] if g["side"] == side and (g["group"] == "asynchronous") == asynchronous]
+        out[kind] = (
+            min((g["slack_ns"] for g in rows), default=None),
+            sum(g["violating_endpoints"] for g in rows),
+        )
+    return out
+
+
+def render_reset(doc):
+    """The equivalence and reset-network sections of a record with a buffered reset net."""
+    r = doc["reset"]
+    cut = [a for a in r["equivalence"] if a["status"] == "equivalent"]
+    proven = bool(cut) and cut[0]["attempt"] == "whole design"
+    lines = [
+        "## Equivalence before and after buffering",
+        "",
+        "**Equivalence is " + ("proven" if proven else "not proven") + " by `klt equiv`.** Its verdicts, as reported:",
+        "",
+    ]
+    for a in r["equivalence"]:
+        lines.append(f"- {a['attempt']}, `{a['engine']}`: `{a['status']}`")
+        lines += [f"  - {message}" for message in a["messages"]]
+    c = r["connectivity"]
+    lines += [
+        "",
+        "Checked instead, structurally (`reset_buffer.compare_connectivity`), on Yosys's netlists of the two files:"
+        " every instance before buffering is present with the same cell, every added instance is a library buffer,"
+        " the top ports are the same, and every input pin and output port has the same driver once the added"
+        f" buffers are looked through. **{c['loads']} loads compared, {len(c['problems'])} differences**;"
+        f" {c['added']} added instances. This is not a logic proof: it rests on the buffers' Liberty function and"
+        " on Yosys reading both netlists. The flattening of the synthesis netlist is Yosys's and is not checked.",
+    ]
+    lines += [f"- {problem}" for problem in c["problems"]]
+    lines += [
+        "",
+        "## Reset network",
+        "",
+        f"The net driven by `{r['root_pin']}` and every buffer below it: {r['drivers']} driver pins,"
+        f" {r['sinks']} sinks. Before buffering that pin drove {r['fanout_before']} loads.",
+        "",
+        "| Corner | Largest fan-out | Largest slew (ns) | Largest load (pF) | `max_transition` violations |"
+        " `max_capacitance` violations |",
+        "|---|---|---|---|---|---|",
+    ]
+    for e in r["electrical"]:
+        counts = [sum(v["check"] == k for v in e["violations"]) for k in ("max_transition", "max_capacitance")]
+        lines.append(
+            f"| `{e['corner']}` | {e['max_fanout']} | {e['max_slew_ns']:.3f} | {e['max_capacitance_pf']:.3f} |"
+            f" {counts[0]} | {counts[1]} |"
+        )
+    found = [(e["corner"], v) for e in r["electrical"] for v in e["violations"]]
+    lines.append("")
+    if not found:
+        lines.append("No `max_capacitance` or `max_transition` violation is left on the reset network at any corner.")
+    else:
+        lines += ["Violations left on the reset network:", ""]
+        lines += [f"- `{c}`: {v['check']} at `{v['pin']}`, {v['value']} over {v['limit']}" for c, v in found]
+    lines += ["", "Cells added:", "", "| Cell | Count | Area (µm²) |", "|---|---|---|"]
+    lines += [f"| `{a['cell']}` | {a['count']} | {a['area_um2']:.2f} |" for a in r["cells_added"]]
+    lines += [
+        f"| **total** | **{sum(a['count'] for a in r['cells_added'])}** |"
+        f" **{sum(a['area_um2'] for a in r['cells_added']):.2f}** |",
+        "",
+        "## Other electrical and pulse-width findings",
+        "",
+        "From `klt sta`, over the whole netlist. None of these is on the reset network unless listed above.",
+        "",
+        "| Corner | `max_transition` nets | `max_capacitance` nets | Worst capacitance pin |"
+        " `min_pulse_width` checks violated | Worst (ns), pin |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c in doc["corners"]:
+        e = c["electrical_detail"]
+        lines.append(
+            f"| `{c['corner']}` | {c['max_transition_violating_nets']} | {c['max_capacitance_violating_nets']} |"
+            + (f" `{e['capacitance_pin']}` |" if e["capacitance_pin"] else " none |")
+            + f" {e['pulse_width_violations']} |"
+            + (
+                f" {e['pulse_width_slack_ns']:.3f}, `{e['pulse_width_pin']}` |"
+                if e["pulse_width_violations"]
+                else " none |"
+            )
+        )
+    lines += [
+        "",
+        "The `min_pulse_width` violations are not analysed here and this run changes nothing on the clock. The clock"
+        " gate's output has no clock tree.",
+        "",
+    ]
+    return lines
+
+
 def render(doc):
-    """The record's README, from `timing.json` alone."""
+    """The record's README, from `timing.json` alone. A record without `reset` predates reset buffering."""
     n, x, b = doc["netlist"], doc["excluded_memory"], doc["boundary"]
+    reset = doc.get("reset")
     lines = [
         f"# Pre-route logic timing estimate at {PERIOD_NS:g} ns: `{doc['record']}`",
         "",
         "**This is a pre-route estimate and not signoff evidence.** Nothing is placed or routed, no net has wire",
-        "parasitics, the clock is ideal and the netlist is raw synthesis output without buffering or sizing.",
+        "parasitics, the clock is ideal and "
+        + (
+            "only the reset net is buffered. Nothing else is buffered or sized."
+            if reset
+            else "the netlist is raw synthesis output without buffering or sizing."
+        ),
         "",
         "## Netlist",
         "",
@@ -264,7 +374,12 @@ def render(doc):
         f"- Area record `{n['area_record']}` gives `{n['area_record_sha256']}` for that run: "
         + ("**the same**." if n["synthesis_sha256"] == n["area_record_sha256"] else "**they differ**."),
         f"- The timed file is the synthesis netlist with the `#(...)` parameter override removed from the "
-        f"{n['overrides_removed']} `{MEMORY}` instances, which OpenSTA cannot read. No connection changes.",
+        f"{n['overrides_removed']} `{MEMORY}` instances, which OpenSTA cannot read. No connection changes."
+        if not reset
+        else f"- The timed file is the synthesis netlist flattened by Yosys, with the `#(...)` override removed from "
+        f"the {n['overrides_removed']} `{MEMORY}` instances, then given buffers on the reset net by OpenROAD "
+        "`repair_design -pre_placement` (typical corner Liberty; every other net `dont_touch`). `rtl/` is unchanged. "
+        "Two repair runs gave the same file.",
     ]
     if doc["area_harness"]["failed_checks"]:
         lines.append(
@@ -306,13 +421,30 @@ def render(doc):
         "",
         "The black box also drops its pins' capacitance, so cells that drive a memory pin are optimistic here.",
         "",
-        "## Results",
-        "",
-        "| Corner | Worst setup slack (ns) | Setup violating endpoints | Worst hold slack (ns) |"
-        " Hold violating endpoints |",
-        "|---|---|---|---|---|",
     ]
-    for c in doc["corners"]:
+    if reset:
+        lines += render_reset(doc)
+        lines += [
+            "## Results",
+            "",
+            "Worst slack in ns, then violating endpoints. Recovery and removal are the asynchronous path group;"
+            " setup and hold are every other group.",
+            "",
+            "| Corner | Setup | Hold | Recovery | Removal |",
+            "|---|---|---|---|---|",
+        ]
+        for c in doc["corners"]:
+            cells = [f"{slack:.3f} ({count})" for slack, count in check_kinds(c).values()]
+            lines.append(f"| `{c['corner']}` | " + " | ".join(cells) + " |")
+    else:
+        lines += [
+            "## Results",
+            "",
+            "| Corner | Worst setup slack (ns) | Setup violating endpoints | Worst hold slack (ns) |"
+            " Hold violating endpoints |",
+            "|---|---|---|---|---|",
+        ]
+    for c in [] if reset else doc["corners"]:
         lines.append(
             f"| `{c['corner']}` | {c['worst_setup_slack_ns']:.3f} | {c['setup_violating_endpoints']} |"
             f" {c['worst_hold_slack_ns']:.3f} | {c['hold_violating_endpoints']} |"
@@ -353,6 +485,7 @@ def render(doc):
                 f" {p['largest_fanout_delay_ns']:.3f} | {p['arrival_ns']:.3f} | {p['endpoint_requirement_ns']:.3f} |"
                 f" {g['slack_ns']:.3f} | {p['slack_without_overloaded_delay_ns']:.3f} | {p['attribution']} |"
             )
+    if failing and (not reset or any(c["max_capacitance_violating_nets"] for c, _ in failing)):
         lines += [
             "",
             "The Liberty tables do not reach loads and slews this large (`max_capacitance` violating nets: "
@@ -422,6 +555,59 @@ def _pdk_root():
         raise TimingError(f"no {PDK} install found; set PDK_ROOT") from None
 
 
+def memory_parameters(text, cell=MEMORY):
+    """The `#(...)` values of the `cell` instances, which must agree: `{"AW": 10, "USE_PORT1": 0}`."""
+    found = []
+    for override in re.findall(r"^[ \t]*" + cell + r"[ \t]+#\((.*?)\n[ \t]*\)", text, re.M | re.S):
+        found.append({k: int(v) for k, v in re.findall(r"\.(\w+)\(\d+'s?[dh](\d+)\)", override)})
+    if not found or any(f != found[0] for f in found) or set(found[0]) != {"AW", "USE_PORT1"}:
+        raise TimingError(f"cannot read one set of {cell} parameters: {found}")
+    return found[0]
+
+
+def electrical_detail(checks):
+    pulse = checks["min_pulse_width"]
+    return {
+        "capacitance_pin": checks["max_capacitance"]["worst_pin"],
+        "pulse_width_violations": pulse["violation_count"],
+        "pulse_width_slack_ns": pulse["worst_slack_ns"],
+        "pulse_width_pin": pulse["worst_pin"],
+    }
+
+
+def reset_facts(run_dir, pdk_dir, env, before, after, root_pin):
+    """What the record states about the buffered reset net."""
+    added = sorted(set(after.cells) - set(before.cells))
+    problems = reset_buffer.compare_connectivity(before, after)
+    if problems:
+        raise TimingError("buffering changed more than buffers: " + "; ".join(problems[:10]))
+    drivers, sinks = reset_buffer.reset_network(after)
+    if sorted(d["instance"] for d in drivers[1:]) != added:
+        raise TimingError("an added buffer is not on the reset network")
+    old_drivers, old_sinks = reset_buffer.reset_network(before)
+    if sorted(sinks) != sorted(old_sinks):
+        raise TimingError("the reset network's sinks changed")
+    with open(os.path.join(pdk_dir, "libs.ref", LIBRARY, "lib", f"{LIBRARY}_typ_1p20V_25C.lib")) as fh:
+        areas = liberty.cell_areas(fh.read())
+    types = [after.cells[name]["type"] for name in added]
+    macros = [name for name, cell in before.cells.items() if cell["type"] == MEMORY]
+    return {
+        "root_pin": root_pin,
+        "fanout_before": old_drivers[0]["fanout"],
+        "drivers": len(drivers),
+        "sinks": len(sinks),
+        "cells_added": [
+            {"cell": t, "count": types.count(t), "area_um2": round(types.count(t) * areas[t], 4)}
+            for t in sorted(set(types))
+        ],
+        "connectivity": {"loads": sum(1 for _ in before.loads()), "added": len(added), "problems": problems},
+        "equivalence": reset_buffer.equivalence(run_dir, pdk_dir, env, macros),
+        "electrical": [
+            reset_buffer.corner_electrical(run_dir, env, pdk_dir, corner, drivers, sinks) for corner in CORNERS
+        ],
+    }
+
+
 def measure(record_id):
     """Synthesize through the area harness, time the netlist and return (document, request, response)."""
     pdk_root = _pdk_root()
@@ -453,20 +639,37 @@ def measure(record_id):
         raise TimingError("the netlist on disk is not the one the area harness reported")
     with open(synthesized) as fh:
         text = fh.read()
-    with open(os.path.join(AREA, "blackbox", f"{MEMORY}_blackbox.v")) as fh:
+    blackbox = os.path.join(AREA, "blackbox", f"{MEMORY}_blackbox.v")
+    with open(blackbox) as fh:
         instances = memory_pins(text, fh.read())
-    timed_text, removed = strip_parameters(text)
+
+    buffer_dir = os.path.join(BUILD, "buffer")
+    os.makedirs(buffer_dir)
+    pdk_dir = os.path.join(pdk_root, PDK)
+    # The memory parameters every instance is built with, from the netlist's own overrides.
+    parameters = memory_parameters(text)
+    before, after, buffered = reset_buffer.buffer(
+        buffer_dir,
+        synthesized,
+        blackbox,
+        parameters,
+        response["cell_exclusions"]["effective"],
+        pdk_dir,
+        env,
+        strip_parameters,
+    )
+    removed = buffered["overrides_removed"]
     if len(instances) != 2 or removed != 2:
         raise TimingError(f"expected two {MEMORY} instances, found {len(instances)} and removed {removed} overrides")
-    latches = instance_paths_of(text, LATCH_CELL)
-    if len(latches) != 1:
-        raise TimingError(f"expected one {LATCH_CELL}, found {latches}")
 
     run_dir = os.path.join(BUILD, "sta")
     os.makedirs(run_dir)
     timed = os.path.join(run_dir, f"{TOP}_timed.v")
-    with open(timed, "w") as fh:
-        fh.write(timed_text)
+    shutil.copy(os.path.join(buffer_dir, "buffered.v"), timed)
+    with open(timed) as fh:
+        latches = instance_paths_of(fh.read(), LATCH_CELL)
+    if len(latches) != 1:
+        raise TimingError(f"expected one {LATCH_CELL}, found {latches}")
     req = request(os.path.basename(timed), latches)
     with open(os.path.join(run_dir, "request.json"), "w") as fh:
         json.dump(req, fh, indent=1)
@@ -487,6 +690,9 @@ def measure(record_id):
     with open(os.path.join(lib_dir, f"{LIBRARY}_typ_1p20V_25C.lib")) as fh:
         fanout_limit = float(re.search(r"default_max_fanout\s*:\s*([\d.]+)", fh.read()).group(1))
     corners = [corner_summary(c, fanout_limit, latches) for c in sta["corners"]]
+    for c, raw in zip(corners, sta["corners"], strict=True):
+        c["electrical_detail"] = electrical_detail(raw["electrical_checks"])
+    reset = reset_facts(buffer_dir, pdk_dir, env, before, after, buffered["root_pin"])
     for c in corners:
         if c["liberty_sha256"] != sha256_file(os.path.join(lib_dir, f"{LIBRARY}_{c['corner']}.lib")):
             raise TimingError(f"{c['corner']}: the Liberty hash in the response is not the installed file's")
@@ -534,6 +740,7 @@ def measure(record_id):
             "instances": instances,
             **{k: sum(i[k] for i in instances) for k in ("input_bits", "tied_input_bits", "output_bits", "clock_pins")},
         },
+        "reset": reset,
         "corners": corners,
         "tools": tools,
         "pdk": {"release": release, "commit": pins["repositories"]["pdk"]["commit"]},
@@ -605,7 +812,7 @@ def main(argv=None):
                 }
                 json.dump(provenance, fh, indent=1)
                 fh.write("\n")
-    except TimingError as e:
+    except (TimingError, reset_buffer.RepairError) as e:
         print(f"timing: {e}", file=sys.stderr)
         return 1
     print(f"report: {os.path.relpath(os.path.join(out, 'README.md'), REPO)}")
