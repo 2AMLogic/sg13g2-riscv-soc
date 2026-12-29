@@ -12,6 +12,8 @@ make -C flow/timing test     # unit tests; needs no tools
 make -C flow/timing measure  # measure into flow/build/timing/report/
 make -C flow/timing record   # append a new record (needs a clean flow/area and flow/timing)
 make -C flow/timing check    # each record's README matches its timing.json; needs no tools
+# a record that replaces an earlier one says so, and why, only when told:
+make -C flow/timing record SUPERSEDES=<record-id> REASON='<why>'
 ```
 
 `measure` and `record` need `klt`, `openroad`, `yosys`, `sv2v` and IHP-Open-PDK `v0.3.0`

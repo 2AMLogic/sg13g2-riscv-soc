@@ -14,6 +14,7 @@ import subprocess
 TOP = "soc_top"
 MEMORY = "soc_sram_i"
 SYNC = "u_rst_sync/"
+PERIOD_NS = 20.0
 BUFFER = re.compile(r"sg13g2_buf_\d+$")
 
 
@@ -255,7 +256,8 @@ def _libraries(pdk_dir, corner):
 def _openroad(run_dir, env, name, pdk_dir, corner, netlist, body):
     liberty, tech, cells = _libraries(pdk_dir, corner)
     script = [f"read_liberty {liberty}", f"read_lef {tech}", f"read_lef {cells}", "read_lef sram_stub.lef"]
-    script += [f"read_verilog {netlist}", f"link_design {TOP}", "create_clock -name clk_i -period 20 [get_ports clk_i]"]
+    clock = f"create_clock -name clk_i -period {PERIOD_NS:g} [get_ports clk_i]"
+    script += [f"read_verilog {netlist}", f"link_design {TOP}", clock]
     _write(os.path.join(run_dir, name), "\n".join(script + body) + "\n")
     return _tool(["openroad", "-no_init", "-exit", name], run_dir, env)
 

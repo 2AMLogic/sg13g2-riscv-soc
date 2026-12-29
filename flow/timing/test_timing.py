@@ -1,6 +1,7 @@
 """Tests of the timing study's own steps. No tools, no PDK."""
 
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -320,6 +321,20 @@ class ResetBuffer(unittest.TestCase):
         self.assertEqual(parameters, {"AW": 2, "USE_PORT1": 0})
         box = reset_buffer.black_box_at("#(\n    parameter AW = 11,\n    parameter USE_PORT1 = 1'b1\n)", parameters)
         self.assertEqual(box, "#(\n    parameter AW = 2,\n    parameter USE_PORT1 = 0\n)")
+
+
+class Supersession(unittest.TestCase):
+    def test_no_claim_unless_the_caller_makes_one(self):
+        self.assertIsNone(timing.supersession(None, None, "records"))
+
+    def test_names_a_committed_record_with_a_reason(self):
+        with tempfile.TemporaryDirectory() as records:
+            os.mkdir(os.path.join(records, "old"))
+            open(os.path.join(records, "old", "timing.json"), "w").close()
+            self.assertEqual(timing.supersession("old", "why", records), {"record": "old", "reason": "why"})
+            for record, reason in (("old", None), (None, "why"), ("absent", "why")):
+                with self.assertRaises(timing.TimingError):
+                    timing.supersession(record, reason, records)
 
 
 if __name__ == "__main__":

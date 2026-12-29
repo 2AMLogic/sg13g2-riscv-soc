@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -33,16 +34,9 @@ CORNERS = ("slow_1p08V_125C", "typ_1p20V_25C", "fast_1p32V_m40C")
 TOP = "soc_top"
 IMAGE = "boot"
 CLOCK = "clk_i"
-PERIOD_NS = 20.0
+PERIOD_NS = reset_buffer.PERIOD_NS
 MEMORY = "soc_sram_i"
 LATCH_CELL = "sg13g2_dllrq_1"
-# The record a new one replaces, and why. Records are append-only, so the old one stays.
-SUPERSEDES = {
-    "record": "20261229T133501Z-124f0bf",
-    "reason": "its timed netlist lists the `soc_top` ports in another order than the synthesis netlist (OpenROAD's "
-    "`write_verilog` reorders them), so its statement that the top ports are the same is wrong for a positional "
-    "instance. Its check also skipped electrical violations on buffer inputs.",
-}
 # The OpenSTA path group of each check type `klt sta` names.
 GROUPS = {
     "setup": "clk_i",
@@ -727,7 +721,6 @@ def measure(record_id):
     doc = {
         "schema": 1,
         "record": record_id,
-        "supersedes": SUPERSEDES,
         "estimate": True,
         "signoff_evidence": False,
         "netlist": {
@@ -798,10 +791,23 @@ def check(records):
     return 1 if bad or not names else 0
 
 
+def supersession(record, reason, records):
+    """The `supersedes` entry the caller asked for, or None. The record named must be committed."""
+    if record is None and reason is None:
+        return None
+    if not record or not reason:
+        raise TimingError("--supersedes and --reason go together")
+    if not os.path.isfile(os.path.join(records, record, "timing.json")):
+        raise TimingError(f"--supersedes {record}: no such record under {records}")
+    return {"record": record, "reason": reason}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("measure", "record", "check"))
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument("--supersedes", metavar="RECORD", help="with `record`: the record the new one replaces")
+    parser.add_argument("--reason", help="with --supersedes: why it is replaced")
     args = parser.parse_args(argv)
     if args.command == "check":
         return check(RECORDS)
@@ -814,9 +820,14 @@ def main(argv=None):
             if dirty and not args.allow_dirty:
                 raise TimingError("a record names the commit it measured; uncommitted changes:\n" + dirty)
             commit = _git("rev-parse", "HEAD")
+            replaced = supersession(args.supersedes, args.reason, RECORDS)
             stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
             record_id = f"{stamp}-{commit[:7]}"
             doc, req, response = measure(record_id)
+            rerun = "make -C flow/timing record"
+            if replaced:
+                doc["supersedes"] = replaced
+                rerun += " " + shlex.join([f"SUPERSEDES={replaced['record']}", f"REASON={replaced['reason']}"])
             out = os.path.join(RECORDS, record_id)
             write(out, doc, req, response)
             with open(os.path.join(out, "provenance.json"), "w") as fh:
@@ -828,7 +839,7 @@ def main(argv=None):
                     "estimate": True,
                     "tools": doc["tools"],
                     "netlist_sha256": doc["netlist"]["timed_sha256"],
-                    "rerun": ["make -C flow/timing record", "make -C flow/timing check"],
+                    "rerun": [rerun, "make -C flow/timing check"],
                 }
                 json.dump(provenance, fh, indent=1)
                 fh.write("\n")
