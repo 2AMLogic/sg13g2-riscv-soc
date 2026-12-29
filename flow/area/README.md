@@ -91,7 +91,8 @@ until every file has verified.
    passes only while the netlist still shows the reason: the undriven bits
    must be read by nothing but `assign`s whose targets nothing read
    (`dead_reads`, bit by bit), and the open pin must be the reset of the
-   latch cell the study's own `latch_map` names and cannot tie. A new or
+   latch cell the study's own `latch_map` names and cannot tie, in a module
+   holding exactly one instance of that cell. A new or
    different finding fails the record. The latch's open `RESET_B` is accepted
    for the area figure only: nothing here simulates or places the netlist,
    and the mapping #5 does must tie it inactive or use a clock-gating cell.

@@ -315,6 +315,40 @@ class DeadReadsTest(unittest.TestCase):
         )
         self.assertEqual((ok, evidence), (False, "read through an assign"))
 
+    def test_an_ascending_range_keeps_its_declared_direction(self):
+        head = """(a, o);
+  input a;
+  wire a;
+  output [0:1] o;
+  wire [0:1] o;
+  wire [1:0] w;
+  wire unused_w_0;
+  assign w[1] = a;
+  assign unused_w_0 = w[0];
+  assign o[0] = a;
+  """
+        for live in ("assign o[1] = w[0];", "assign o[0:1] = { a, w[0] };", "assign o = { a, w[0] };"):
+            with self.subTest(live=live):
+                ok, evidence = dead(head + live, "w", [0])
+                self.assertEqual((ok, evidence), (False, "read by `o[1]`, which reaches a cell or a module port"))
+        ok, evidence = dead(head + "assign o[1] = a;", "w", [0])
+        self.assertEqual((ok, evidence), (True, "read only by `unused_w_0`, which nothing reads"))
+
+    def test_a_range_the_reader_does_not_parse_is_not_evidence(self):
+        ok, evidence = dead(
+            """(a, o);
+  input a;
+  wire a;
+  output [-1:0] o;
+  wire [1:0] w;
+  wire unused_w_0;
+  assign unused_w_0 = w[0];""",
+            "w",
+            [0],
+        )
+        self.assertFalse(ok)
+        self.assertIn("cannot take", evidence)
+
     def test_an_escaped_identifier_is_one_name(self):
         head = """(a);
   input a;
@@ -413,6 +447,16 @@ class VerdictTest(unittest.TestCase):
         self.assertTrue(any("cve2_clock_gate.RESET_B no longer carries its evidence" in r for r in rejected))
         no_reset = liberty.Latch(enable="!GATE_N", data_in="D", pins=("Q", "D", "GATE_N"))
         self.assertFalse(judge(report(), declared=no_reset)["ok"])
+
+    def test_a_second_latch_with_an_open_reset_fails(self):
+        second = "  sg13g2_dllrq_1 other_latch (\n    .D(en_i),\n    .GATE_N(clk_i),\n    .Q(other)\n  );\n"
+        text = FINDINGS_NETLIST.replace("endmodule", second + "endmodule", 1)
+        extra = finding(PIN, "cve2_clock_gate", "RESET_B", cell="sg13g2_dllrq_1", instance="other_latch")
+        for findings in ([*THE_EIGHT, extra], THE_EIGHT):
+            with self.subTest(findings=len(findings)):
+                verdict = judge(report(findings), text)
+                self.assertFalse(verdict["ok"])
+                self.assertIn("2 instances", verdict["detail"])
 
     def test_loops_multi_driven_nets_and_unexpected_latches_fail(self):
         for key in ("comb_loops", "multi_driven", "unexpected_latches"):

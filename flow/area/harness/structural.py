@@ -6,13 +6,14 @@ multiply-driven net. To the study each finding is a defect until shown otherwise
 no loop, multiply-driven net or unexpected latch, every finding is one of `ACCEPTED` below, matched on its kind, module,
 net or pin and bits, and the netlist still carries the evidence. A set `has_critical` must be explained by findings in
 the report. An undriven net passes only while its bits reach no cell and no module port (`dead_reads`). The open pin
-passes only while it is the one the study's own latch map leaves unconnected.
+passes only while it is the one the study's own latch map leaves unconnected, on the only latch of that cell in its
+module.
 """
 
 import re
 from dataclasses import dataclass
 
-from .netlist import IDENT, INSTANCE, _name, base_name
+from .netlist import IDENT, INSTANCE, _name, base_name, parse
 
 PIN = "open_input_pin"
 NET = "undriven_net"
@@ -130,6 +131,12 @@ def _tokens(text):
     return out
 
 
+def _indices(first, last):
+    """The indices from `first` to `last` inclusive, whichever way the range runs."""
+    step = -1 if first >= last else 1
+    return range(first, last + step, step)
+
+
 def _bits(tokens, pos, widths):
     """The bits of the expression at `tokens[pos:]`, most significant first: `None` for a constant bit and
     `(net, index)` for a wire bit. Reads what `write_verilog` writes in an `assign` or a connection: a wire, a bit or
@@ -163,11 +170,10 @@ def _bits(tokens, pos, widths):
         raise _Unparsed
     pos += 1
     if tokens[pos] != "[":
-        hi, lo = widths.get(tok, (0, 0))
-        return [(tok, i) for i in range(hi, lo - 1, -1)], pos
+        return [(tok, i) for i in _indices(*widths.get(tok, (0, 0)))], pos
     sel = tokens[pos + 1 : pos + 5]
     if len(sel) == 4 and sel[1] == ":" and sel[0].isdigit() and sel[2].isdigit() and sel[3] == "]":
-        return [(tok, i) for i in range(int(sel[0]), int(sel[2]) - 1, -1)], pos + 5
+        return [(tok, i) for i in _indices(int(sel[0]), int(sel[2]))], pos + 5
     if len(sel) >= 2 and sel[0].isdigit() and sel[1] == "]":
         return [(tok, int(sel[0]))], pos + 3
     raise _Unparsed
@@ -188,8 +194,7 @@ def _coarse(text, widths):
     live = set()
     for tok in _tokens(text):
         if _IDENT.fullmatch(tok):
-            hi, lo = widths.get(tok, (0, 0))
-            live.update((tok, i) for i in range(hi, lo - 1, -1))
+            live.update((tok, i) for i in _indices(*widths.get(tok, (0, 0))))
     return live
 
 
@@ -208,7 +213,8 @@ class Scan:
     sinks: set  # the bits the module's output and inout ports and its cell connections read
     assigns: list  # `(lhs bits, rhs bits, lhs wires, rhs wires)`; a wire set stands in for a side `_bits` cannot read
     live: set  # the sinks and whatever feeds them through the `assign`s
-    widths: dict  # each declared wire's `(msb, lsb)`
+    widths: dict  # each declared wire's `(msb, lsb)`, in the direction declared
+    unread: list  # declared names the reader cannot take, such as one behind a range it does not parse
 
 
 def _reads(text, name):
@@ -218,7 +224,7 @@ def _reads(text, name):
         return None
     header, body = found
     body = re.sub(r"//[^\n]*", "", body)
-    widths, statements = {}, []
+    widths, statements, unread = {}, [], []
     if re.search(r"\b(input|output|inout)\b", header):
         statements.append(("ansi", header))
     for statement in body.split(";"):
@@ -235,6 +241,8 @@ def _reads(text, name):
             for token in what.group("names").split(","):
                 if _IDENT.fullmatch(token.strip()):
                     widths[token.strip()] = rng
+                else:
+                    unread.append(token.strip())
     sinks = set()
     assigns = []
     for kind, what in statements:
@@ -265,18 +273,19 @@ def _reads(text, name):
             elif live & lhs_wires and not rhs_wires <= live:
                 live |= rhs_wires
                 changed = True
-    return Scan(sinks, assigns, live, widths)
+    return Scan(sinks, assigns, live, widths, unread)
 
 
 def _span(base, bits, widths):
+    msb, lsb = widths.get(base, (0, 0))
     bits = set(bits)
-    if bits == set(range(widths.get(base, (0, 0))[0], widths.get(base, (0, 0))[1] - 1, -1)):
+    if bits == set(_indices(msb, lsb)):
         return f"`{base}`"
-    ordered = sorted(bits)
+    ordered = sorted(bits, reverse=msb >= lsb)
     if len(ordered) == 1:
         return f"`{base}[{ordered[0]}]`"
-    contiguous = ordered == list(range(ordered[0], ordered[-1] + 1))
-    span = f"{ordered[-1]}:{ordered[0]}" if contiguous else ", ".join(map(str, ordered))
+    contiguous = ordered == list(_indices(ordered[0], ordered[-1]))
+    span = f"{ordered[0]}:{ordered[-1]}" if contiguous else ", ".join(map(str, sorted(bits)))
     return f"`{base}[{span}]`"
 
 
@@ -290,6 +299,8 @@ def dead_reads(text, module, net, bits):
     scan = _reads(text, module)
     if scan is None:
         return False, f"module {module} is not in the netlist"
+    if scan.unread:
+        return False, f"module {module} has a declaration the reader cannot take: `{scan.unread[0]}`"
     readers = {}
     for lhs, rhs, _, _ in scan.assigns:
         if lhs is None or rhs is None:
@@ -311,6 +322,21 @@ def dead_reads(text, module, net, bits):
 def untied_pins(declared, latch):
     """The latch cell pins left unconnected by the map, or an empty list for a cell absent from Liberty."""
     return sorted(set(declared.pins if declared else ()) - {latch["enable"], latch["data"], latch["q"]})
+
+
+def _sole_latch(text, finding, latch, declared):
+    """Whether an open pin finding is the one the latch map accounts for, and the evidence either way. The waiver is
+    for the one latch a clock gate infers, so its module must hold exactly one instance of the latch cell."""
+    cell = latch["cell"]
+    if finding["cell"] != cell or finding["port"] not in untied_pins(declared, latch):
+        return False, f"the latch map does not leave this pin open on `{cell}`"
+    module = parse(text).get(finding["module"])
+    if module is None:
+        return False, f"module {finding['module']} is not in the netlist"
+    count = sum(c.type == cell for c in module.cells)
+    if count != 1:
+        return False, f"its module holds {count} instances of `{cell}`, not the one latch the waiver covers"
+    return True, f"the pin the latch map leaves open on `{cell}`"
 
 
 def _key(finding):
@@ -373,8 +399,7 @@ def verdict(structural, netlist_text, *, latch, declared, unchecked, accepted):
             rejected.append(f"{_describe(finding)} is not accepted")
             continue
         if entry.kind == PIN:
-            sound = finding["cell"] == latch["cell"] and finding["port"] in untied_pins(declared, latch)
-            evidence = f"the pin the latch map leaves open on `{latch['cell']}`"
+            sound, evidence = _sole_latch(netlist_text, finding, latch, declared)
         else:
             sound, evidence = dead_reads(netlist_text, finding["module"], finding["net"], entry.bits)
         if not sound:
