@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #40**: Import the SoC RTL, firmware and benches and boot them with behavioural SRAM
+- **Issue #36** (closed): Import the SoC RTL, firmware and benches and boot them with behavioural SRAM (first split of #3)
+
 ### 2026-12-25
 
 - **PR #9**: docs: propose SG13G2 SoC spec, SRAM porting record and reuse boundary
