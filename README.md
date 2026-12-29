@@ -34,6 +34,13 @@ Design stage: spec
 The [single-SRAM power-grid smoke test](flow/power-smoke/README.md) measured
 connectivity on a test design. The SoC itself has no post-layout results.
 
+The SoC RTL, firmware and cocotb benches are imported from
+[`sky130-riscv-soc`](https://github.com/2AMLogic/sky130-riscv-soc) and simulate
+here with a **behavioural SRAM model; no SRAM macro is used yet**. The build has
+a single-port instruction SRAM and 4 KB per SRAM. GPIO is the origin's 8 bits,
+not the 16 of the target table, and there is no SPI master. Run it with
+[`scripts/sim.sh`](verification/README.md#soc-simulation).
+
 **Not being built yet:**
 - **On-die PLL clock generator, POR/brownout analog supervisor, and full bond-pad ring.** System clock and reset inputs arrive at the core macro boundary, pairing at chip level with [`sg13g2-pll`](https://github.com/2AMLogic/sg13g2-pll), [`sg13g2-temp-por`](https://github.com/2AMLogic/sg13g2-temp-por), and [`sg13g2-io-ring`](https://github.com/2AMLogic/sg13g2-io-ring).
 - **External flash XIP PHY characterization beyond digital SPI controller timing.**

@@ -9,6 +9,9 @@ __pycache__/
 flow/build/
 # firmware footprint harness scratch
 verification/footprint/build/
+# fetched and converted CVE2; cocotb build directories
+/build/
+verification/sim_build/
 # local klt install, created by the setup script
 .venv/
 # >>> loom-managed (do not edit) >>>
