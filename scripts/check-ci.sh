@@ -47,6 +47,7 @@ step "timing tests" make -C flow/timing test
 step "timing record check" make -C flow/timing check
 step "footprint tests" footprint_tests
 step "power-smoke tests" python3 -m unittest discover -s flow/power-smoke
+step "standalone P&R trial tests" python3 -m unittest discover -s flow/cve2-par
 step "lint" bash scripts/lint.sh
 
 echo

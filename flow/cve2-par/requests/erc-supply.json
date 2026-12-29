@@ -1,0 +1,148 @@
+{
+  "stackup": [
+    {
+      "name": "gatpoly",
+      "layer": "5/0",
+      "role": "gate",
+      "active_layer": "1/0",
+      "label_layer": "5/1"
+    },
+    {
+      "name": "metal1",
+      "layer": "8/0",
+      "label_layer": "8/25"
+    },
+    {
+      "name": "metal2",
+      "layer": "10/0",
+      "label_layer": "10/25"
+    },
+    {
+      "name": "metal3",
+      "layer": "30/0",
+      "label_layer": "30/25"
+    },
+    {
+      "name": "metal4",
+      "layer": "50/0",
+      "label_layer": "50/25"
+    },
+    {
+      "name": "metal5",
+      "layer": "67/0",
+      "label_layer": "67/25"
+    },
+    {
+      "name": "topmetal1",
+      "layer": "126/0",
+      "label_layer": "126/25"
+    },
+    {
+      "name": "topmetal2",
+      "layer": "134/0",
+      "label_layer": "134/25"
+    }
+  ],
+  "vias": [
+    {
+      "name": "cont",
+      "layer": "6/0",
+      "between": [
+        "gatpoly",
+        "metal1"
+      ]
+    },
+    {
+      "name": "via1",
+      "layer": "19/0",
+      "between": [
+        "metal1",
+        "metal2"
+      ]
+    },
+    {
+      "name": "via2",
+      "layer": "29/0",
+      "between": [
+        "metal2",
+        "metal3"
+      ]
+    },
+    {
+      "name": "via3",
+      "layer": "49/0",
+      "between": [
+        "metal3",
+        "metal4"
+      ]
+    },
+    {
+      "name": "via4",
+      "layer": "66/0",
+      "between": [
+        "metal4",
+        "metal5"
+      ]
+    },
+    {
+      "name": "topvia1",
+      "layer": "125/0",
+      "between": [
+        "metal5",
+        "topmetal1"
+      ]
+    },
+    {
+      "name": "topvia2",
+      "layer": "133/0",
+      "between": [
+        "topmetal1",
+        "topmetal2"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "VDD",
+      "kind": "supply"
+    },
+    {
+      "name": "VSS",
+      "kind": "supply"
+    }
+  ],
+  "ties": [
+    {
+      "name": "nwell_vdd",
+      "well_layer": "31/0",
+      "tap_layer": "6/0",
+      "tap_requires": [
+        "31/0",
+        "1/0"
+      ],
+      "tap_excludes": [
+        "14/0",
+        "5/0"
+      ],
+      "connect_to": "metal1",
+      "net": "VDD"
+    },
+    {
+      "name": "psub_vss",
+      "well_layer": null,
+      "well_complement_of": [
+        "31/0"
+      ],
+      "tap_layer": "6/0",
+      "tap_requires": [
+        "14/0",
+        "1/0"
+      ],
+      "tap_excludes": [
+        "5/0"
+      ],
+      "connect_to": "metal1",
+      "net": "VSS"
+    }
+  ]
+}

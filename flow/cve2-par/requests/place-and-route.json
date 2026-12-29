@@ -1,0 +1,30 @@
+{
+  "schema": "klt.place_and_route.request/1",
+  "engine": "openroad",
+  "netlist": "cve2_top_synth.v",
+  "hdl_toplevel": "cve2_top",
+  "pdk": {
+    "cell_library": "sg13g2_stdcell",
+    "corner": "slow_1p08V_125C",
+    "sweep_corners": ["typ_1p20V_25C", "slow_1p08V_125C", "fast_1p32V_m40C"]
+  },
+  "floorplan": {
+    "method": "utilization",
+    "utilization_pct": 50,
+    "core_margin_um": 10,
+    "site": "CoreSite"
+  },
+  "io": {"layer_h": "Metal3", "layer_v": "Metal2"},
+  "constraints": {
+    "clock_port": "clk_i",
+    "clock_period_ns": 20.0,
+    "input_delay_ns": 4.0,
+    "output_delay_ns": 4.0,
+    "driving_cell": {"cell": "sg13g2_buf_1", "pin": "X"},
+    "output_load_pf": 0.02
+  },
+  "seed": 1,
+  "target_stage": "route",
+  "power": {"power_net": "VDD", "ground_net": "VSS", "preset": "sg13g2"},
+  "portable_paths": true
+}

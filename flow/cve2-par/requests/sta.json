@@ -1,0 +1,22 @@
+{
+  "schema": "klt.sta.request/1",
+  "def": ".klt/place-and-route/cve2_top.def",
+  "hdl_toplevel": "cve2_top",
+  "pdk": {
+    "cell_library": "sg13g2_stdcell",
+    "corners": ["typ_1p20V_25C", "slow_1p08V_125C", "fast_1p32V_m40C"]
+  },
+  "constraints": {
+    "clock_port": "clk_i",
+    "clock_period_ns": 20.0,
+    "input_delay_ns": 4.0,
+    "output_delay_ns": 4.0,
+    "driving_cell": {"cell": "sg13g2_buf_1", "pin": "X"},
+    "output_load_pf": 0.02,
+    "propagated_clock": true,
+    "report_reg_to_reg": true,
+    "report_path_classes": true
+  },
+  "spef": "cve2_top.rcx.spef",
+  "geometry_source": "routed"
+}
