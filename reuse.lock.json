@@ -110,6 +110,378 @@
           "sha256": "2e4fffb299f0530e6bc3fe99ccf5b2a80afeed4227e7d25f1899032bbdea1c67"
         }
       ]
+    },
+    {
+      "from": "2AMLogic/sky130-riscv-soc",
+      "commit": "e0a4e189e3d26ce9c7d640c071e139653820e2ab",
+      "mode": "vendored",
+      "files": [
+        {
+          "upstream": "rtl/soc_top.sv",
+          "local": "rtl/common/soc_top.sv",
+          "sha256": "64665a2dc88778cef7e207eb78ffce9d2a4f9770f396eac8be947fa0e75d01ee"
+        },
+        {
+          "upstream": "rtl/soc_fabric.sv",
+          "local": "rtl/common/soc_fabric.sv",
+          "sha256": "a2041aee25bab15aaf973842798a84b5ac18305536a44ee9b675f9d1b3706a1f"
+        },
+        {
+          "upstream": "rtl/obi_xbar.sv",
+          "local": "rtl/common/obi_xbar.sv",
+          "sha256": "b6b0ad1a10b6b3a12314d92f0e3fe4116cfc2567aeeee7a9c49b5710c1c17563"
+        },
+        {
+          "upstream": "rtl/rst_sync.sv",
+          "local": "rtl/common/rst_sync.sv",
+          "sha256": "4dce9a6ba45905a9569e2965beefe2d8ddac56d1e7a6c934ce09e28b92999f73"
+        },
+        {
+          "upstream": "rtl/boot_rom.sv",
+          "local": "rtl/common/boot_rom.sv",
+          "sha256": "c916354996771d105d903205a49416d2cb56f2fe4f8643c226cdd3400a48ed0a"
+        },
+        {
+          "upstream": "rtl/uart.sv",
+          "local": "rtl/common/uart.sv",
+          "sha256": "446c2cd6fb645688e14db650ea5fa64a205c36bf6ac215a56513646397b7d306"
+        },
+        {
+          "upstream": "rtl/gpio.sv",
+          "local": "rtl/common/gpio.sv",
+          "sha256": "a7800f53030b5699ba62e86da2f8e7b49c519bb53f7a3549f346fe158eb937e9"
+        },
+        {
+          "upstream": "rtl/timer.sv",
+          "local": "rtl/common/timer.sv",
+          "sha256": "894cdf96da88cba81d9c14d32822cd33a547114699fc4e19d527a7087aa4c881"
+        },
+        {
+          "upstream": "rtl/soc_sram_i.sv",
+          "local": "verification/models/soc_sram_i_behavioural.sv",
+          "sha256": "b81749981c6d4d1edfdac965ed699adf570cbcd40a26d74b1eba897e4b7791a6"
+        },
+        {
+          "upstream": "firmware/boot/boot.S",
+          "local": "firmware/boot/boot.S",
+          "sha256": "fde2bce9446f36f9ff1de35bc212577d1f097edc1fb51b25f1d44f41d137235c"
+        },
+        {
+          "upstream": "firmware/boot/boot_rom.hex",
+          "local": "firmware/boot/boot_rom.hex",
+          "sha256": "e775e123d30f51545700f445ac3b56b2f9540ccdaf5616410c029a87714961b2"
+        },
+        {
+          "upstream": "firmware/boot/build.sh",
+          "local": "firmware/boot/build.sh",
+          "sha256": "1ddc5999589516c511ec5f3d024ac5140d15f0937c46e68c977cc9f1fa00a524"
+        },
+        {
+          "upstream": "firmware/boot/link.ld",
+          "local": "firmware/boot/link.ld",
+          "sha256": "a3a4ba4615ad24671168230341b63ed0dfcdbf7ee526a2f8d90f1a2fe951b1b7"
+        },
+        {
+          "upstream": "firmware/build-image.sh",
+          "local": "firmware/build-image.sh",
+          "sha256": "d897b198fee495c67553e8bded861b55411207823a754590384758352e473623"
+        },
+        {
+          "upstream": "firmware/soc/banner.S",
+          "local": "firmware/soc/banner.S",
+          "sha256": "1540998192e33672a49014125bfd3eb984ebe4d8514c3e00829a4a84439bc93c"
+        },
+        {
+          "upstream": "firmware/soc/banner.golden",
+          "local": "firmware/soc/banner.golden",
+          "sha256": "adf6e7e6e5e22745b10be637412ed4a91b6b19275789c4683c578f69ffae8c55"
+        },
+        {
+          "upstream": "firmware/soc/banner.hex",
+          "local": "firmware/soc/banner.hex",
+          "sha256": "2011a7b95b82a11eee90026f30ad9061deb48e3e3e3062cfe861c0be1f5fa366"
+        },
+        {
+          "upstream": "firmware/soc/build.sh",
+          "local": "firmware/soc/build.sh",
+          "sha256": "f88193a6fad29db42476b5ffae1397f9008892d1926bfe78d52cede9786b8da3"
+        },
+        {
+          "upstream": "firmware/soc/echo.S",
+          "local": "firmware/soc/echo.S",
+          "sha256": "f5f8e1e91b2ba8964623c0685cc96e790c18ead56ad4234fc2b03c4b61b1cf3f"
+        },
+        {
+          "upstream": "firmware/soc/echo.golden",
+          "local": "firmware/soc/echo.golden",
+          "sha256": "921645dddb9714ee273a3cbf03a83252e3c78181cf71dc8fff663320303ccde5"
+        },
+        {
+          "upstream": "firmware/soc/echo.hex",
+          "local": "firmware/soc/echo.hex",
+          "sha256": "97c2a6f9ad14288aa1f71f5e21773d38b4790dbf744338a051599c07723e8a04"
+        },
+        {
+          "upstream": "firmware/soc/gpio.S",
+          "local": "firmware/soc/gpio.S",
+          "sha256": "7d015d8d7de56075a24da572b73dcd06f24aa970f07d1a8a62b3b2e1277866d0"
+        },
+        {
+          "upstream": "firmware/soc/gpio.hex",
+          "local": "firmware/soc/gpio.hex",
+          "sha256": "26d24758411eaeacc482098af8ec2c873340c8cfc6b92baea80ac79a229268a0"
+        },
+        {
+          "upstream": "firmware/soc/soc.inc",
+          "local": "firmware/soc/soc.inc",
+          "sha256": "b38f243c91706fdcbc54cceeccbbd02e8ac4c9a9abfbd1eb87c7a8b98b2f5784"
+        },
+        {
+          "upstream": "firmware/soc/timer.S",
+          "local": "firmware/soc/timer.S",
+          "sha256": "b566bc9e2283166cc8f15d1efc173bfce1ce3c166a9600a21877f9188616b3df"
+        },
+        {
+          "upstream": "firmware/soc/timer.hex",
+          "local": "firmware/soc/timer.hex",
+          "sha256": "8d567eb9781e8dd609127910567c31274ffc529b003f2e8d57e7ee58f1e36569"
+        },
+        {
+          "upstream": "scripts/convert-cve2.sh",
+          "local": "scripts/convert-cve2.sh",
+          "sha256": "c2019952553730fd00b8721856cf771b58ccb9a6767aec20379a78b5e1553963"
+        },
+        {
+          "upstream": "scripts/fetch-cve2.sh",
+          "local": "scripts/fetch-cve2.sh",
+          "sha256": "e95ceba154ae33cdf42d4d2608a2256c6fea3c49820082ff73c764a5b031b986"
+        },
+        {
+          "upstream": "scripts/fetch-import.sh",
+          "local": "scripts/fetch-import.sh",
+          "sha256": "5589cdbaf42d6873a66c10876e9c1fd4c77981df56117143b502fb00b1e55b92"
+        },
+        {
+          "upstream": "verification/Makefile",
+          "local": "verification/Makefile",
+          "sha256": "da49ffe65873849815a8247dde22e291d62308292efc55b815b0d7bbc898ec53"
+        },
+        {
+          "upstream": "verification/cocotb.mk",
+          "local": "verification/cocotb.mk",
+          "sha256": "11c4810b9e82f15d78d3d72caa13f63c3d62a98ddacf6600e11bcc414b27aaf2"
+        },
+        {
+          "upstream": "verification/tests/boot/test_boot.py",
+          "local": "verification/tests/boot/test_boot.py",
+          "sha256": "ffa393761ac8a23c4e6e934d76e92113d55a60c51d9fb362b5e7f536123d2a27"
+        },
+        {
+          "upstream": "verification/tests/lib/obi_bench.py",
+          "local": "verification/tests/lib/obi_bench.py",
+          "sha256": "43c738a2cb3965b751955dc20d5c9b4eee962e4d1a6a19e4e52afa846a200423"
+        },
+        {
+          "upstream": "verification/tests/lib/soc_top_bench.py",
+          "local": "verification/tests/lib/soc_top_bench.py",
+          "sha256": "f5dcfeb8c1c5cb5b5b2694326629a99eb7ceda00cc577ee6823702b68ba83d70"
+        },
+        {
+          "upstream": "verification/tests/periph/periph_bus.py",
+          "local": "verification/tests/periph/periph_bus.py",
+          "sha256": "d2eec29e25cbe9762c26823997bcf545c03b28e14f93045c494caf1a66e37622"
+        },
+        {
+          "upstream": "verification/tests/periph/test_decode.py",
+          "local": "verification/tests/periph/test_decode.py",
+          "sha256": "def7c1437798e2e0b51eb0468135e83ef2cd0eef7d5db51ff2e77ce349a44ca4"
+        },
+        {
+          "upstream": "verification/tests/periph/test_gpio.py",
+          "local": "verification/tests/periph/test_gpio.py",
+          "sha256": "0337d41a8d201a6cf76efc5e04de914151107454f211de69959045ef4ab54014"
+        },
+        {
+          "upstream": "verification/tests/periph/test_timer.py",
+          "local": "verification/tests/periph/test_timer.py",
+          "sha256": "eec348420b9b677c550538f4f344669814f742364bc7b781349de61f8c432617"
+        },
+        {
+          "upstream": "verification/tests/periph/test_uart.py",
+          "local": "verification/tests/periph/test_uart.py",
+          "sha256": "8d6584adb7b9e360d0d2ef46e123c853983d8db00286f0181a4ed6c96a299c1d"
+        },
+        {
+          "upstream": "verification/tests/soc/soc_bench.py",
+          "local": "verification/tests/soc/soc_bench.py",
+          "sha256": "b3f2a63c0eb1df9fe56d97b7739dcbb076b91d271af0c1a41df14e68cbe1d2a5"
+        },
+        {
+          "upstream": "verification/tests/soc/test_banner.py",
+          "local": "verification/tests/soc/test_banner.py",
+          "sha256": "50f9164b0506f691e964b2a9e8a7803d16c22ce3dba6ff7d6c69b8a0730e618b"
+        },
+        {
+          "upstream": "verification/tests/soc/test_echo.py",
+          "local": "verification/tests/soc/test_echo.py",
+          "sha256": "d21c1b20cfb65ff68292e46768af0bacb14dc1227f2978e5e51a621055a360bd"
+        },
+        {
+          "upstream": "verification/tests/soc/test_gpio.py",
+          "local": "verification/tests/soc/test_gpio.py",
+          "sha256": "fa08275369699c4780efee021f793c46097677068bbad46a36948d7593a5611e"
+        },
+        {
+          "upstream": "verification/tests/soc/test_timer.py",
+          "local": "verification/tests/soc/test_timer.py",
+          "sha256": "62138ae37d57412011a7f8b34ad9c4887f85b672a93df08d8c06cf17f8a46210"
+        },
+        {
+          "upstream": "verification/tests/xbar/test_rst_sync.py",
+          "local": "verification/tests/xbar/test_rst_sync.py",
+          "sha256": "45f887886605e071fc438fa79b6e1edc6378567b9cf848e2d177464edcbc9c49"
+        },
+        {
+          "upstream": "verification/tests/xbar/test_xbar.py",
+          "local": "verification/tests/xbar/test_xbar.py",
+          "sha256": "e9e79f2be3f88f88e2155c1d47f9263a5ea5a13fccb55304e74db713e9dd0391"
+        }
+      ]
+    },
+    {
+      "from": "openhwgroup/cve2",
+      "commit": "d7f21568028a1114be663599bd42145dccf28928",
+      "mode": "fetched",
+      "files": [
+        {
+          "upstream": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "upstream": "rtl/cve2_alu.sv",
+          "sha256": "756fd26f1bfc3996c685e0f3fb846ae4c7b973140e8d3b69ad5e284a9a32ea0c"
+        },
+        {
+          "upstream": "rtl/cve2_clock_gate.sv",
+          "sha256": "10c5666623b9e1eb0be9d3566c7eab1f4fec37a40e1aff1ec396474d8232705e"
+        },
+        {
+          "upstream": "rtl/cve2_compressed_decoder.sv",
+          "sha256": "c872067466e64789a9abbc588f747c29573ddced5a5815978e336bdcb55743db"
+        },
+        {
+          "upstream": "rtl/cve2_controller.sv",
+          "sha256": "5f5a05d177ed7e500b28c77e4e708fe4e4af73d00fc659c9648a95bed235b865"
+        },
+        {
+          "upstream": "rtl/cve2_core.sv",
+          "sha256": "abc24c7b17f3aa1bee46a7cc166627ee2af6453e2052d94e23879b7c9720c622"
+        },
+        {
+          "upstream": "rtl/cve2_counter.sv",
+          "sha256": "1ab6bb193cb75c9e44e86ac702f6765a329ab9ff669d861960a0122f29fe71f2"
+        },
+        {
+          "upstream": "rtl/cve2_cs_registers.sv",
+          "sha256": "5169cb70fc491b4828dd12fda1435f8f24a60f59b0ed5e4599f345be2f0ee318"
+        },
+        {
+          "upstream": "rtl/cve2_csr.sv",
+          "sha256": "453d45844fe57004bd2d92baec30b78f3c95e282dda0cacc9feed4981bf9614a"
+        },
+        {
+          "upstream": "rtl/cve2_decoder.sv",
+          "sha256": "c5291a98e2b8b20b92ce05dec31963cc14e9a10acfeded7afb4e40225da960d3"
+        },
+        {
+          "upstream": "rtl/cve2_ex_block.sv",
+          "sha256": "2437e51c3725c7815f4b14f114c22407b367a442d2f7684114069bba58867050"
+        },
+        {
+          "upstream": "rtl/cve2_fetch_fifo.sv",
+          "sha256": "2f8c0df3b28c36168918ffe7c872187d69d98f8610262c4638ee0989abcf2728"
+        },
+        {
+          "upstream": "rtl/cve2_id_stage.sv",
+          "sha256": "76d9f38e21d66d712ba9886a3ccf60acd23034e9e9674ececf2825c13a91e371"
+        },
+        {
+          "upstream": "rtl/cve2_if_stage.sv",
+          "sha256": "c42468e108838a1c78bdddde679ba520d4acf9396176637c7b30a4f06a23a325"
+        },
+        {
+          "upstream": "rtl/cve2_load_store_unit.sv",
+          "sha256": "d7f23ac068c9ef6afeef0b1f56a96ee0bf3a7ae51f43352f46a81199c72b1f56"
+        },
+        {
+          "upstream": "rtl/cve2_multdiv_fast.sv",
+          "sha256": "0dc472630421e02d3e138eaca857ea2f1b1ef719a7b5830fbb1e654a624eac52"
+        },
+        {
+          "upstream": "rtl/cve2_multdiv_slow.sv",
+          "sha256": "9ef95c2abd6bdd8afb8b8d333dc1ad6f32d099bdace6a7d241359c93d2d878b5"
+        },
+        {
+          "upstream": "rtl/cve2_pkg.sv",
+          "sha256": "b656d1bae7dd486e7a4a87eb67f9d99a473988212d988f19ce2753c83645c038"
+        },
+        {
+          "upstream": "rtl/cve2_pmp.sv",
+          "sha256": "fa63493ce456cd686b4b3faab1242d1860dd41084b24b668cde83511bb9df805"
+        },
+        {
+          "upstream": "rtl/cve2_pmp_reset_default.svh",
+          "sha256": "a557eeec799ae8e1d535fe0ed0f9ba963b1d8fe16481c52ad348111670d94cdb"
+        },
+        {
+          "upstream": "rtl/cve2_prefetch_buffer.sv",
+          "sha256": "345ff7275ee8e0cd3f0e86051deea98e320cca71ee3336a6175d867caa5e8379"
+        },
+        {
+          "upstream": "rtl/cve2_register_file_ff.sv",
+          "sha256": "4eeb8486f78d4c649397537979e5b668a3e16a1ce2b2ee2387eabab042161e0a"
+        },
+        {
+          "upstream": "rtl/cve2_top.sv",
+          "sha256": "d7bdb559738c0ccbe8f92ee3f194e92d7f9223f1066ed63f3a2bb1850e240b82"
+        },
+        {
+          "upstream": "rtl/cve2_wb.sv",
+          "sha256": "77157d52a21daaac8c63e585b9acae97a878ecce7a8c4e0571c2b6315d01f796"
+        },
+        {
+          "upstream": "syn/README.md",
+          "sha256": "f109a143f2cdd4d9de5fdedf4bb111c3f7a38609f653c02a1b97ffd31381d4bd"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/dv/sv/dv_utils/dv_fcov_macros.svh",
+          "sha256": "b07af285c90c267c7116852cc0e33ffc3f71901e85e9bc3c5e19d272d2376bba"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert.sv",
+          "sha256": "616924f28816e80caee1df1b103228322b74f531c51f8829a3b14b2c6ea1fef7"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_dummy_macros.svh",
+          "sha256": "e8a3676be9a8d0eec724ce8e2f3d1295bf94b3a7c6777b3933e40a01f5cd2185"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_sec_cm.svh",
+          "sha256": "2a0c8afc09650d18d8d30adb244793bf8b57d73b87a17beb8119624f355904e9"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_standard_macros.svh",
+          "sha256": "d0b543e7f5aa0bee22e0fc23c6ffc286cadcc888f8ac5a6153668b59d2f9660b"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_assert_yosys_macros.svh",
+          "sha256": "37144f4341f844d7021848d3043187aabab17247b93358c98a24184d34685d87"
+        },
+        {
+          "upstream": "vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_pkg.sv",
+          "sha256": "4492e3f0a6615703239364fa2f52a41e0bf73c5335916b7cd82a311a9af09147"
+        }
+      ]
     }
   ]
 }

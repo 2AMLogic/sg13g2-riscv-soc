@@ -2,6 +2,33 @@
 
 cocotb testbenches. Recorded results are append-only evidence.
 
+## SoC simulation
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install cocotb==2.0.1
+scripts/sim.sh
+```
+
+It checks the tools against [`scripts/setup-env.sh`](../scripts/setup-env.sh) (Icarus, sv2v, cocotb;
+Verilator must be present), fetches and hash-checks CVE2 (network access needed), converts it, and runs
+the boot, banner, echo, GPIO, timer, crossbar, reset-synchronizer and peripheral benches, then a negative
+control with one expected banner byte perturbed. CI runs the same script
+([`sim.yml`](../.github/workflows/sim.yml)).
+
+**The SRAM is behavioural** ([`models/soc_sram_i_behavioural.sv`](models/soc_sram_i_behavioural.sv)).
+No `sg13g2-sram` macro is used, so these results say nothing about the macro, its write mask, bank
+decode or timing. `soc_top` and `soc_fabric` are built with `ISRAM_1RW=1` and `ISRAM_AW=DSRAM_AW=10`.
+GPIO is the origin's 8 bits and there is no SPI master.
+
+The benches, [`Makefile`](Makefile) and [`cocotb.mk`](cocotb.mk) are stamped from `sky130-riscv-soc`
+([`REUSE.md`](../REUSE.md)) and are not edited here; their comments describe the origin.
+[`GNUmakefile`](GNUmakefile) is this repo's layer over them. With CVE2 converted and cocotb on `PATH`,
+`make -C verification soc-echo` (or any other target) runs one bench; remove `sim_build/` after changing
+parameters. `soc-negative` here replaces the stamped recipe (make warns about the override) and passes
+only on the transcript mismatch. The `soc-gate` target belongs to the sky130 netlist and does not work here.
+
+## Other harnesses and records
+
 - [`footprint/`](footprint/): firmware footprint harness. Measures a firmware image against each
   on-die SRAM of the proposed memory map; its records are under `records/footprint/`.
 - [`records/area/`](records/area/): area-budget records, made by [`flow/area/`](../flow/area/). Estimates

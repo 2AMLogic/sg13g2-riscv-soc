@@ -1,0 +1,61 @@
+name: sim
+
+# The SoC simulation: scripts/sim.sh, the same command as a local run. The steps
+# here only install the tools it checks, at the pins in scripts/setup-env.sh.
+# It fetches CVE2, which is why it is apart from check.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the tool pins
+        run: grep -E '^PIN_[A-Z0-9_]+=' scripts/setup-env.sh | sed -E 's/^([A-Z0-9_]+)="([^"]*)".*/\1=\2/' >> "$GITHUB_ENV"
+      - name: Install Verilator and the Icarus build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends verilator autoconf bison flex g++ gperf make
+      - name: Cache Icarus Verilog
+        id: iverilog
+        uses: actions/cache@v4
+        with:
+          path: ~/iverilog
+          key: iverilog-ubuntu-24.04-${{ env.PIN_IVERILOG_COMMIT }}
+      - name: Build Icarus Verilog at the pin
+        if: steps.iverilog.outputs.cache-hit != 'true'
+        run: |
+          git init -q "$RUNNER_TEMP/iverilog-src"
+          cd "$RUNNER_TEMP/iverilog-src"
+          git fetch -q --depth 1 https://github.com/steveicarus/iverilog "$PIN_IVERILOG_COMMIT"
+          git checkout -q FETCH_HEAD
+          sh autoconf.sh
+          ./configure --prefix="$HOME/iverilog"
+          make -j2
+          make install
+      - name: Install sv2v and cocotb at the pins
+        run: |
+          echo "$HOME/iverilog/bin" >> "$GITHUB_PATH"
+          d="$RUNNER_TEMP/sv2v"
+          mkdir -p "$d" "$HOME/.local/bin"
+          curl -fsSL --retry 2 -o "$d/sv2v.zip" "https://github.com/zachjs/sv2v/releases/download/${PIN_SV2V}/sv2v-Linux.zip"
+          echo "${PIN_SV2V_SHA256}  $d/sv2v.zip" | sha256sum -c -
+          unzip -q "$d/sv2v.zip" -d "$d"
+          install -m 755 "$d/sv2v-Linux/sv2v" "$HOME/.local/bin/sv2v"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          python3 -m venv .venv
+          .venv/bin/pip install "cocotb==${PIN_COCOTB}"
+      - name: scripts/sim.sh
+        # An inherited core path must not redirect the run.
+        env:
+          CVE2_BUILD_REL: build/redirected
+        run: bash scripts/sim.sh
