@@ -3,7 +3,7 @@
 Passes only if the simulation ran and failed on the transcript comparison, so a
 compile error or a missing input cannot stand in for the rejection.
 
-Run through `make -C verification soc-negative-strict`.
+Run through `make -C verification soc-negative`.
 """
 import os
 import subprocess

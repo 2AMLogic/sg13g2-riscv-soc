@@ -14,12 +14,19 @@ if [[ -x .venv/bin/cocotb-config ]]; then
 fi
 # Settings from the caller's shell that would narrow or redirect the run.
 unset SOC_GATE SOC_PERTURB COCOTB_TEST_FILTER COCOTB_TESTCASE TESTCASE
-unset COMPILE_ARGS CVE2_LOCK CVE2_OUT CVE2_BUILD CVE2_BASE_URL SV2V
+unset COMPILE_ARGS CVE2_LOCK CVE2_OUT CVE2_BUILD CVE2_BUILD_REL CVE2_BASE_URL SV2V
 
 scripts/setup-env.sh --check
 scripts/fetch-cve2.sh
 scripts/convert-cve2.sh
 # cocotb does not rebuild when only the parameters change.
 rm -rf verification/sim_build
-make -C verification sim
+# CVE2_BUILD_REL names the directory convert-cve2.sh wrote; on the command line
+# it also wins over one carried in MAKEFLAGS.
+make -C verification sim CVE2_BUILD_REL=build/cve2
+# The negative control must not pass when the run cannot be built at all.
+if make -C verification soc-negative CVE2_BUILD_REL=build/absent >/dev/null 2>&1; then
+    echo "sim: soc-negative passed without a CVE2 build" >&2
+    exit 1
+fi
 echo "sim: all benches passed"

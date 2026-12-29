@@ -24,7 +24,8 @@ The benches, [`Makefile`](Makefile) and [`cocotb.mk`](cocotb.mk) are stamped fro
 ([`REUSE.md`](../REUSE.md)) and are not edited here; their comments describe the origin.
 [`GNUmakefile`](GNUmakefile) is this repo's layer over them. With CVE2 converted and cocotb on `PATH`,
 `make -C verification soc-echo` (or any other target) runs one bench; remove `sim_build/` after changing
-parameters. The `soc-gate` target belongs to the sky130 netlist and does not work here.
+parameters. `soc-negative` here replaces the stamped recipe (make warns about the override) and passes
+only on the transcript mismatch. The `soc-gate` target belongs to the sky130 netlist and does not work here.
 
 ## Other harnesses and records
 

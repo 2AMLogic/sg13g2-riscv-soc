@@ -7,8 +7,9 @@
 #   2. Every soc_top and soc_fabric build has a single-port instruction SRAM
 #      and 4 KB per SRAM (ISRAM_1RW=1, ISRAM_AW=DSRAM_AW=10). The stamped
 #      defaults are the sky130 build (two-port, 8 KB).
-#   3. `sim` is the whole suite, with a negative control that accepts only the
-#      transcript mismatch as a failure.
+#   3. `sim` is the whole suite, and `soc-negative` accepts only the transcript
+#      mismatch as a failure. Overriding that stamped target makes make print
+#      an "overriding recipe" warning; it is expected.
 #
 # Run the suite with scripts/sim.sh, which checks the tools and fetches CVE2
 # first. The stamped `soc-gate` target belongs to the sky130 netlist and does
@@ -37,10 +38,10 @@ boot $(addprefix soc-,$(SOC_TESTS)): export COMPILE_ARGS = $(SOC_ARGS)
 
 # xbar-1rw and boot-1rw set the same parameters themselves. xbar-fabric and boot
 # would repeat them here, so `sim` leaves them out.
-.PHONY: sim soc-negative-strict
-sim: xbar-1rw xbar-rst periph boot-1rw soc soc-negative-strict
+.PHONY: sim
+sim: xbar-1rw xbar-rst periph boot-1rw soc soc-negative
 
-# The stamped `soc-negative` passes on any failing make, a compile error
-# included. This one checks which failure it was.
-soc-negative-strict:
+# The stamped recipe passes on any failing make, a missing input or a compile
+# error included. This one replaces it and checks which failure it was.
+soc-negative:
 	@SOC_NEGATIVE_MAKE="$(MAKE)" $(PYTHON_BIN) -I $(HERE)/tools/check_soc_negative.py
