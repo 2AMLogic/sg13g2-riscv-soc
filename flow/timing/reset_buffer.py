@@ -76,16 +76,16 @@ class Netlist:
     def __init__(self, document, top=TOP):
         module = document["modules"][top]
         self.cells = module["cells"]
-        self.ports = {name: (p["direction"], p["bits"]) for name, p in module["ports"].items()}
+        self.ports = module["ports"]
         # In declaration order, with the declared bit indices: positional and indexed connections depend on both.
         self.interface = [
             (name, p["direction"], len(p["bits"]), p.get("offset", 0), p.get("upto", 0), p.get("signed", 0))
-            for name, p in module["ports"].items()
+            for name, p in self.ports.items()
         ]
         self.driver = {}
-        for name, (direction, bits) in self.ports.items():
-            if direction != "output":
-                for i, bit in enumerate(bits):
+        for name, port in self.ports.items():
+            if port["direction"] != "output":
+                for i, bit in enumerate(port["bits"]):
                     self._drive(bit, ("port", name, i))
         for name, cell in self.cells.items():
             if set(cell["connections"]) - set(cell.get("port_directions", {})):
@@ -108,10 +108,25 @@ class Netlist:
                 if cell["port_directions"][pin] == "input":
                     for i, bit in enumerate(bits):
                         yield ("cell", name, pin, i), bit
-        for name, (direction, bits) in self.ports.items():
-            if direction == "output":
-                for i, bit in enumerate(bits):
+        for name, port in self.ports.items():
+            if port["direction"] == "output":
+                for i, bit in enumerate(port["bits"]):
                     yield ("port", name, i), bit
+
+    def load_name(self, load):
+        """The full pin name printed by OpenROAD. Yosys lists bits least significant first."""
+        if load[0] == "cell":
+            _, instance, pin, index = load
+            width = len(self.cells[instance]["connections"][pin])
+            name = f"{instance}/{pin}"
+        else:
+            _, name, index = load
+            port = self.ports[name]
+            width = len(port["bits"])
+            if port.get("upto"):
+                index = width - 1 - index
+            index += port.get("offset", 0)
+        return f"{name}[{index}]" if width > 1 else name
 
     def source(self, bit, through=frozenset()):
         """What drives `bit`, looking back through the buffers named in `through`."""
@@ -159,7 +174,7 @@ def compare_connectivity(before, after):
 
 
 def reset_network(netlist):
-    """The synchronizer's output net and the buffers on it: driver pins with their loads, and the sinks."""
+    """The synchronizer's output net and its buffers: drivers with fan-outs, and full sink pin names."""
     loads = {}
     for load, bit in netlist.loads():
         loads.setdefault(bit, []).append(load)
@@ -182,12 +197,12 @@ def reset_network(netlist):
             if cell and BUFFER.match(cell["type"]):
                 todo.append((cell["connections"]["X"][0], ("cell", load[1], "X", 0)))
             else:
-                sinks.append(load)
+                sinks.append(netlist.load_name(load))
     return drivers, sinks
 
 
 def sta_pin(instance, pin):
-    """OpenSTA's name of a pin of a flat netlist: a `/` inside the instance name is escaped."""
+    """Escape slashes inside a flat instance name for `sta::find_pin`."""
     return instance.replace("/", "\\/") + "/" + pin
 
 
@@ -300,8 +315,8 @@ def equivalence(run_dir, pdk_dir, env, macros):
     """`klt equiv` of `flat.v` against `buffered.v`, as the tool reports it: the whole design, then with the
     memory instances cut out.
 
-    A verdict other than `equivalent` or `inconclusive` (a `counterexample`) raises. An attempt the tool
-    refuses is reported as `error`. Each response is kept in `run_dir` as `equiv_response_<n>.json`.
+    The whole design must get a verdict. After an inconclusive verdict the SRAM cut can be refused.
+    Each response is kept in `run_dir` as `equiv_response_<n>.json`.
     """
     liberty = _libraries(pdk_dir, "typ_1p20V_25C")[0]
     side = {"top": TOP, "liberty": liberty, "blackbox_verilog": ["blackbox.v"]}
@@ -316,7 +331,10 @@ def equivalence(run_dir, pdk_dir, env, macros):
     attempts = (("whole design", {}), ("memory instances cut", {"opaque_cut": sorted(macros)}))
     for number, (name, extra) in enumerate(attempts):
         _write(os.path.join(run_dir, "equiv.json"), json.dumps(dict(request, **extra), indent=1))
-        _, stdout, stderr = _run(["klt", "equiv", "equiv.json", "--format", "json"], run_dir, env)
+        try:
+            _, stdout, stderr = _run(["klt", "equiv", "equiv.json", "--format", "json"], run_dir, env)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RepairError(f"klt equiv, {name}: {exc}") from exc
         try:
             # `klt` writes an error document to stderr, a verdict to stdout.
             response = json.loads(stdout.strip() or stderr[stderr.find("{") :])
@@ -325,43 +343,43 @@ def equivalence(run_dir, pdk_dir, env, macros):
         kept = os.path.join(run_dir, f"equiv_response_{number}.json")
         _write(kept, json.dumps(response, indent=1))
         error = response.get("error")
-        if not error and response["status"] not in ("equivalent", "inconclusive"):
+        status = response.get("status")
+        if error is not None:
+            message = error["message"]
+            # The pinned klt identifies a refused cut by the request field and the instance it rejected.
+            refused = any(message.startswith(f"request.opaque_cut '{macro}':") for macro in macros)
+            if not extra or out[0]["status"] != "inconclusive" or not refused or status is not None:
+                raise RepairError(f"klt equiv, {name}: {message}; see {kept}")
+            status = "error"
+            messages = [message]
+        elif status not in ("equivalent", "inconclusive"):
             detail = json.dumps(response.get("diagnostics", []))[:2000]
-            raise RepairError(f"klt equiv, {name}: {response['status']}; see {kept}: {detail}")
-        out.append(
-            {
-                "attempt": name,
-                "engine": "yosys-sequential",
-                "status": "error" if error else response["status"],
-                "messages": sorted(
-                    {error["message"]} if error else {d["message"] for d in response.get("diagnostics", [])}
-                ),
-            }
-        )
+            raise RepairError(f"klt equiv, {name}: {status}; see {kept}: {detail}")
+        else:
+            messages = sorted({d["message"] for d in response.get("diagnostics", [])})
+        out.append({"attempt": name, "engine": "yosys-sequential", "status": status, "messages": messages})
     return out
 
 
 def corner_electrical(run_dir, env, pdk_dir, corner, drivers, sinks):
     """Largest fan-out, slew and load on the reset network at `corner`, and its slew and capacitance violations."""
-    pins = [sta_pin(d["instance"], d["pin"]) for d in drivers]
+    lookups = [sta_pin(d["instance"], d["pin"]) for d in drivers]
     body = ["report_check_types -max_slew -max_capacitance -violators -no_line_splits"]
-    body.append("foreach name {" + " ".join(f"{{{p}}}" for p in pins) + "} {")
+    body.append("foreach name {" + " ".join(f"{{{p}}}" for p in lookups) + "} {")
     body.append("  set pin [sta::find_pin $name]")
     body.append('  puts "PIN $name [get_property $pin slew_max]"')
     body.append("  report_net -digits 6 [get_full_name [$pin net]]")
     body.append("}")
     out = _openroad(run_dir, env, f"electrical_{corner}.tcl", pdk_dir, corner, "buffered.v", body)
     found = re.findall(r"^PIN (\S+) (\S+)$.*?^\s*Pin capacitance: (?:[\d.]+-)?([\d.]+)", out, re.M | re.S)
-    if [name for name, _, _ in found] != pins:
+    if [name for name, _, _ in found] != lookups:
         raise RepairError(f"{corner}: not every reset driver was reported")
-    # Every pin on every reset net segment: the drivers, the input of each buffer below the root, the sinks.
-    network = set(pins) | {sta_pin(d["instance"], "A") for d in drivers[1:]}
-    for load in sinks:
-        network.add(sta_pin(load[1], load[2]) if load[0] == "cell" else load[1])
+    # report_check_types prints flat names with literal slashes. Match the entire pin, including bus indices.
+    network = set(sinks)
+    network.update(f"{d['instance']}/{d['pin']}" for d in drivers)
+    network.update(f"{d['instance']}/A" for d in drivers[1:])
     violations = parse_violations(out.split("\nPIN ")[0])
-    on_reset = [v for v in violations if v["pin"].split("[")[0] in network or v["pin"] in network]
-    for violation in on_reset:
-        violation["pin"] = violation["pin"].replace("\\/", "/")
+    on_reset = [v for v in violations if v["pin"] in network]
     return {
         "corner": corner,
         "max_fanout": max(d["fanout"] for d in drivers),

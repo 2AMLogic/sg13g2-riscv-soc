@@ -1,6 +1,7 @@
 """Tests of the timing study's own steps. No tools, no PDK."""
 
 import json
+import re
 import tempfile
 import unittest
 from unittest import mock
@@ -216,23 +217,74 @@ class ResetBuffer(unittest.TestCase):
         with self.assertRaises(reset_buffer.RepairError):
             reset_buffer.restore_port_order(written.replace("c,", "d,"), original)
 
-    def test_a_violation_on_a_buffer_input_alone_is_counted(self):
-        drivers, sinks = reset_buffer.reset_network(design(buffered()))
-        report = "max slew\n\ngain2/A 2.5 3.0 -0.5 (VIOLATED)\nother/A 2.5 3.0 -0.5 (VIOLATED)\n"
+    def electrical(self, cells, report):
+        drivers, sinks = reset_buffer.reset_network(design(cells))
         for d in drivers:
             pin = reset_buffer.sta_pin(d["instance"], d["pin"])
             report += f"PIN {pin} 0.1\nNet n\n Pin capacitance: 0.01\n"
-        with mock.patch.object(reset_buffer, "_openroad", return_value=report):
-            got = reset_buffer.corner_electrical("run", {}, "pdk", "slow", drivers, sinks)
-        self.assertEqual([v["pin"] for v in got["violations"]], ["gain2/A"])
+        with mock.patch.object(reset_buffer, "_openroad", return_value=report) as openroad:
+            result = reset_buffer.corner_electrical("run", {}, "pdk", "slow", drivers, sinks)
+        self.assertIn(r"{u_rst_sync\/_1_/Q}", openroad.call_args.args[-1][1])
+        return result["violations"]
+
+    def test_a_violation_on_a_buffer_input_alone_is_counted(self):
+        report = "max slew\n\ngain2/A 2.5 3.0 -0.5 (VIOLATED)\nother/A 2.5 3.0 -0.5 (VIOLATED)\n"
+        self.assertEqual([v["pin"] for v in self.electrical(buffered(), report)], ["gain2/A"])
+
+    def test_flattened_pins_match_report_names_and_keep_indices(self):
+        cells = buffered()
+        cells["u_core/regs[3]/_5_"] = cells.pop("b")
+        report = (
+            "max slew\n\nPin Limit Slew Slack\n---\n"
+            "u_rst_sync/_1_/Q 2.51 91.49 -88.98 (VIOLATED)\n"
+            "u_core/regs[3]/_5_/RESET_B 2.51 3.00 -0.49 (VIOLATED)\n"
+            "u_core/regs[4]/_5_/RESET_B 2.51 3.00 -0.49 (VIOLATED)\n"
+            "max capacitance\n\nPin Limit Cap Slack\n---\n"
+            "u_rst_sync/_1_/Q 0.30 14.76 -14.46 (VIOLATED)\n"
+        )
+        self.assertEqual(
+            [(v["check"], v["pin"]) for v in self.electrical(cells, report)],
+            [
+                ("max_transition", "u_rst_sync/_1_/Q"),
+                ("max_transition", "u_core/regs[3]/_5_/RESET_B"),
+                ("max_capacitance", "u_rst_sync/_1_/Q"),
+            ],
+        )
+
+    def test_only_the_connected_bus_bit_is_counted(self):
+        cells = buffered()
+        cells["b"]["connections"]["RESET_B"] = [2, 8]
+        report = "max slew\nb/RESET_B[0] 2.51 3.00 -0.49 (VIOLATED)\nb/RESET_B[1] 2.51 3.00 -0.49 (VIOLATED)\n"
+        self.assertEqual([v["pin"] for v in self.electrical(cells, report)], ["b/RESET_B[1]"])
+
+    def test_reset_sink_uses_the_declared_output_index(self):
+        output = {"direction": "output", "bits": [8, 5], "offset": 4, "upto": 1}
+        _, sinks = reset_buffer.reset_network(design(buffered(), dict(PORTS, flags=output)))
+        self.assertIn("flags[5]", sinks)
+        self.assertNotIn("flags[4]", sinks)
 
     def test_a_repair_that_adds_no_buffer_is_refused(self):
         with self.assertRaisesRegex(timing.TimingError, "added no buffer"):
             timing.reset_facts("run", "pdk", {}, design(unbuffered()), design(unbuffered()), "u_rst_sync/_1_/Q")
 
+    def test_equivalence_tool_errors_stop_the_run_and_keep_the_diagnostic(self):
+        inconclusive = (4, json.dumps({"status": "inconclusive"}), "")
+        for message in ("$KLT_YOSYS_BINARY does not name a runnable yosys binary", "cannot read flat.v"):
+            failure = {"error": {"command": "equiv", "message": message}}
+            failed = (1, "", json.dumps(failure))
+            for attempt, replies in enumerate(([failed, failed], [inconclusive, failed])):
+                with self.subTest(message=message, attempt=attempt), tempfile.TemporaryDirectory() as run_dir:
+                    with mock.patch.object(reset_buffer, "_run", side_effect=replies) as run:
+                        with self.assertRaisesRegex(reset_buffer.RepairError, re.escape(message)):
+                            reset_buffer.equivalence(run_dir, "pdk", {}, ["m"])
+                    self.assertEqual(run.call_count, attempt + 1)
+                    with open(f"{run_dir}/equiv_response_{attempt}.json") as fh:
+                        self.assertEqual(json.load(fh), failure)
+
     def test_an_equivalence_counterexample_from_either_attempt_stops_the_run(self):
         inconclusive = (4, json.dumps({"status": "inconclusive"}), "")
-        refused = (1, "", json.dumps({"error": {"message": "opaque_cut refused"}}))
+        message = "request.opaque_cut 'm': on gold, a macro output reaches a flip-flop or latch control"
+        refused = (1, "", json.dumps({"error": {"message": message}}))
         counterexample = (3, json.dumps({"status": "counterexample", "diagnostics": [{"message": "q"}]}), "")
         with tempfile.TemporaryDirectory() as run_dir:
             for replies in ([counterexample], [inconclusive, counterexample]):
@@ -249,7 +301,7 @@ class ResetBuffer(unittest.TestCase):
         drivers, sinks = reset_buffer.reset_network(design(buffered()))
         self.assertEqual([d["instance"] for d in drivers], ["u_rst_sync/_1_", "gain1", "gain2"])
         self.assertEqual([d["fanout"] for d in drivers], [1, 2, 1])
-        self.assertEqual(sorted(s[1] for s in sinks), ["a", "b"])
+        self.assertEqual(sorted(sinks), ["a/RESET_B", "b/RESET_B"])
 
     def test_violations_are_read_under_their_heading(self):
         report = "max slew\n\nPin Limit Slew Slack\n---\ngain1/X 2.5 3.0 -0.5 (VIOLATED)\n\n"

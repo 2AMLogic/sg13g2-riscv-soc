@@ -29,9 +29,11 @@ make -C flow/timing check    # each record's README matches its timing.json; nee
    used: it fails on those overrides
    ([klayout-tools#11877](https://github.com/2AMLogic/klayout-tools/issues/11877)).
 3. Checks the result: `klt equiv`, whose verdict the record quotes, and a structural comparison that the
-   buffered netlist is the unbuffered one plus buffers, with the same ordered top ports and bit indices. A
-   `klt equiv` counterexample, any structural difference or a repair that adds no buffer stops the run.
-   The `opaque_cut` refusal the record quotes is [klayout-tools#12039](https://github.com/2AMLogic/klayout-tools/issues/12039).
+   buffered netlist is the unbuffered one plus buffers, with the same ordered top ports and bit indices.
+   The whole-design check must return a verdict. After an inconclusive verdict, the SRAM `opaque_cut`
+   refusal ([klayout-tools#12039](https://github.com/2AMLogic/klayout-tools/issues/12039)) still allows
+   the structural check. A tool failure, a counterexample, any structural difference or a repair that
+   adds no buffer stops the run.
 4. Measures the reset network's fan-out, slew, load and violations at each corner with OpenROAD.
 5. Runs one `klt sta` request over the three corners: ideal clock on `clk_i`, no wire-load model, no
    I/O delays, `soc_sram_i` an untimed black box.
