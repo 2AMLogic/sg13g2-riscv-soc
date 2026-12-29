@@ -93,6 +93,10 @@ until every file has verified.
    different finding fails the record. The latch's open `RESET_B` is accepted
    for the area figure only: nothing here simulates or places the netlist,
    and the mapping #5 does must tie it inactive or use a clock-gating cell.
+   Both gaps are filed against `2AMLogic/klayout-tools`: #11883, a tie in
+   `latch_map` for a pin the latch lacks, and #11884, a dead `assign` counted
+   as a reader of an undriven net. When the first lands, tie `RESET_B` in the
+   map and drop its acceptance.
 
 ## Running it
 
