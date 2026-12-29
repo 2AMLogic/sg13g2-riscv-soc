@@ -20,8 +20,8 @@ make -C flow/timing check    # each record's README matches its timing.json; nee
 ## What it does
 
 1. Runs `harness measure` of [`flow/area`](../area/README.md) and takes the `soc_boot` netlist (the
-   origin's boot image). It does not start a second synthesis flow. A failure of the area check "the
-   structural report is clean" is tolerated and recorded; any other failed check stops the run.
+   origin's boot image). It does not start a second synthesis flow. A failed area check stops the run;
+   the open inputs of the mapped netlist are accepted by name there, each with its evidence.
 2. Removes the `#(...)` override from the two `soc_sram_i` instances, which OpenSTA cannot read.
 3. Runs one `klt sta` request over the three corners: ideal clock on `clk_i`, no wire-load model, no
    I/O delays, `soc_sram_i` an untimed black box.
