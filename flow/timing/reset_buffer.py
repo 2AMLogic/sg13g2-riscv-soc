@@ -62,6 +62,11 @@ class Netlist:
         module = document["modules"][top]
         self.cells = module["cells"]
         self.ports = {name: (p["direction"], p["bits"]) for name, p in module["ports"].items()}
+        # In declaration order, with the declared bit indices: positional and indexed connections depend on both.
+        self.interface = [
+            (name, p["direction"], len(p["bits"]), p.get("offset", 0), p.get("upto", 0), p.get("signed", 0))
+            for name, p in module["ports"].items()
+        ]
         self.driver = {}
         for name, (direction, bits) in self.ports.items():
             if direction != "output":
@@ -125,7 +130,7 @@ def compare_connectivity(before, after):
         cell = after.cells[name]
         if not BUFFER.match(cell["type"]) or set(cell["connections"]) != {"A", "X"}:
             problems.append(f"added instance is not a buffer: {name} ({cell['type']})")
-    if {n: (d, len(b)) for n, (d, b) in before.ports.items()} != {n: (d, len(b)) for n, (d, b) in after.ports.items()}:
+    if before.interface != after.interface:
         problems.append("top ports differ")
     if problems:
         return problems
@@ -277,7 +282,11 @@ def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, e
 
 def equivalence(run_dir, pdk_dir, env, macros):
     """`klt equiv` of `flat.v` against `buffered.v`, as the tool reports it: the whole design, then with the
-    memory instances cut out."""
+    memory instances cut out.
+
+    A verdict other than `equivalent` or `inconclusive` (a `counterexample`) raises. An attempt the tool
+    refuses is reported as `error`. Each response is kept in `run_dir` as `equiv_response_<n>.json`.
+    """
     liberty = _libraries(pdk_dir, "typ_1p20V_25C")[0]
     side = {"top": TOP, "liberty": liberty, "blackbox_verilog": ["blackbox.v"]}
     request = {
@@ -288,7 +297,8 @@ def equivalence(run_dir, pdk_dir, env, macros):
         "gate": dict(side, sources=["buffered.v"]),
     }
     out = []
-    for name, extra in (("whole design", {}), ("memory instances cut", {"opaque_cut": sorted(macros)})):
+    attempts = (("whole design", {}), ("memory instances cut", {"opaque_cut": sorted(macros)}))
+    for number, (name, extra) in enumerate(attempts):
         _write(os.path.join(run_dir, "equiv.json"), json.dumps(dict(request, **extra), indent=1))
         _, stdout, stderr = _run(["klt", "equiv", "equiv.json", "--format", "json"], run_dir, env)
         try:
@@ -296,7 +306,12 @@ def equivalence(run_dir, pdk_dir, env, macros):
             response = json.loads(stdout.strip() or stderr[stderr.find("{") :])
         except ValueError:
             raise RepairError(f"klt equiv gave no response: {stderr.strip()[-2000:]}") from None
+        kept = os.path.join(run_dir, f"equiv_response_{number}.json")
+        _write(kept, json.dumps(response, indent=1))
         error = response.get("error")
+        if not error and response["status"] not in ("equivalent", "inconclusive"):
+            detail = json.dumps(response.get("diagnostics", []))[:2000]
+            raise RepairError(f"klt equiv, {name}: {response['status']}; see {kept}: {detail}")
         out.append(
             {
                 "attempt": name,
@@ -323,7 +338,8 @@ def corner_electrical(run_dir, env, pdk_dir, corner, drivers, sinks):
     found = re.findall(r"^PIN (\S+) (\S+)$.*?^\s*Pin capacitance: (?:[\d.]+-)?([\d.]+)", out, re.M | re.S)
     if [name for name, _, _ in found] != pins:
         raise RepairError(f"{corner}: not every reset driver was reported")
-    network = set(pins)
+    # Every pin on every reset net segment: the drivers, the input of each buffer below the root, the sinks.
+    network = set(pins) | {sta_pin(d["instance"], "A") for d in drivers[1:]}
     for load in sinks:
         network.add(sta_pin(load[1], load[2]) if load[0] == "cell" else load[1])
     violations = parse_violations(out.split("\nPIN ")[0])

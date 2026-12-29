@@ -1,6 +1,9 @@
 """Tests of the timing study's own steps. No tools, no PDK."""
 
+import json
+import tempfile
 import unittest
+from unittest import mock
 
 import reset_buffer
 import timing
@@ -160,8 +163,10 @@ def cell(kind, **pins):
     return {"type": kind, "port_directions": directions, "connections": {p: [b] for p, b in pins.items()}}
 
 
-def design(cells):
-    ports = {"clk_i": {"direction": "input", "bits": [2]}, "q": {"direction": "output", "bits": [5]}}
+PORTS = {"clk_i": {"direction": "input", "bits": [2]}, "q": {"direction": "output", "bits": [5]}}
+
+
+def design(cells, ports=PORTS):
     return reset_buffer.Netlist({"modules": {"soc_top": {"ports": ports, "cells": cells}}})
 
 
@@ -194,6 +199,43 @@ class ResetBuffer(unittest.TestCase):
         del lost["b"]
         for cells in (moved, inverter, lost):
             self.assertTrue(reset_buffer.compare_connectivity(design(unbuffered()), design(cells)))
+
+    def test_port_order_and_bit_indices_are_part_of_the_interface(self):
+        bus = {"direction": "input", "bits": [10, 11]}
+        ports = dict(PORTS, gpio_i=bus)
+        reordered = {name: ports[name] for name in ("gpio_i", "clk_i", "q")}
+        for other in (reordered, dict(ports, gpio_i=dict(bus, upto=1)), dict(ports, gpio_i=dict(bus, offset=1))):
+            got = reset_buffer.compare_connectivity(design(unbuffered(), ports), design(buffered(), other))
+            self.assertEqual(got, ["top ports differ"])
+
+    def test_a_violation_on_a_buffer_input_alone_is_counted(self):
+        drivers, sinks = reset_buffer.reset_network(design(buffered()))
+        report = "max slew\n\ngain2/A 2.5 3.0 -0.5 (VIOLATED)\nother/A 2.5 3.0 -0.5 (VIOLATED)\n"
+        for d in drivers:
+            pin = reset_buffer.sta_pin(d["instance"], d["pin"])
+            report += f"PIN {pin} 0.1\nNet n\n Pin capacitance: 0.01\n"
+        with mock.patch.object(reset_buffer, "_openroad", return_value=report):
+            got = reset_buffer.corner_electrical("run", {}, "pdk", "slow", drivers, sinks)
+        self.assertEqual([v["pin"] for v in got["violations"]], ["gain2/A"])
+
+    def test_a_repair_that_adds_no_buffer_is_refused(self):
+        with self.assertRaisesRegex(timing.TimingError, "added no buffer"):
+            timing.reset_facts("run", "pdk", {}, design(unbuffered()), design(unbuffered()), "u_rst_sync/_1_/Q")
+
+    def test_an_equivalence_counterexample_from_either_attempt_stops_the_run(self):
+        inconclusive = (4, json.dumps({"status": "inconclusive"}), "")
+        refused = (1, "", json.dumps({"error": {"message": "opaque_cut refused"}}))
+        counterexample = (3, json.dumps({"status": "counterexample", "diagnostics": [{"message": "q"}]}), "")
+        with tempfile.TemporaryDirectory() as run_dir:
+            for replies in ([counterexample], [inconclusive, counterexample]):
+                with mock.patch.object(reset_buffer, "_run", side_effect=replies):
+                    with self.assertRaisesRegex(reset_buffer.RepairError, "counterexample"):
+                        reset_buffer.equivalence(run_dir, "pdk", {}, ["m"])
+                with open(f"{run_dir}/equiv_response_{len(replies) - 1}.json") as fh:
+                    self.assertEqual(json.load(fh)["status"], "counterexample")
+            with mock.patch.object(reset_buffer, "_run", side_effect=[inconclusive, refused]):
+                got = reset_buffer.equivalence(run_dir, "pdk", {}, ["m"])
+        self.assertEqual([a["status"] for a in got], ["inconclusive", "error"])
 
     def test_the_reset_network_is_followed_through_its_buffers(self):
         drivers, sinks = reset_buffer.reset_network(design(buffered()))

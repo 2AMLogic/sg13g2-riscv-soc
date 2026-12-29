@@ -581,6 +581,8 @@ def reset_facts(run_dir, pdk_dir, env, before, after, root_pin):
     problems = reset_buffer.compare_connectivity(before, after)
     if problems:
         raise TimingError("buffering changed more than buffers: " + "; ".join(problems[:10]))
+    if not added:
+        raise TimingError("the repair added no buffer to the reset net")
     drivers, sinks = reset_buffer.reset_network(after)
     if sorted(d["instance"] for d in drivers[1:]) != added:
         raise TimingError("an added buffer is not on the reset network")
