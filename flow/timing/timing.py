@@ -476,6 +476,8 @@ def measure(record_id):
         json.dump(req, fh, indent=1)
     command = ["klt", "sta", "request.json", "--pdk", PDK, "--pdk-root", pdk_root, "--format", "json"]
     done = subprocess.run(command, cwd=run_dir, env=env, capture_output=True, text=True, timeout=3600)
+    with open(os.path.join(run_dir, "response.json"), "w") as fh:
+        fh.write(done.stdout)
     try:
         sta = json.loads(done.stdout)
     except ValueError:
@@ -513,7 +515,7 @@ def measure(record_id):
             "overrides_removed": removed,
             "image": IMAGE,
             "image_path": next(f["path"] for f in pins["files"] if f["role"] == f"rom-image-{IMAGE}"),
-            "image_sha256": area["images"][IMAGE]["sha256"],
+            "image_sha256": area["logic"]["images"][IMAGE]["sha256"],
             "area_record": previous,
             "area_record_sha256": previous_sha,
         },
