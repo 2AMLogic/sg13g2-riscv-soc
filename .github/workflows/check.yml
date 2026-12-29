@@ -1,8 +1,8 @@
 name: check
 
 # Runs scripts/check-ci.sh, the same script `npm run check:ci` and `npm test`
-# run: the reuse check, both harness test suites, the area record check and
-# ruff. Nothing here synthesizes, uses a PDK or fetches design sources.
+# run: the reuse check, both harness test suites, the power-smoke comparison
+# tests, the area record check and ruff. Nothing here synthesizes, uses a PDK or fetches design sources.
 #
 # The footprint end-to-end tests run with Ubuntu's RISC-V GCC (13.2.0). One
 # test stays skipped: test_latest_record_is_reproduced, because the committed

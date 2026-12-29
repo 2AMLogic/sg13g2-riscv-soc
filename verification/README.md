@@ -38,3 +38,6 @@ only on the transcript mismatch. The `soc-gate` target belongs to the sky130 net
   The [current record](records/area/20261229T030941Z-74fcbb7/README.md) reproduces them with klt `0.10.15.dev766+gf8010b904faa`
   and dispositions the eight open inputs that build reports in the mapped netlist, each by name with its evidence.
   At nominal utilisation, eight banks need 3.196 mm² and one bank needs 1.218 mm².
+- [`records/timing/`](records/timing/): pre-route timing estimate records, made by [`flow/timing/`](../flow/timing/).
+  Not signoff evidence. The [current record](records/timing/20261229T014702Z-37fd060/README.md) times the area netlist
+  at 20 ns at three corners: the unbuffered reset net misses recovery at all three; no other path group fails.

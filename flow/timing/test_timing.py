@@ -1,0 +1,158 @@
+"""Tests of the timing study's own steps. No tools, no PDK."""
+
+import unittest
+
+import timing
+
+NETLIST = """module soc_top(clk_i);
+  input clk_i;
+  fabric u_fabric (
+    .clk_i(clk_i)
+  );
+  core u_core (
+    .clk_i(clk_i)
+  );
+endmodule
+module core(clk_i);
+  input clk_i;
+  sg13g2_dllrq_1 _3_ (
+    .GATE_N(clk_i)
+  );
+endmodule
+module fabric(clk_i);
+  input clk_i;
+  sg13g2_tielo _1_ (
+    .L_LO(_010_)
+  );
+  soc_sram_i #(
+    .AW(32'sd2),
+    .USE_PORT1(1'h0)
+  ) \\g.u_isram  (
+    .addr0(a[3:2]),
+    .addr1({ _010_, x }),
+    .clk0(clk_i),
+    .clk1(clk_i),
+    .csb0(c0),
+    .csb1(_010_),
+    .din0(d),
+    .dout0(q),
+    .web0(w),
+    .wmask0(be)
+  );
+endmodule
+"""
+
+BLACKBOX = """module soc_sram_i #(
+    parameter AW = 11
+) (
+    input  wire        clk0,
+    input  wire        csb0,
+    input  wire        web0,
+    input  wire [3:0]  wmask0,
+    input  wire [AW-1:0] addr0,
+    input  wire [31:0] din0,
+    output wire [31:0] dout0,
+    input  wire        clk1,
+    input  wire        csb1,
+    input  wire [AW-1:0] addr1,
+    output wire [31:0] dout1
+);
+endmodule
+"""
+
+
+def stage(pin, incr, path, fanout):
+    return {"pin": pin, "incr_ns": incr, "path_ns": path, "fanout": fanout, "cap_pf": 0.01, "slew_ns": 0.1}
+
+
+class Netlist(unittest.TestCase):
+    def test_only_the_parameter_override_is_removed(self):
+        stripped, removed = timing.strip_parameters(NETLIST)
+        self.assertEqual(removed, 1)
+        override = " #(\n    .AW(32'sd2),\n    .USE_PORT1(1'h0)\n  )"
+        self.assertEqual(stripped, NETLIST.replace(override, ""))
+
+    def test_memory_pins_are_counted_by_direction(self):
+        (only,) = timing.memory_pins(NETLIST, BLACKBOX)
+        self.assertEqual(only["instance"], "g.u_isram")
+        self.assertEqual(only["clock_pins"], 2)
+        self.assertEqual(only["input_bits"], 1 + 1 + 4 + 2 + 32 + 1 + 2)
+        self.assertEqual(only["tied_input_bits"], 2)
+        self.assertEqual(only["output_bits"], 32)
+        self.assertEqual(only["unconnected_bits"], 32)
+
+    def test_latch_is_found_by_hierarchical_name(self):
+        self.assertEqual(timing.instance_paths_of(NETLIST, "sg13g2_dllrq_1"), ["u_core/_3_"])
+
+
+class Attribution(unittest.TestCase):
+    def test_a_miss_that_is_one_overloaded_driver_is_load(self):
+        got = timing.attribute({"slack_ns": -60.0}, [stage("a/Q", 64.0, 64.0, 2000), stage("b/R", 0.0, 64.0, None)], 8)
+        self.assertEqual((got["logic_depth"], got["largest_fanout"], got["attribution"]), (0, 2000, "load"))
+        self.assertEqual(got["slack_without_overloaded_delay_ns"], 4.0)
+        self.assertEqual(got["endpoint_requirement_ns"], 16.0)
+
+    def test_a_miss_with_no_overloaded_stage_is_logic_depth(self):
+        stages = [stage("a/Q", 1.0, 1.0, 2), stage("g/Y", 20.0, 21.0, 2), stage("b/D", 0.0, 21.0, None)]
+        got = timing.attribute({"slack_ns": -1.2}, stages, 8)
+        self.assertEqual((got["logic_depth"], got["attribution"]), (1, "logic depth"))
+
+    def test_a_miss_the_load_does_not_cover_is_both(self):
+        stages = [stage("a/Q", 1.0, 1.0, 20), stage("g/Y", 25.0, 26.0, 2), stage("b/D", 0.0, 26.0, None)]
+        self.assertEqual(timing.attribute({"slack_ns": -6.2}, stages, 8)["attribution"], "load and logic depth")
+
+
+def corner(slack=-60.0):
+    path = {"check_type": "recovery", "startpoint": "a/Q", "endpoint": "b/R", "slack_ns": slack}
+    data = {"check_type": "setup", "startpoint": "c/Q", "endpoint": "d/D", "slack_ns": 5.0}
+    stages = {"stages": [stage("a/Q", 64.0, 64.0, 2000), stage("b/R", 0.0, 64.0, None)]}
+    return {
+        "corner": "slow",
+        "timing_status": "constrained",
+        "worst_slack_ns": slack,
+        "worst_hold_slack_ns": 0.1,
+        "setup_violation_count": 1,
+        "hold_violation_count": 0,
+        "violating_endpoints": {
+            "status": "ok",
+            "setup": [dict(path)],
+            "hold": [],
+            "setup_truncated": False,
+            "hold_truncated": False,
+        },
+        "worst_setup_path": dict(path, stages=stages),
+        "worst_hold_path": dict(data, stages=stages),
+        "worst_paths_by_group": {"setup": [path, data], "hold": []},
+        "constraint_completeness": {
+            k: {"count": 0} for k in ("unconstrained_endpoints", "unclocked_registers", "unconstrained_inputs")
+        },
+        "instance_paths": {},
+        "electrical_checks": {"max_capacitance": {"net_count": 1}, "max_transition": {"net_count": 1}},
+        "deck": {"content_hash": "sha256:00"},
+    }
+
+
+class Summary(unittest.TestCase):
+    def test_failing_and_passing_groups_are_told_apart(self):
+        got = {g["group"]: g for g in timing.corner_summary(corner(), 8, [])["groups"]}
+        self.assertTrue(got["asynchronous"]["failing"])
+        self.assertEqual(got["asynchronous"]["path"]["attribution"], "load")
+        self.assertFalse(got["clk_i"]["failing"])
+        self.assertNotIn("path", got["clk_i"])
+
+    def test_an_unconstrained_run_is_refused(self):
+        with self.assertRaises(timing.TimingError):
+            timing.corner_summary(dict(corner(), timing_status="unconstrained"), 8, [])
+
+    def test_violators_that_do_not_add_up_are_refused(self):
+        with self.assertRaises(timing.TimingError):
+            timing.corner_summary(dict(corner(), setup_violation_count=2), 8, [])
+
+    def test_a_failing_group_without_its_stage_table_is_refused(self):
+        other = dict(corner(), worst_setup_path={"startpoint": "z/Q", "endpoint": "z/D"})
+        with self.assertRaises(timing.TimingError):
+            timing.corner_summary(other, 8, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
