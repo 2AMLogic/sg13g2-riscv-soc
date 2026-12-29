@@ -1,0 +1,27 @@
+{
+ "schema": "klt.sta.request/1",
+ "verilog": "soc_top_timed.v",
+ "hdl_toplevel": "soc_top",
+ "pdk": {
+  "cell_library": "sg13g2_stdcell",
+  "corners": [
+   "slow_1p08V_125C",
+   "typ_1p20V_25C",
+   "fast_1p32V_m40C"
+  ]
+ },
+ "constraints": {
+  "clock_port": "clk_i",
+  "clock_period_ns": 20.0,
+  "report_path_stages": true,
+  "max_violating_endpoints": 20000,
+  "report_instances": [
+   "u_core/core_clock_gate_i/_3_"
+  ]
+ },
+ "macros": [
+  {
+   "cell": "soc_sram_i"
+  }
+ ]
+}

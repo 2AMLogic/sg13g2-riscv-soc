@@ -1,0 +1,18 @@
+{
+ "record": "20261229T133501Z-124f0bf",
+ "generated_utc": "20261229T133501Z",
+ "source_commit": "124f0bf8ed476c0fc334e3390e1616f8885753b5",
+ "source_tree_dirty": false,
+ "estimate": true,
+ "tools": {
+  "klt": "klt 0.10.16.dev169+gb56da446577e",
+  "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+  "sv2v": "sv2v v0.0.13",
+  "openroad": "26Q3-1510-g6cb3f2b704"
+ },
+ "netlist_sha256": "08c20c90a99fe7ce42e66f650de58656bf2e2baa98fc316e16b3b63916212084",
+ "rerun": [
+  "make -C flow/timing record",
+  "make -C flow/timing check"
+ ]
+}
