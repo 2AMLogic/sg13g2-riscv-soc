@@ -1,9 +1,11 @@
 """The structural report against the accepted findings: dead reads, the named acceptance, and what still fails."""
 
 import copy
+import json
 import unittest
+from pathlib import Path
 
-from harness import liberty, structural
+from harness import liberty, measure, structural
 from harness.structural import NET, PIN
 from tests.support import LIBERTY
 
@@ -424,6 +426,22 @@ class VerdictTest(unittest.TestCase):
     def test_the_map_names_the_pins_it_leaves_open(self):
         self.assertEqual(structural.untied_pins(DECLARED, LATCH), ["RESET_B"])
         self.assertEqual(structural.untied_pins(liberty.Latch("GATE", "D", ("Q", "D", "GATE")), LATCH), ["GATE"])
+
+
+class CommittedRecordTest(unittest.TestCase):
+    def test_the_committed_record_carries_each_disposition(self):
+        root = Path(measure.RECORDS)
+        record = sorted(root.glob("*/area.json"))[-1]
+        doc = json.loads(record.read_text())
+        self.assertEqual(len(structural.ACCEPTED), 8)
+        for name in ("soc_banner", "soc_boot", "soc_dense"):
+            verdict = doc["synthesis"]["runs"][name]["structural_verdict"]
+            self.assertTrue(verdict["ok"], verdict["detail"])
+            self.assertEqual(len(verdict["accepted"]), 8, name)
+            for passed in verdict["accepted"]:
+                self.assertTrue(passed["reason"], name)
+                self.assertIn("which nothing reads" if passed["kind"] == NET else "latch map", passed["evidence"], name)
+        self.assertTrue(doc["synthesis"]["runs"]["wrapper"]["structural_verdict"]["ok"])
 
 
 if __name__ == "__main__":
