@@ -2,6 +2,9 @@
 # IHP-Open-PDK install (see README.md).
 PYTHON ?= python3
 
+# `record` replaces an earlier record only when told: make record SUPERSEDES=<id> REASON='<why>'
+export SUPERSEDES REASON
+
 .PHONY: test measure record check
 
 test:
@@ -11,7 +14,7 @@ measure:
 	$(PYTHON) timing.py measure
 
 record:
-	$(PYTHON) timing.py record
+	$(PYTHON) timing.py record $(if $(SUPERSEDES)$(REASON),--supersedes "$$SUPERSEDES" --reason "$$REASON")
 
 check:
 	$(PYTHON) timing.py check
