@@ -153,6 +153,11 @@ Every routed layout includes the macro GDS and gets two `klt erc` reads:
   `erc.unreachable_conductor` on `metal2` means the grid does not reach the pin;
   on `metal5`, that it does not reach the trunk. The probe spec declares no
   ties, because removing the labels would make every tie inside the macro fail.
+  klt tests a probe box against every island carrying the supply's name, so
+  reach counts only if the probe resolves that supply to exactly one labelled
+  island. This does not show which labelled shapes are on the island: a break
+  that cuts the pin and every label off from an unlabelled part of the grid
+  would not be seen.
 
 A clean tie read in `erc.json` is matched by label. It is not evidence that the
 macro's wells are powered.
@@ -182,7 +187,8 @@ python3 flow/power-smoke/run.py       # 0.10.9 baseline, about 25 minutes
 Each rewrites only its own records, and both clear `build/`, so do not run them
 at the same time. `compare.py` needs the same tools as `run.py`. It exits
 non-zero if a case's outcome or reach verdict differs from what it expects, if
-either ERC read of a routed case reports `erc.supply_short`, or if the DRC deck
+either ERC read of a routed case reports `erc.supply_short`, if the probe of one
+does not resolve each supply to exactly one labelled island, or if the DRC deck
 reports anything at a connection site of `m2-stub-r90`. DRC findings elsewhere
 do not affect it. `klt erc` lists `erc.supply_short` as `inapplicable`
 (`substrate_isolation_undecidable`) for these layouts, so a pass excludes no

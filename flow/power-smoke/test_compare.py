@@ -19,7 +19,7 @@ def record(rel):
 
 
 class Verdict(unittest.TestCase):
-    def replay(self, short=None, site_case=None, rejected=None):
+    def replay(self, short=None, site_case=None, rejected=None, split=None):
         """Run compare.main() on the records, with at most one injected fault."""
         recorded = record("summary.json")
         with tempfile.TemporaryDirectory() as tmp:
@@ -44,6 +44,12 @@ class Verdict(unittest.TestCase):
                 if short and short[0] == case:
                     reports[short[1]]["erc_findings"].append(
                         {"rule": "erc.supply_short", "net": "VDD", "other_net": "VSS", "layer": "metal2"})
+                if split == case:
+                    # The pin sits on a labelled rail cut off from the feed: klt still finds it
+                    # from a VDD label, so only the island count and this finding show the break.
+                    next(n for n in reports["erc-probe"]["nets"] if n["name"] == "VDD")["matched_islands"] = 2
+                    reports["erc-probe"]["erc_findings"].append(
+                        {"rule": "erc.unconnected_net", "net": "VDD", "other_net": None, "layer": None})
                 return reports
 
             def klt(args, commit=None):
@@ -82,6 +88,20 @@ class Verdict(unittest.TestCase):
                 self.assertEqual(status, 1)
                 self.assertEqual(len(summary["failures"]), 1)
                 self.assertIn(f"{label} reports VDD shorted to VSS", summary["failures"][0])
+
+    def test_split_supply_in_the_probe_is_not_reach(self):
+        status, summary = self.replay(split=compare.STUB)
+        self.assertEqual(status, 1)
+        self.assertEqual({net: row["a_lef_pin"] for net, row in summary["grid_reaches"][compare.STUB].items()},
+                         {"VDD": False, "VSS": True})
+        self.assertIn(f"{compare.STUB}: erc-probe resolves VDD to 2 labelled islands, expected 1",
+                      summary["failures"])
+
+    def test_split_supply_fails_a_case_expected_not_to_reach(self):
+        status, summary = self.replay(split=compare.NO_STUB)
+        self.assertEqual(status, 1)
+        self.assertEqual(len(summary["failures"]), 1)
+        self.assertIn("2 labelled islands", summary["failures"][0])
 
     def test_drc_finding_at_a_stub_site_fails(self):
         status, summary = self.replay(site_case=compare.STUB)

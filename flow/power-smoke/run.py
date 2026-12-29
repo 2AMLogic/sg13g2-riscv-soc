@@ -274,6 +274,10 @@ def run_erc(name, gds, request, commit=None):
 
 
 def reach(reports):
+    """Reach per supply. It counts only if the probe has one labelled island for that net."""
+    # klt tests a probe box against every island of the name, so on a split net a cut-off
+    # labelled rail that holds the pin would read as reached.
+    probe_islands = {n["name"]: n["matched_islands"] for n in reports["erc-probe"]["nets"]}
     findings = reports["erc-probe"]["erc_findings"]
     layer_of = {"a_lef_pin": "metal2", "b_m5_trunk": "metal5"}
     result = {}
@@ -281,7 +285,8 @@ def reach(reports):
         mine = [f for f in findings if f["net"] == net]
         if any(f["rule"] == "erc.missing_conductor" for f in mine):
             raise SystemExit(f"{net}: a probe box holds no conductor; the target is wrong: {mine}")
-        result[net] = {key: not any(f["rule"] == "erc.unreachable_conductor" and f["layer"] == layer for f in mine)
+        result[net] = {key: probe_islands[net] == 1
+                       and not any(f["rule"] == "erc.unreachable_conductor" and f["layer"] == layer for f in mine)
                        for key, layer in layer_of.items()}
     islands = {n["name"]: n["matched_islands"] for n in reports["erc"]["nets"]}
     for net, row in result.items():

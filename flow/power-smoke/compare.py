@@ -8,7 +8,9 @@ candidate and its no-stub twin: the curated `klt drc` deck.
 
 Needs what run.py needs. Run: python3 compare.py
 Exits non-zero if any case's outcome or reach verdict differs from CASES, if
-either ERC read of any routed case reports VDD shorted to VSS, or if the DRC
+either ERC read of any routed case reports VDD shorted to VSS, if the
+label-stripped probe of one does not resolve each supply to one labelled island,
+or if the DRC
 deck reports anything at a connection site of the stub candidate.
 """
 import concurrent.futures
@@ -141,6 +143,12 @@ def supply_shorts(case, reports):
             for label, data in reports.items() for f in data["erc_findings"] if f["rule"] == "erc.supply_short"]
 
 
+def probe_splits(case, reports):
+    """One failure per supply the probe does not resolve to one labelled island: its reach is undecidable."""
+    return [f"{case}: erc-probe resolves {n['name']} to {n['matched_islands']} labelled islands, expected 1"
+            for n in reports["erc-probe"]["nets"] if n["matched_islands"] != 1]
+
+
 def site_findings(drc):
     """One failure per stub-candidate site with a DRC finding. The rest of the layout is not judged."""
     return [f"{STUB}: DRC findings at the {net} connection site: {row['rule_counts']}"
@@ -204,7 +212,7 @@ def main():
                {"status": "not_run", "reason": f"no routed layout: {par[case]['error']}"}
                for case in DRC_CASES}
     for case, report in reports.items():
-        failures += supply_shorts(case, report)
+        failures += supply_shorts(case, report) + probe_splits(case, report)
     failures += site_findings(drc)
     for case, (_, _, _, want) in CASES.items():
         if want is None:
