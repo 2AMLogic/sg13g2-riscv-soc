@@ -1,0 +1,543 @@
+{
+ "schema": 1,
+ "record": "20261229T172012Z-bcffa1b",
+ "estimate": true,
+ "signoff_evidence": false,
+ "netlist": {
+  "synthesis_sha256": "11790b3fe6849e1aab8a7d550918a3e526764853d2edddb662106adeaeff726c",
+  "timed_sha256": "c56c5567419ebcba0bf919f7b08702e729e447738deaefbbcc76bd9671889922",
+  "overrides_removed": 2,
+  "port_order_restored": true,
+  "image": "boot",
+  "image_path": "firmware/boot/boot_rom.hex",
+  "image_sha256": "e775e123d30f51545700f445ac3b56b2f9540ccdaf5616410c029a87714961b2",
+  "area_record": "20261229T030941Z-74fcbb7",
+  "area_record_sha256": "11790b3fe6849e1aab8a7d550918a3e526764853d2edddb662106adeaeff726c"
+ },
+ "area_harness": {
+  "exit": 0,
+  "failed_checks": [],
+  "open_input_pins": 1,
+  "undriven_nets": 7
+ },
+ "boundary": {
+  "clock_port": "clk_i",
+  "clock_period_ns": 20.0,
+  "clock_mode": "ideal",
+  "wire_load_model": "none",
+  "io_delays": "none",
+  "fanout_limit": 8.0
+ },
+ "excluded_memory": {
+  "counted": "connected pin bits",
+  "instances": [
+   {
+    "instance": "g_isram_1rw.u_isram",
+    "clock_pins": 2,
+    "input_bits": 59,
+    "tied_input_bits": 11,
+    "output_bits": 32,
+    "unconnected_bits": 32
+   },
+   {
+    "instance": "u_dsram",
+    "clock_pins": 2,
+    "input_bits": 59,
+    "tied_input_bits": 11,
+    "output_bits": 32,
+    "unconnected_bits": 32
+   }
+  ],
+  "input_bits": 118,
+  "tied_input_bits": 22,
+  "output_bits": 64,
+  "clock_pins": 4
+ },
+ "reset": {
+  "root_pin": "u_rst_sync/_1_/Q",
+  "fanout_before": 2778,
+  "drivers": 398,
+  "sinks": 2778,
+  "cells_added": [
+   {
+    "cell": "sg13g2_buf_8",
+    "count": 397,
+    "area_um2": 9364.1184
+   }
+  ],
+  "connectivity": {
+   "loads": 57560,
+   "added": 397,
+   "problems": []
+  },
+  "equivalence": [
+   {
+    "attempt": "whole design",
+    "engine": "yosys-sequential",
+    "status": "inconclusive",
+    "messages": [
+     "cell 'gate.u_fabric/g_isram_1rw.u_isram' instantiates 'soc_sram_i', a declared blackbox with no logic model (a hard macro): the proof cannot reason through it, so equivalence is neither proven nor refuted -- inconclusive, not 'equivalent'; to prove the logic around one macro, use yosys-sequential with opaque_cut",
+     "cell 'gold.u_fabric/g_isram_1rw.u_isram' instantiates 'soc_sram_i', a declared blackbox with no logic model (a hard macro): the proof cannot reason through it, so equivalence is neither proven nor refuted -- inconclusive, not 'equivalent'; to prove the logic around one macro, use yosys-sequential with opaque_cut"
+    ]
+   },
+   {
+    "attempt": "memory instances cut",
+    "engine": "yosys-sequential",
+    "status": "error",
+    "messages": [
+     "request.opaque_cut 'u_fabric/g_isram_1rw.u_isram': on gold, a macro output reaches a flip-flop or latch control. A released ('z') or unknown macro output can decide it differently from any 0 or 1, which the two-state proof cannot model. Use logic operators, '==' or '?:' on the macro's outputs instead"
+    ]
+   }
+  ],
+  "electrical": [
+   {
+    "corner": "slow_1p08V_125C",
+    "max_fanout": 8,
+    "max_slew_ns": 0.07477,
+    "max_capacitance_pf": 0.06933,
+    "violations": []
+   },
+   {
+    "corner": "typ_1p20V_25C",
+    "max_fanout": 8,
+    "max_slew_ns": 0.05091,
+    "max_capacitance_pf": 0.07434,
+    "violations": []
+   },
+   {
+    "corner": "fast_1p32V_m40C",
+    "max_fanout": 8,
+    "max_slew_ns": 0.03553,
+    "max_capacitance_pf": 0.08054,
+    "violations": []
+   }
+  ]
+ },
+ "corners": [
+  {
+   "corner": "slow_1p08V_125C",
+   "worst_setup_slack_ns": 5.14467,
+   "worst_hold_slack_ns": 0.23916,
+   "setup_violating_endpoints": 0,
+   "hold_violating_endpoints": 0,
+   "groups": [
+    {
+     "side": "setup",
+     "group": "clk_i",
+     "check_type": "setup",
+     "startpoint": "u_core/u_cve2_core/if_stage_i/_705_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_506_/D",
+     "slack_ns": 5.14467,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "asynchronous",
+     "check_type": "recovery",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/_3715_/RESET_B",
+     "slack_ns": 18.92081,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "gated clock",
+     "check_type": "clock_gating_setup",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 9.67655,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "clk_i",
+     "check_type": "hold",
+     "startpoint": "u_fabric/u_gpio/_276_/Q",
+     "endpoint": "u_fabric/u_gpio/_284_/D",
+     "slack_ns": 0.28861,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "asynchronous",
+     "check_type": "removal",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/u_mie_csr/_49_/RESET_B",
+     "slack_ns": 0.85296,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "gated clock",
+     "check_type": "clock_gating_hold",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 0.23916,
+     "violating_endpoints": 0,
+     "failing": false
+    }
+   ],
+   "unconstrained_endpoints": 27,
+   "unclocked_registers": 0,
+   "unconstrained_inputs": 10,
+   "latch_paths": {
+    "u_core/core_clock_gate_i/_3_": {
+     "into": {
+      "setup": {
+       "status": "ok",
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "u_fabric/u_timer/_1664_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_fabric/u_timer/mtime_q[1]",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 5.85113,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "u_core/_7_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_core/core_busy_q",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 0.61191,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     },
+     "out_of": {
+      "setup": {
+       "status": "ok",
+       "check_type": "clock_gating_setup",
+       "engine_check_role": "clock gating setup",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 9.67655,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 0.23916,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     }
+    }
+   },
+   "max_capacitance_violating_nets": 0,
+   "max_transition_violating_nets": 0,
+   "liberty_sha256": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+   "electrical_detail": {
+    "capacitance_pin": null,
+    "pulse_width_violations": 4842,
+    "pulse_width_slack_ns": -61.964,
+    "pulse_width_pin": "u_core/u_cve2_core/cs_registers_i/_3709_/CLK"
+   }
+  },
+  {
+   "corner": "typ_1p20V_25C",
+   "worst_setup_slack_ns": 7.37872,
+   "worst_hold_slack_ns": 0.15209,
+   "setup_violating_endpoints": 0,
+   "hold_violating_endpoints": 0,
+   "groups": [
+    {
+     "side": "setup",
+     "group": "clk_i",
+     "check_type": "latch_setup",
+     "startpoint": "u_fabric/u_timer/_1664_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_3_/D",
+     "slack_ns": 7.37872,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "asynchronous",
+     "check_type": "recovery",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/_3715_/RESET_B",
+     "slack_ns": 19.32143,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "gated clock",
+     "check_type": "clock_gating_setup",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 9.79422,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "clk_i",
+     "check_type": "hold",
+     "startpoint": "u_fabric/u_gpio/_276_/Q",
+     "endpoint": "u_fabric/u_gpio/_284_/D",
+     "slack_ns": 0.18357,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "asynchronous",
+     "check_type": "removal",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/u_mie_csr/_49_/RESET_B",
+     "slack_ns": 0.53397,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "gated clock",
+     "check_type": "clock_gating_hold",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 0.15209,
+     "violating_endpoints": 0,
+     "failing": false
+    }
+   ],
+   "unconstrained_endpoints": 27,
+   "unclocked_registers": 0,
+   "unconstrained_inputs": 10,
+   "latch_paths": {
+    "u_core/core_clock_gate_i/_3_": {
+     "into": {
+      "setup": {
+       "status": "ok",
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "u_fabric/u_timer/_1664_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_fabric/u_timer/mtime_q[1]",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 7.37872,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "u_core/_7_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_core/core_busy_q",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 0.38412,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     },
+     "out_of": {
+      "setup": {
+       "status": "ok",
+       "check_type": "clock_gating_setup",
+       "engine_check_role": "clock gating setup",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 9.79422,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 0.15209,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     }
+    }
+   },
+   "max_capacitance_violating_nets": 0,
+   "max_transition_violating_nets": 0,
+   "liberty_sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+   "electrical_detail": {
+    "capacitance_pin": null,
+    "pulse_width_violations": 4842,
+    "pulse_width_slack_ns": -39.18337,
+    "pulse_width_pin": "u_core/u_cve2_core/cs_registers_i/_3709_/CLK"
+   }
+  },
+  {
+   "corner": "fast_1p32V_m40C",
+   "worst_setup_slack_ns": 8.28179,
+   "worst_hold_slack_ns": 0.10238,
+   "setup_violating_endpoints": 0,
+   "hold_violating_endpoints": 0,
+   "groups": [
+    {
+     "side": "setup",
+     "group": "clk_i",
+     "check_type": "latch_setup",
+     "startpoint": "u_fabric/u_timer/_1663_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_3_/D",
+     "slack_ns": 8.28179,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "asynchronous",
+     "check_type": "recovery",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/_3715_/RESET_B",
+     "slack_ns": 19.54479,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "setup",
+     "group": "gated clock",
+     "check_type": "clock_gating_setup",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 9.86271,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "clk_i",
+     "check_type": "hold",
+     "startpoint": "u_fabric/u_gpio/_276_/Q",
+     "endpoint": "u_fabric/u_gpio/_284_/D",
+     "slack_ns": 0.12318,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "asynchronous",
+     "check_type": "removal",
+     "startpoint": "u_rst_sync/_1_/Q",
+     "endpoint": "u_core/u_cve2_core/cs_registers_i/u_mie_csr/_49_/RESET_B",
+     "slack_ns": 0.35513,
+     "violating_endpoints": 0,
+     "failing": false
+    },
+    {
+     "side": "hold",
+     "group": "gated clock",
+     "check_type": "clock_gating_hold",
+     "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+     "endpoint": "u_core/core_clock_gate_i/_2_/B",
+     "slack_ns": 0.10238,
+     "violating_endpoints": 0,
+     "failing": false
+    }
+   ],
+   "unconstrained_endpoints": 27,
+   "unclocked_registers": 0,
+   "unconstrained_inputs": 10,
+   "latch_paths": {
+    "u_core/core_clock_gate_i/_3_": {
+     "into": {
+      "setup": {
+       "status": "ok",
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "u_fabric/u_timer/_1663_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_fabric/u_timer/mtime_q[0]",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 8.28179,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "u_core/_7_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_3_/D",
+       "startpoint_register_net": "u_core/core_busy_q",
+       "endpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "slack_ns": 0.25567,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     },
+     "out_of": {
+      "setup": {
+       "status": "ok",
+       "check_type": "clock_gating_setup",
+       "engine_check_role": "clock gating setup",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 9.86271,
+       "consistent_with_aggregate": null,
+       "reason": null
+      },
+      "hold": {
+       "status": "ok",
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "u_core/core_clock_gate_i/_3_/Q",
+       "endpoint": "u_core/core_clock_gate_i/_2_/B",
+       "startpoint_register_net": "u_core/core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 0.10238,
+       "consistent_with_aggregate": null,
+       "reason": null
+      }
+     }
+    }
+   },
+   "max_capacitance_violating_nets": 1,
+   "max_transition_violating_nets": 0,
+   "liberty_sha256": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+   "electrical_detail": {
+    "capacitance_pin": "u_core/u_cve2_core/if_stage_i/_705_/Q",
+    "pulse_width_violations": 4842,
+    "pulse_width_slack_ns": -25.32638,
+    "pulse_width_pin": "u_core/u_cve2_core/cs_registers_i/_3709_/CLK"
+   }
+  }
+ ],
+ "tools": {
+  "klt": "klt 0.10.16.dev180+g0710e2eb06af",
+  "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+  "sv2v": "sv2v v0.0.13",
+  "openroad": "26Q3-1510-g6cb3f2b704"
+ },
+ "pdk": {
+  "release": "v0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "supersedes": {
+  "record": "20261229T141423Z-30d2d78",
+  "reason": "its reset-network violation columns came from a filter that compared Tcl-escaped pin names with the literal names OpenROAD prints, so it could not match a violation on a flattened instance."
+ }
+}
