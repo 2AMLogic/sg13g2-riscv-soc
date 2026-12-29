@@ -228,8 +228,8 @@ def run_synthesis():
     save("synthesize.json", data)
 
 
-def run_par(name, commit=None):
-    work = BUILD / (name if commit is None else f"{name}-crash-check")
+def run_par(name, commit=None, work_name=None):
+    work = BUILD / (work_name or (name if commit is None else f"{name}-crash-check"))
     work.mkdir(parents=True)
     shutil.copy(HERE / f"requests/{name}.json", work / "request.json")
     proc = klt(["place-and-route", str(work / "request.json"), "--pdk", PDK, "--format", "json"], commit)
@@ -241,7 +241,7 @@ def run_par(name, commit=None):
     return data
 
 
-def run_erc(name, gds, request):
+def run_erc(name, gds, request, commit=None):
     """Two reads: as built, and a probe with the macro's own supply labels removed."""
     spec = json.loads((HERE / "erc/supply.json").read_text())
     probe_gds = BUILD / name / "probe.gds"
@@ -257,7 +257,7 @@ def run_erc(name, gds, request):
     reports = {}
     for label, layout, spec_path in (("erc", gds, HERE / "erc/supply.json"), ("erc-probe", probe_gds, probe_spec)):
         data = response(klt(["erc", str(layout), str(spec_path), "--top", TOP,
-                             "--findings-only", "--compact", "--format", "json"]))
+                             "--findings-only", "--compact", "--format", "json"], commit))
         if "erc_findings" not in data:
             raise SystemExit(f"{name}: erc failed: {data}")
         reports[label] = data
@@ -274,6 +274,10 @@ def run_erc(name, gds, request):
 
 
 def reach(reports):
+    """Reach per supply. It counts only if the probe has one labelled island for that net."""
+    # klt tests a probe box against every island of the name, so on a split net a cut-off
+    # labelled rail that holds the pin would read as reached.
+    probe_islands = {n["name"]: n["matched_islands"] for n in reports["erc-probe"]["nets"]}
     findings = reports["erc-probe"]["erc_findings"]
     layer_of = {"a_lef_pin": "metal2", "b_m5_trunk": "metal5"}
     result = {}
@@ -281,7 +285,8 @@ def reach(reports):
         mine = [f for f in findings if f["net"] == net]
         if any(f["rule"] == "erc.missing_conductor" for f in mine):
             raise SystemExit(f"{net}: a probe box holds no conductor; the target is wrong: {mine}")
-        result[net] = {key: not any(f["rule"] == "erc.unreachable_conductor" and f["layer"] == layer for f in mine)
+        result[net] = {key: probe_islands[net] == 1
+                       and not any(f["rule"] == "erc.unreachable_conductor" and f["layer"] == layer for f in mine)
                        for key, layer in layer_of.items()}
     islands = {n["name"]: n["matched_islands"] for n in reports["erc"]["nets"]}
     for net, row in result.items():
@@ -320,7 +325,8 @@ def main():
         return 0
     check_tools()
     shutil.rmtree(BUILD, ignore_errors=True)
-    shutil.rmtree(RESULTS, ignore_errors=True)
+    for name in (*EXPECTED, CONTROL):  # only this run's records; compare.py's stay
+        shutil.rmtree(RESULTS / name, ignore_errors=True)
     fetch_macro()
     derived = BUILD / "inputs/macro_lef_frame.gds"
     klayout_script("--translate", BUILD / "inputs/macro.gds", derived, *PINS["macro"]["gds_to_lef_frame_um"])

@@ -10,6 +10,12 @@
     "commit": "9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
     "version": "klt 0.10.12.dev16+g9ff9a5764e1a"
   },
+  "klt_compare": {
+    "_comment": "The klt release compare.py tries (issue #38). klt above stays the control.",
+    "commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "version": "klt 0.10.14",
+    "klayout": "0.30.14"
+  },
   "openroad": "26Q3-1510-g6cb3f2b704",
   "yosys_prefix": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159",
   "preset_usage": {

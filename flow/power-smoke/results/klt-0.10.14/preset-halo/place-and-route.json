@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "openroad 'floorplan' stage failed: [ERROR PDN-0006] VDD on Metal2 is blocked by obstructions on Metal3, Metal4 for u_sram"
+  }
+}
