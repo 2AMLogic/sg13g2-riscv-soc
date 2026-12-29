@@ -14,7 +14,7 @@ import os
 import shutil
 from dataclasses import dataclass, replace
 
-from . import floorplan, inputs, lef, liberty, netlist, synth
+from . import floorplan, inputs, lef, liberty, netlist, structural, synth
 from .floorplan import UM2_PER_MM2, Grid, Params
 
 AREA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -346,7 +346,7 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
     check("the origin's conversion script still says what the conversion command assumes", not drift, ", ".join(drift))
     synth.convert(at("core", ""), command)
 
-    def synthesize(name, sources, top, parameters, defines, blackboxes, macros):
+    def synthesize(name, sources, top, parameters, defines, blackboxes, macros, accepted=()):
         directory = os.path.join(work_dir, "synth_" + name)
         shutil.rmtree(directory, ignore_errors=True)  # klt keeps a run's evidence and refuses a used run directory
         os.makedirs(directory, exist_ok=True)
@@ -368,7 +368,16 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
             "netlist_bytes": os.path.getsize(netlist_path),
             "instances": None,
         }
-        tree = netlist.area_tree(netlist.parse(open(netlist_path).read()), areas, top)
+        netlist_text = open(netlist_path).read()
+        tree = netlist.area_tree(netlist.parse(netlist_text), areas, top)
+        run["structural_verdict"] = structural.verdict(
+            kept["structural"], netlist_text, latch=latch, declared=declared, unchecked=macros, accepted=accepted
+        )
+        check(
+            f"{name}: the structural report is clean",
+            run["structural_verdict"]["ok"],
+            run["structural_verdict"]["detail"],
+        )
         check(
             f"{name}: the netlist on disk is the one the report hashed",
             kept["netlist_sha256_file"] == kept["netlist_sha256"],
@@ -447,6 +456,7 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
             {"SOC_ROM_HEX": os.path.relpath(path, REPO), "SYNTHESIS": None},
             [wrapper_box],
             [WRAPPER],
+            structural.ACCEPTED,
         )
         soc, tree = runs[key], trees[key]
         wrappers = tree.blackbox_count(WRAPPER)
@@ -469,14 +479,6 @@ def run_measurement(inputs_dir, work_dir, pdk, pdk_root, record_id="unrecorded")
             "no memory array is inferred in an SRAM's place",
             not sram_rows and wrappers * banks_per_wrapper == EIGHT,
             f"{name}: memory rows for the wrapper: {sram_rows}",
-        )
-        check(
-            "the structural report is clean",
-            not any(
-                soc["response"]["structural"][k]
-                for k in ("comb_loops", "multi_driven", "has_critical", "unexpected_latches")
-            ),
-            name,
         )
         images[name] = {
             "source": origin,

@@ -18,7 +18,7 @@ renders those links in each record's README.
 |---|---|
 | `pins.json` | every input with its repository, commit, path and sha256 |
 | `blackbox/` | the SRAM wrapper's port list as a black box, and the sky130 macro's for the wrapper stand-in. Not the seam: `rtl/soc_sram_i.sv` is local RTL that #3 writes |
-| `harness/` | the tools, Python standard library only |
+| `harness/` | the tools, Python standard library only; `structural.py` holds the findings the study accepts by name |
 | `tests/` | their tests |
 
 ## Inputs
@@ -78,6 +78,21 @@ until every file has verified.
    figures with their one-at-a-time sensitivity range. Every floorplan used for
    a table or estimate must pass. The checks are also run on floorplans
    built to fail, and each must be rejected for its own reason.
+6. **The structural report** (`harness/structural.py`). `klt synthesize`
+   reports every instance input pin nothing connects and every net a cell or
+   an `assign` reads and nothing drives, and sets `has_critical` for each, as
+   for a latch, a loop or a multiply-driven net. Every run must have no
+   loop, multiply-driven net or unexpected latch, no cell the scan could not
+   check other than the declared black boxes, and no finding outside
+   `structural.ACCEPTED`. That table names each accepted finding by kind,
+   module, net or pin and bits, with the reason it is benign, and a finding
+   passes only while the netlist still shows the reason: the undriven bits
+   must be read by nothing but `assign`s whose targets nothing read
+   (`dead_reads`, bit by bit), and the open pin must be the reset of the
+   latch cell the study's own `latch_map` names and cannot tie. A new or
+   different finding fails the record. The latch's open `RESET_B` is accepted
+   for the area figure only: nothing here simulates or places the netlist,
+   and the mapping #5 does must tie it inactive or use a clock-gating cell.
 
 ## Running it
 
@@ -97,7 +112,10 @@ make -C flow/area check     # re-run the floorplan checks on the latest record; 
 
 `record` is the one command that regenerates the record from a clean
 checkout: it fetches, checks and measures. A second `record` or `verify`
-reproduces the same figures on the same tools. `measure` and `record` exit 1
+reproduces the same figures on the same tools. The structural report needs
+`klt` `0.10.15.dev766+gf8010b904faa` or a later build, the first that names
+the open inputs of the written netlist; an earlier build reports none of
+them and passes the eight findings unexamined. `measure` and `record` exit 1
 when a check fails; `record` then writes nothing. `check` exits 1 when a
 committed floorplan fails a check or an overlapping one is not rejected.
 

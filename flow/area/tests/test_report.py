@@ -86,6 +86,51 @@ class RenderTest(unittest.TestCase):
                     self.assertIn(f"[{target}](../{target}/README.md)", history)
                 self.assertEqual((directory / "README.md").read_text(), text)
 
+    def test_the_open_inputs_render_with_their_evidence(self):
+        doc = sample_doc()
+        doc["synthesis"]["runs"] = {
+            "soc_banner": {
+                "structural_verdict": {
+                    "ok": True,
+                    "detail": "",
+                    "accepted": [
+                        {
+                            "kind": "open_input_pin",
+                            "module": "cve2_clock_gate",
+                            "port": "RESET_B",
+                            "cell": "sg13g2_dllrq_1",
+                            "base": "cve2_clock_gate",
+                            "reason": "the latch map leaves it open (#5 must tie it)",
+                            "evidence": "the pin the latch map leaves open on `sg13g2_dllrq_1`",
+                        },
+                        {
+                            "kind": "undriven_net",
+                            "module": "$paramod\\cve2_if_stage",
+                            "net": "fetch_addr_n",
+                            "bits": [0],
+                            "base": "cve2_if_stage",
+                            "reason": "word-aligned",
+                            "evidence": "read only by `unused_fetch_addr_n0`, which nothing reads",
+                        },
+                    ],
+                    "rejected": [],
+                }
+            }
+        }
+        text = report.render(doc)
+        opened = text.split("### Open inputs of the mapped netlist")[1]
+        section = opened.split("### What the logic figure leaves out")[0]
+        for needle in (
+            "`cve2_clock_gate`, `sg13g2_dllrq_1.RESET_B`",
+            "the latch map leaves it open (#5 must tie it)",
+            "`cve2_if_stage.fetch_addr_n[0]`",
+            "read only by `unused_fetch_addr_n0`, which nothing reads",
+            "| every image |",
+            "The seven undriven nets are dead logic",
+        ):
+            self.assertIn(needle, section)
+        self.assertNotIn("### Open inputs", report.render(sample_doc()))
+
     def test_verify_detects_each_changed_headline_value(self):
         original = sample_doc()
         self.assertEqual(measure.compare(original, original), [])
