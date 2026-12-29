@@ -36,6 +36,13 @@ CLOCK = "clk_i"
 PERIOD_NS = 20.0
 MEMORY = "soc_sram_i"
 LATCH_CELL = "sg13g2_dllrq_1"
+# The record a new one replaces, and why. Records are append-only, so the old one stays.
+SUPERSEDES = {
+    "record": "20261229T133501Z-124f0bf",
+    "reason": "its timed netlist lists the `soc_top` ports in another order than the synthesis netlist (OpenROAD's "
+    "`write_verilog` reorders them), so its statement that the top ports are the same is wrong for a positional "
+    "instance. Its check also skipped electrical violations on buffer inputs.",
+}
 # The OpenSTA path group of each check type `klt sta` names.
 GROUPS = {
     "setup": "clk_i",
@@ -364,6 +371,11 @@ def render(doc):
             else "the netlist is raw synthesis output without buffering or sizing."
         ),
         "",
+        *(
+            [f"Supersedes `{doc['supersedes']['record']}`: {doc['supersedes']['reason']}", ""]
+            if "supersedes" in doc
+            else []
+        ),
         "## Netlist",
         "",
         "All three corners time one file.",
@@ -381,6 +393,10 @@ def render(doc):
         "`repair_design -pre_placement` (typical corner Liberty; every other net `dont_touch`). `rtl/` is unchanged. "
         "Two repair runs gave the same file.",
     ]
+    if n.get("port_order_restored"):
+        lines.append(
+            f"- OpenROAD reorders the `{TOP}` port list; the timed file has it back in the synthesis netlist's order."
+        )
     if doc["area_harness"]["failed_checks"]:
         lines.append(
             f"- The area harness exited {doc['area_harness']['exit']} with this `klt`: "
@@ -711,12 +727,14 @@ def measure(record_id):
     doc = {
         "schema": 1,
         "record": record_id,
+        "supersedes": SUPERSEDES,
         "estimate": True,
         "signoff_evidence": False,
         "netlist": {
             "synthesis_sha256": response["netlist_sha256"],
             "timed_sha256": sha256_file(timed),
             "overrides_removed": removed,
+            "port_order_restored": True,
             "image": IMAGE,
             "image_path": next(f["path"] for f in pins["files"] if f["role"] == f"rom-image-{IMAGE}"),
             "image_sha256": area["logic"]["images"][IMAGE]["sha256"],

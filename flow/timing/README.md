@@ -24,7 +24,8 @@ make -C flow/timing check    # each record's README matches its timing.json; nee
    the open inputs of the mapped netlist are accepted by name there, each with its evidence.
 2. `reset_buffer.py`: flattens that netlist with Yosys, removes the `#(...)` override from the two
    `soc_sram_i` instances (OpenSTA cannot read it), and runs OpenROAD `repair_design -pre_placement` on the
-   reset synchronizer's output net only. `rtl/` is not touched. `klt synthesize`'s `preplacement_repair` is not
+   reset synchronizer's output net only, then puts the `soc_top` port list back in its original order (OpenROAD
+   reorders it). `rtl/` is not touched. `klt synthesize`'s `preplacement_repair` is not
    used: it fails on those overrides
    ([klayout-tools#11877](https://github.com/2AMLogic/klayout-tools/issues/11877)).
 3. Checks the result: `klt equiv`, whose verdict the record quotes, and a structural comparison that the

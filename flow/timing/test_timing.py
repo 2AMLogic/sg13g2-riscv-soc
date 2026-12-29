@@ -208,6 +208,14 @@ class ResetBuffer(unittest.TestCase):
             got = reset_buffer.compare_connectivity(design(unbuffered(), ports), design(buffered(), other))
             self.assertEqual(got, ["top ports differ"])
 
+    def test_the_port_order_of_the_top_is_restored(self):
+        original = "module soc_top(a, b, c);\nendmodule\n"
+        written = "module soc_top (c,\n    a,\n    b);\n input a;\nendmodule\n"
+        restored = "module soc_top (a,\n    b,\n    c);\n input a;\nendmodule\n"
+        self.assertEqual(reset_buffer.restore_port_order(written, original), restored)
+        with self.assertRaises(reset_buffer.RepairError):
+            reset_buffer.restore_port_order(written.replace("c,", "d,"), original)
+
     def test_a_violation_on_a_buffer_input_alone_is_counted(self):
         drivers, sinks = reset_buffer.reset_network(design(buffered()))
         report = "max slew\n\ngain2/A 2.5 3.0 -0.5 (VIOLATED)\nother/A 2.5 3.0 -0.5 (VIOLATED)\n"

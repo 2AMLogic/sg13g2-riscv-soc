@@ -46,6 +46,21 @@ def stub_lef(ports, cell=MEMORY):
     return "\n".join(out + [f"END {cell}", "END LIBRARY", ""])
 
 
+def restore_port_order(text, original, top=TOP):
+    """`text` with the port list of `module top` in the order `original` has it.
+
+    OpenROAD's `write_verilog` reorders that list, which would rewire a positional instance of the module.
+    """
+    header = re.compile(rf"^module {top}\s*\(([^)]*)\);", re.M)
+    old, new = header.search(original), header.search(text)
+    if not old or not new:
+        raise RepairError(f"cannot read the port list of {top}")
+    names, found = ([n.strip() for n in m.group(1).split(",")] for m in (old, new))
+    if sorted(names) != sorted(found):
+        raise RepairError(f"the ports of {top} changed: {names} became {found}")
+    return text[: new.start(1)] + ",\n    ".join(names) + text[new.end(1) :]
+
+
 def black_box_at(blackbox, parameters):
     """The black box with its parameter defaults set to `parameters`, for netlists that carry no `#(...)`."""
     for name, value in parameters.items():
@@ -276,6 +291,7 @@ def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, e
     _openroad(run_dir, env, "repair.tcl", pdk_dir, "typ_1p20V_25C", "flat.v", repair)
     if _read(buffered) != first:
         raise RepairError("two repair runs on one input gave different netlists")
+    _write(buffered, restore_port_order(first, text))
     after = _netlist_json(run_dir, env, pdk_dir, "buffered.v")
     return before, after, {"overrides_removed": removed, "root_pin": f"{drivers[0]['instance']}/{drivers[0]['pin']}"}
 
