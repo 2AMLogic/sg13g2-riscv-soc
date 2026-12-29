@@ -27,8 +27,9 @@ CONVERT_TOKENS = (
     "| sort",
 )
 
-# The library's smallest negative latch. It has a reset pin the map leaves open; in the flow it would be
-# tied inactive. The alternative, the reset-free positive latch plus an inverter, is larger per latch.
+# The library's smallest negative latch. It has a reset pin the map leaves open; `structural.ACCEPTED` names it
+# with the obligation on the mapping of #5 to tie it inactive. The alternative, the reset-free positive latch plus
+# an inverter, is larger per latch.
 LATCH_MAP = {"negative": {"cell": "sg13g2_dllrq_1", "enable": "GATE_N", "data": "D", "q": "Q"}}
 PDK = {"cell_library": "sg13g2_stdcell", "corner": "typ_1p20V_25C"}
 

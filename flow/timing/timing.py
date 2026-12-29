@@ -33,9 +33,6 @@ CLOCK = "clk_i"
 PERIOD_NS = 20.0
 MEMORY = "soc_sram_i"
 LATCH_CELL = "sg13g2_dllrq_1"
-# The area harness check that klt builds reporting open inputs and undriven nets as critical fail on a
-# netlist whose bytes are unchanged. Any other failed check stops this study.
-TOLERATED_AREA_CHECKS = {"the structural report is clean"}
 # The OpenSTA path group of each check type `klt sta` names.
 GROUPS = {
     "setup": "clk_i",
@@ -444,9 +441,8 @@ def measure(record_id):
     with open(os.path.join(area_out, "area.json")) as fh:
         area = json.load(fh)
     failed = sorted({c["name"] for c in area["checks"] if not c["ok"]})
-    unexpected = [n for n in failed if n.split(": ")[-1] not in TOLERATED_AREA_CHECKS]
-    if unexpected:
-        raise TimingError("area harness checks failed: " + "; ".join(unexpected))
+    if failed:
+        raise TimingError("area harness checks failed: " + "; ".join(failed))
 
     run = f"soc_{IMAGE}"
     synthesized = os.path.join(

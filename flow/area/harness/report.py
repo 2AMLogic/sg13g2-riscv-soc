@@ -1,5 +1,6 @@
 """Render a measurement document as the Markdown report kept with a record."""
 
+from . import structural
 from .floorplan import UM2_PER_MM2
 
 
@@ -252,6 +253,7 @@ def render(doc):
             )
         )
         add("")
+    out.extend(_open_inputs(runs))
     if logic.get("wrapper_standin_um2"):
         add(
             f"- **SRAM wrapper, stand-in: {num(logic['wrapper_standin_um2'])} µm² per four-bank wrapper.** "
@@ -468,6 +470,56 @@ def render(doc):
         "[`provenance.json`](provenance.json)."
     )
     return "\n".join(out) + "\n"
+
+
+def _open_inputs(runs):
+    """The findings of the mapped netlist the study accepts by name, with why each is benign and what it was checked
+    against, from the verdicts the three images carry."""
+    verdicts = {name: run["structural_verdict"] for name, run in runs.items() if run.get("structural_verdict")}
+    if not verdicts:
+        return []
+    findings = {}
+    for image, verdict in verdicts.items():
+        for passed in verdict["accepted"]:
+            key = (
+                passed["kind"],
+                passed["base"],
+                passed.get("port") or passed.get("net"),
+                tuple(passed.get("bits") or ()),
+            )
+            findings.setdefault(key, {"images": [], "row": passed})["images"].append(image.removeprefix("soc_"))
+    if not findings:
+        return []
+    out = [
+        "### Open inputs of the mapped netlist",
+        "",
+        "`klt synthesize` reports every instance input pin nothing connects and every net a cell or an `assign` reads "
+        "and nothing drives, and sets `has_critical` for each. The study fails on any finding it has not accepted by "
+        "name, and accepts one only while the netlist still shows why it is benign. The accepted findings, each of "
+        "which costs no area:",
+        "",
+    ]
+    rows = []
+    for (kind, module, name, bits), entry in sorted(findings.items()):
+        span = structural.bits_text(bits)
+        if kind == "open_input_pin":
+            where = f"`{module}`, `{entry['row']['cell']}.{name}`"
+        else:
+            where = f"`{module}.{name}{span}`"
+        images = entry["images"]
+        shown = "every image" if len(images) == len(verdicts) else ", ".join(images)
+        rows.append((kind, where, entry["row"]["reason"], entry["row"]["evidence"], shown))
+    out.extend(
+        _table(
+            ("Finding", "Where", "Why it is benign", "Checked against", "Images"),
+            rows,
+            "---|---|---|---|---",
+        )
+    )
+    if any(kind == structural.NET for kind, *_ in findings):
+        out += ["", "The listed undriven nets are dead logic left by synthesis."]
+    out.append("")
+    return out
 
 
 def _value(p, level):
