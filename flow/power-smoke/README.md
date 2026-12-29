@@ -180,8 +180,14 @@ python3 flow/power-smoke/run.py       # 0.10.9 baseline, about 25 minutes
 ```
 
 Each rewrites only its own records, and both clear `build/`, so do not run them
-at the same time. `compare.py` needs the same tools as `run.py` and exits
-non-zero in the same way.
+at the same time. `compare.py` needs the same tools as `run.py`. It exits
+non-zero if a case's outcome or reach verdict differs from what it expects, if
+either ERC read of a routed case reports `erc.supply_short`, or if the DRC deck
+reports anything at a connection site of `m2-stub-r90`. DRC findings elsewhere
+do not affect it. `klt erc` lists `erc.supply_short` as `inapplicable`
+(`substrate_isolation_undecidable`) for these layouts, so a pass excludes no
+short through the substrate or wells. `test_compare.py` replays the committed
+records to test these exit conditions.
 
 Needs `openroad` and `yosys` at the versions in `pins.json`, `uv` (klt is fetched
 at the pinned commit, nothing is installed), and IHP-Open-PDK v0.3.0 under

@@ -7,7 +7,9 @@ reads and the distance from grid wiring to each macro supply pin. For the stub
 candidate and its no-stub twin: the curated `klt drc` deck.
 
 Needs what run.py needs. Run: python3 compare.py
-Exits non-zero if any case's outcome or reach verdict differs from CASES.
+Exits non-zero if any case's outcome or reach verdict differs from CASES, if
+either ERC read of any routed case reports VDD shorted to VSS, or if the DRC
+deck reports anything at a connection site of the stub candidate.
 """
 import concurrent.futures
 import json
@@ -131,6 +133,20 @@ def run_drc(case, gds, sites):
                                  for net, row in found.items()}}
 
 
+# --- verdict ----------------------------------------------------------------
+
+def supply_shorts(case, reports):
+    """One failure per short in either read: a shorted grid also "reaches" both pins."""
+    return [f"{case}: {label} reports {f['net']} shorted to {f['other_net']} on {f['layer']} (erc.supply_short)"
+            for label, data in reports.items() for f in data["erc_findings"] if f["rule"] == "erc.supply_short"]
+
+
+def site_findings(drc):
+    """One failure per stub-candidate site with a DRC finding. The rest of the layout is not judged."""
+    return [f"{STUB}: DRC findings at the {net} connection site: {row['rule_counts']}"
+            for net, row in drc.get(STUB, {}).get("connection_sites", {}).items() if row["rule_counts"]]
+
+
 # --- main -------------------------------------------------------------------
 
 def check(failures, case, data):
@@ -179,10 +195,17 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         erc = {case: pool.submit(run.run_erc, case, path, request_of(case), CASES[case][1]["commit"])
                for case, path in gds.items()}
-        measured = {case: run.reach(job.result()) for case, job in erc.items()}
-        drc_jobs = {case: pool.submit(run_drc, case, gds[case], site_boxes(case, stubs[STUB]))
+        reports = {case: job.result() for case, job in erc.items()}
+        measured = {case: run.reach(report) for case, report in reports.items()}
+        # A rejected candidate drew no stubs; its twin's sites are then the pins alone.
+        drc_jobs = {case: pool.submit(run_drc, case, gds[case], site_boxes(case, stubs.get(STUB, [])))
                     for case in DRC_CASES if case in gds}
-        drc = {case: job.result() for case, job in drc_jobs.items()}
+        drc = {case: drc_jobs[case].result() if case in drc_jobs else
+               {"status": "not_run", "reason": f"no routed layout: {par[case]['error']}"}
+               for case in DRC_CASES}
+    for case, report in reports.items():
+        failures += supply_shorts(case, report)
+    failures += site_findings(drc)
     for case, (_, _, _, want) in CASES.items():
         if want is None:
             continue
