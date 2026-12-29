@@ -43,6 +43,8 @@ footprint_tests() {
 step "reuse check" python3 scripts/reuse-check.py .
 step "area tests" make -C flow/area test
 step "area record check" make -C flow/area check
+step "timing tests" make -C flow/timing test
+step "timing record check" make -C flow/timing check
 step "footprint tests" footprint_tests
 step "lint" bash scripts/lint.sh
 
