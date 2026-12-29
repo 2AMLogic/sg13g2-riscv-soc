@@ -228,8 +228,8 @@ def run_synthesis():
     save("synthesize.json", data)
 
 
-def run_par(name, commit=None):
-    work = BUILD / (name if commit is None else f"{name}-crash-check")
+def run_par(name, commit=None, work_name=None):
+    work = BUILD / (work_name or (name if commit is None else f"{name}-crash-check"))
     work.mkdir(parents=True)
     shutil.copy(HERE / f"requests/{name}.json", work / "request.json")
     proc = klt(["place-and-route", str(work / "request.json"), "--pdk", PDK, "--format", "json"], commit)
@@ -241,7 +241,7 @@ def run_par(name, commit=None):
     return data
 
 
-def run_erc(name, gds, request):
+def run_erc(name, gds, request, commit=None):
     """Two reads: as built, and a probe with the macro's own supply labels removed."""
     spec = json.loads((HERE / "erc/supply.json").read_text())
     probe_gds = BUILD / name / "probe.gds"
@@ -257,7 +257,7 @@ def run_erc(name, gds, request):
     reports = {}
     for label, layout, spec_path in (("erc", gds, HERE / "erc/supply.json"), ("erc-probe", probe_gds, probe_spec)):
         data = response(klt(["erc", str(layout), str(spec_path), "--top", TOP,
-                             "--findings-only", "--compact", "--format", "json"]))
+                             "--findings-only", "--compact", "--format", "json"], commit))
         if "erc_findings" not in data:
             raise SystemExit(f"{name}: erc failed: {data}")
         reports[label] = data
@@ -320,7 +320,8 @@ def main():
         return 0
     check_tools()
     shutil.rmtree(BUILD, ignore_errors=True)
-    shutil.rmtree(RESULTS, ignore_errors=True)
+    for name in (*EXPECTED, CONTROL):  # only this run's records; compare.py's stay
+        shutil.rmtree(RESULTS / name, ignore_errors=True)
     fetch_macro()
     derived = BUILD / "inputs/macro_lef_frame.gds"
     klayout_script("--translate", BUILD / "inputs/macro.gds", derived, *PINS["macro"]["gds_to_lef_frame_um"])

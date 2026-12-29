@@ -42,24 +42,25 @@ The three gates, and where each is read:
 
 ### The `power` block on this PDK: what is verified
 
-From [`power-smoke/`](power-smoke/), with klt 0.10.9, OpenROAD
-26Q3-1510-g6cb3f2b704 and IHP-Open-PDK v0.3.0:
+From [`power-smoke/`](power-smoke/), with OpenROAD 26Q3-1510-g6cb3f2b704,
+IHP-Open-PDK v0.3.0 and klt 0.10.14:
 
 - **Tap and endcap:** `sg13g2_stdcell` ships no tap or endcap masters. Leave
   `tapcell` out; fillers are `sg13g2_fill_1` and `sg13g2_fill_2`.
 - **Standard cells:** `{"power_net": "VDD", "ground_net": "VSS", "preset":
   "sg13g2"}` routes with `power.pdn: true`. It draws Metal1 row rails and
   TopMetal1/TopMetal2 straps.
-- **Macro halo with the preset:** rejected
-  ([klayout-tools#11123](https://github.com/2AMLogic/klayout-tools/issues/11123)).
-- **The SRAM macro's supply pins: not connected by any grid tried**, preset or
-  hand-written
-  ([klayout-tools#11122](https://github.com/2AMLogic/klayout-tools/issues/11122)).
-  A run can report `power.pdn: true` with the macro entirely unpowered, so gate 1
-  says nothing about a macro. Gate 3 does: check the macro's pins with its GDS
-  merged into the layout.
+- **The preset alone does not reach the SRAM macro's supply pins**, and with a
+  macro halo it fails with `PDN-0006`. A run can report `power.pdn: true` with
+  the macro unconnected, so gate 1 says nothing about a macro. Gate 3 does:
+  check the macro's pins with its GDS merged into the layout.
+- **External pin contact works with a stub:** one `R90` macro with
+  `pg_pin_stubs` and a PDN-drawn Metal2 stripe pair reaches `VDD` and `VSS`,
+  with no curated-deck DRC finding at the connection sites. The setup and its
+  limits are in [`power-smoke/README.md`](power-smoke/README.md#setup-for-6).
+- **klt's own macro contact check is `unmeasured` for this macro**
+  ([klayout-tools#11837](https://github.com/2AMLogic/klayout-tools/issues/11837)).
 
-So there is no verified `power` block for a design containing this macro, and no
-`request-par.json` is scaffolded for the SoC. That waits on #11122, and powering
-the macro also waits on
-[sg13g2-sram#108](https://github.com/2AMLogic/sg13g2-sram/issues/108).
+The macro is still **not powered**: its pins connect to nothing inside it
+([sg13g2-sram#108](https://github.com/2AMLogic/sg13g2-sram/issues/108)). No
+`request-par.json` is scaffolded for the SoC here.

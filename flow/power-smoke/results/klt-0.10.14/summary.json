@@ -1,0 +1,369 @@
+{
+  "label": "flow test only: no area, timing or signoff claim",
+  "reproduce": "python3 flow/power-smoke/compare.py",
+  "tools": {
+    "klt_control": {
+      "commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+      "version": "klt 0.10.9",
+      "klayout": "0.30.14"
+    },
+    "klt": {
+      "_comment": "The klt release compare.py tries (issue #38). klt above stays the control.",
+      "commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+      "version": "klt 0.10.14",
+      "klayout": "0.30.14"
+    },
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159"
+  },
+  "macro_commit": "ac268711f2e14d037813e2f638e1d40fde4fa1a8",
+  "sha256": {
+    "inputs/macro.gds": "abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+    "inputs/macro.lef": "f70241c171901be7c536614ea64c59b2061f7c3d0f9693b28ae4117add2a4907",
+    "inputs/macro_lef_frame.gds": "8233402b752640e5ef6331a2ff094be7bcad0e9780e28f9d1ba0cf6c0fe4b6a0",
+    "netlist": "1225056b5cfa0d8e651cc12098c57d05d14da26fffb08c50b29d24a170af41d8",
+    "requests/synthesize.json": "5361ff6f755a48f4c1c855dbfaca1d4dfbf351815c71019c85488807664d369e",
+    "requests/preset-r0.json": "ae7c4695a4c08853e62dd4125048290bc792d42339fe472c8417cc5bb7e74eae",
+    "requests/preset-halo.json": "e7460e3ff966ba0c5c504b7d5f11194564601bc7e57971ed96b2d319099896fb",
+    "requests/m2-pinlayer-r90.json": "0f6ff7f10fe08e0cff1aee5ae132cfc57c738981f64995dd42f3b3d4f11fa46d",
+    "requests/m2-stub-r90.json": "10fae4cf72035554f6116756a4485d0e44e8b83162376e79b653cd090c1ebaeb",
+    "erc/supply.json": "740f313017a88b1e443623118a38b361b0027d8da71ff3d7d6a21688fee9fb39",
+    "layout/preset-r0-klt-0.10.9": "1bfbf85dad544cd088214146d3e491e3ea6813c97100fd022a029808030f22b7",
+    "layout/preset-r0": "357e4d71240d90a0724f8de199f83ae6646532ef41bfaaff397a6e9eb60604ef",
+    "layout/m2-pinlayer-r90": "90d3b810e15b88d143f1004a0de9ec53355d924d7eaed4181d729e745d9a17a5",
+    "layout/m2-stub-r90": "aad103d6be99cc470fc9526fce08d3807eed937d42a2c9383ee12922ff3424d9",
+    "pdk/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "pdk/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "pdk/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "pdk/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f"
+  },
+  "place_and_route": {
+    "preset-r0-klt-0.10.9": {
+      "request": "requests/preset-r0.json",
+      "klt": "klt 0.10.9",
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0,
+      "macro_pg_pins": null,
+      "warnings": []
+    },
+    "preset-r0": {
+      "request": "requests/preset-r0.json",
+      "klt": "klt 0.10.14",
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0,
+      "macro_pg_pins": {
+        "status": "unmeasured",
+        "reason": "the LEF reader resolved no pin geometry for instance u_sram",
+        "untouched": null,
+        "stubs": []
+      },
+      "warnings": [
+        "macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_sram"
+      ]
+    },
+    "preset-halo": {
+      "request": "requests/preset-halo.json",
+      "klt": "klt 0.10.14",
+      "status": "rejected",
+      "error": "openroad 'floorplan' stage failed: [ERROR PDN-0006] VDD on Metal2 is blocked by obstructions on Metal3, Metal4 for u_sram"
+    },
+    "m2-pinlayer-r90": {
+      "request": "requests/m2-pinlayer-r90.json",
+      "klt": "klt 0.10.14",
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0,
+      "macro_pg_pins": {
+        "status": "unmeasured",
+        "reason": "the LEF reader resolved no pin geometry for instance u_sram",
+        "untouched": null,
+        "stubs": []
+      },
+      "warnings": [
+        "macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_sram"
+      ]
+    },
+    "m2-stub-r90": {
+      "request": "requests/m2-stub-r90.json",
+      "klt": "klt 0.10.14",
+      "status": "routed",
+      "power_pdn": true,
+      "route_drc_violations": 0,
+      "macro_pg_pins": {
+        "status": "unmeasured",
+        "reason": "the LEF reader resolved no pin geometry for instance u_sram",
+        "untouched": null,
+        "stubs": [
+          {
+            "instance": "u_sram",
+            "pin": "VDD",
+            "outcome": "drawn",
+            "net": "VDD",
+            "layer": "Metal2",
+            "bbox_um": [
+              642.185,
+              159.05,
+              642.685,
+              160.0
+            ],
+            "reason": null
+          },
+          {
+            "instance": "u_sram",
+            "pin": "VSS",
+            "outcome": "drawn",
+            "net": "VSS",
+            "layer": "Metal2",
+            "bbox_um": [
+              641.185,
+              159.05,
+              641.685,
+              160.0
+            ],
+            "reason": null
+          }
+        ]
+      },
+      "warnings": [
+        "macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_sram"
+      ]
+    }
+  },
+  "grid_reaches": {
+    "preset-r0-klt-0.10.9": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "preset-r0": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "m2-pinlayer-r90": {
+      "VDD": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      },
+      "VSS": {
+        "a_lef_pin": false,
+        "b_m5_trunk": false,
+        "as_built_islands": 3
+      }
+    },
+    "m2-stub-r90": {
+      "VDD": {
+        "a_lef_pin": true,
+        "b_m5_trunk": false,
+        "as_built_islands": 2
+      },
+      "VSS": {
+        "a_lef_pin": true,
+        "b_m5_trunk": false,
+        "as_built_islands": 2
+      }
+    }
+  },
+  "grid_to_pin": {
+    "preset-r0-klt-0.10.9": {
+      "VDD": {
+        "pin_box_um": [
+          200.0,
+          33.71,
+          200.5,
+          34.21
+        ],
+        "metal2_gap_um": 23.28,
+        "nearest_any_metal": {
+          "layer": "Metal1",
+          "plan_view_um": 0.355
+        }
+      },
+      "VSS": {
+        "pin_box_um": [
+          200.0,
+          34.71,
+          200.5,
+          35.21
+        ],
+        "metal2_gap_um": 29.5812,
+        "nearest_any_metal": {
+          "layer": "Metal1",
+          "plan_view_um": 2.3964
+        }
+      }
+    },
+    "preset-r0": {
+      "VDD": {
+        "pin_box_um": [
+          200.0,
+          33.71,
+          200.5,
+          34.21
+        ],
+        "metal2_gap_um": 23.28,
+        "nearest_any_metal": {
+          "layer": "Metal1",
+          "plan_view_um": 0.355
+        }
+      },
+      "VSS": {
+        "pin_box_um": [
+          200.0,
+          34.71,
+          200.5,
+          35.21
+        ],
+        "metal2_gap_um": 29.5812,
+        "nearest_any_metal": {
+          "layer": "Metal1",
+          "plan_view_um": 2.3964
+        }
+      }
+    },
+    "m2-pinlayer-r90": {
+      "VDD": {
+        "pin_box_um": [
+          642.185,
+          160.0,
+          642.685,
+          160.5
+        ],
+        "metal2_gap_um": 0.45,
+        "nearest_any_metal": {
+          "layer": "Metal2",
+          "plan_view_um": 0.45
+        }
+      },
+      "VSS": {
+        "pin_box_um": [
+          641.185,
+          160.0,
+          641.685,
+          160.5
+        ],
+        "metal2_gap_um": 0.45,
+        "nearest_any_metal": {
+          "layer": "Metal2",
+          "plan_view_um": 0.45
+        }
+      }
+    },
+    "m2-stub-r90": {
+      "VDD": {
+        "pin_box_um": [
+          642.185,
+          160.0,
+          642.685,
+          160.5
+        ],
+        "metal2_gap_um": 0.0,
+        "nearest_any_metal": {
+          "layer": "Metal2",
+          "plan_view_um": 0.0
+        }
+      },
+      "VSS": {
+        "pin_box_um": [
+          641.185,
+          160.0,
+          641.685,
+          160.5
+        ],
+        "metal2_gap_um": 0.0,
+        "nearest_any_metal": {
+          "layer": "Metal2",
+          "plan_view_um": 0.0
+        }
+      }
+    }
+  },
+  "drc": {
+    "m2-pinlayer-r90": {
+      "deck": {
+        "name": "sg13g2",
+        "content_hash": "sha256:789879d45726d1c53e23e10c81beadab09be23121de330965428cb7df882d592",
+        "released": true
+      },
+      "layout_violation_count": 125,
+      "layout_rule_counts": {
+        "metal1.space.1": 18,
+        "metal5.space.1": 8,
+        "nwell.space.pactiv.1": 25,
+        "psd.space.1": 74
+      },
+      "connection_sites": {
+        "VDD": {
+          "bounds_um": [
+            640.185,
+            157.05,
+            644.685,
+            162.5
+          ],
+          "rule_counts": {}
+        },
+        "VSS": {
+          "bounds_um": [
+            639.185,
+            157.05,
+            643.685,
+            162.5
+          ],
+          "rule_counts": {}
+        }
+      }
+    },
+    "m2-stub-r90": {
+      "deck": {
+        "name": "sg13g2",
+        "content_hash": "sha256:789879d45726d1c53e23e10c81beadab09be23121de330965428cb7df882d592",
+        "released": true
+      },
+      "layout_violation_count": 125,
+      "layout_rule_counts": {
+        "metal1.space.1": 18,
+        "metal5.space.1": 8,
+        "nwell.space.pactiv.1": 25,
+        "psd.space.1": 74
+      },
+      "connection_sites": {
+        "VDD": {
+          "bounds_um": [
+            640.185,
+            157.05,
+            644.685,
+            162.5
+          ],
+          "rule_counts": {}
+        },
+        "VSS": {
+          "bounds_um": [
+            639.185,
+            157.05,
+            643.685,
+            162.5
+          ],
+          "rule_counts": {}
+        }
+      }
+    }
+  },
+  "failures": []
+}
