@@ -20,7 +20,9 @@ python3 cve2par.py checks       # klt extract/lvs/drc/erc and their fault contro
 python3 cve2par.py record       # append a record from flow/build/cve2-par/
 ```
 
-`record` takes tool builds from the artifacts and refuses a run that mixes two builds of one tool.
+`record` takes tool builds from the artifacts and refuses a run that mixes two builds of one tool. It also refuses
+a check whose reported input hash is not the file on disk, and writes each check's command and input hashes to
+`provenance.json`. If the host's `klt` may be upgraded during a run, put one build first in `PATH` for all stages.
 
 Work files go to `flow/build/cve2-par/` (git-ignored). `prepare` deletes that directory first.
 The P&R runs on this host (`--backend local`); `--threads` defaults to 2.
@@ -56,8 +58,9 @@ The P&R runs on this host (`--backend local`); `--threads` defaults to 2.
   the P&R response. A next trial can pass `request.library.wire_rc` so that repair sees realistic wires.
 - **No `post_route_spef`.** `klt`'s own extraction pass did not finish within 27 minutes on a loaded host
   ([klayout-tools#12168](https://github.com/2AMLogic/klayout-tools/issues/12168)), and `klt sta` here does not use it.
-- **DRC deck.** `klt drc --deck sg13g2` is `klt`'s curated deck, not the PDK's full signoff deck. `checks` runs it
-  a few rules at a time and rewrites `drc.json` after each batch, so an interrupted run shows what it covered.
+- **DRC deck.** `klt drc --deck sg13g2` is `klt`'s curated deck, not the PDK's full signoff deck. `checks` runs
+  the whole deck in one process, beside the other checks; it takes many minutes. `drc.log` in the run directory
+  keeps its stderr. `checks` and `record` both stop unless the completed rule IDs equal `klt drc --list-rules`.
 - **`openroad` wrapper.** On a container-wrapped `openroad` only `$PDK_ROOT` and the working directory are
   visible, so the netlist is copied into the run directory and `PDK_ROOT` is always exported.
 

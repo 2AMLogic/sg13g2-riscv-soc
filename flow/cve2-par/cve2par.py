@@ -11,7 +11,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import netlist
 
@@ -74,6 +76,10 @@ def scrub(text):
             .replace(os.path.expanduser("~"), "~"))
 
 
+# `checks` runs two klt processes at once; both record their command.
+COMMANDS_LOCK = threading.Lock()
+
+
 def klt(args, cwd=RUN, out=None, log=None, ok=(0,)):
     """Run `klt ... --format json`, keep the response in `out`, and return it."""
     started = time.time()
@@ -89,6 +95,11 @@ def klt(args, cwd=RUN, out=None, log=None, ok=(0,)):
         raise SystemExit(f"klt {args[0]}: exit {done.returncode}, no JSON: {done.stderr[-3000:]}") from None
     if out:
         write_json(os.path.join(cwd, out), response)
+        with COMMANDS_LOCK:
+            commands = os.path.join(cwd, "commands.json")
+            seen = json.loads(read(commands)) if os.path.exists(commands) else {}
+            seen[out.removesuffix(".json")] = " ".join(["klt", *args, "--format", "json"])
+            write_json(commands, seen)
     if done.returncode not in ok or "error" in response:
         raise SystemExit(f"klt {args[0]}: exit {done.returncode}: {json.dumps(response.get('error', response))[:3000]}")
     print(f"klt {args[0]}: exit {done.returncode}, {time.time() - started:.0f} s", flush=True)
@@ -214,55 +225,38 @@ def lvs(name, layout_spice, reference):
 
 
 def inject(name, gds):
-    """Copy `gds` with the fault geometry of `FAULTS[name]`, using klt's own Python for its `klayout`."""
+    """Copy run-directory file `gds` with the fault of `FAULTS[name]`, using klt's own Python for its `klayout`."""
     with open(shutil.which("klt"), "rb") as fh:
         shebang = fh.readline()
     if not shebang.startswith(b"#!"):
         raise SystemExit("`klt` is not a Python script; cannot find the interpreter that has `klayout`")
     python = shebang[2:].decode().strip()
     out = os.path.join(RUN, f"{name}.gds")
-    subprocess.run([python, "-I", os.path.join(HERE, "inject.py"), gds, out, TOP, json.dumps(FAULTS[name])],
-                   check=True)
-    return out
+    subprocess.run([python, "-I", os.path.join(HERE, "inject.py"), os.path.join(RUN, gds), out, TOP,
+                    json.dumps(FAULTS[name])], check=True)
+    return f"{name}.gds"
 
 
 def drc(name, gds, rules=None):
     args = ["drc", gds, "--deck", "sg13g2", "--top", TOP]
     if rules:
         args += ["--rules", rules]
-    response, _ = klt(args, out=f"{name}.json", ok=(0, 3, 4))
+    response, _ = klt(args, out=f"{name}.json", log=f"{name}.log", ok=(0, 3, 4))
     return response
 
 
-# Routing layers first: they are what place-and-route draws. The library's own front end comes last.
-DRC_ORDER = ("via", "metal2.", "metal3.", "metal4.", "metal5.", "topvia", "topmetal", "mim", "metal1.", "cont",
-             "gatpoly", "psd", "activ", "nwell")
+def check_deck_coverage(response, listing):
+    """Raise unless `response` is a whole-deck run: every rule of `klt drc --list-rules` completed.
 
-
-def drc_batched(name, gds, size=5):
-    """The whole curated deck, a few rules per run, so that an interrupted run still keeps what it finished.
-
-    Writes `<name>.json` after every batch: the rules run, the rules not run yet and the violation counts.
+    A rule the engine evaluated and found inapplicable (an input layer absent) counts as completed; klt lists
+    it apart, with its reason. A rule left out by selection does not.
     """
-    listing, _ = klt(["drc", "--deck", "sg13g2", "--list-rules"])
-    rules = [r["id"] if isinstance(r, dict) else r for r in listing["rules"]]
-    # A rule the order does not name runs last.
-    rules.sort(key=lambda r: next((i for i, prefix in enumerate(DRC_ORDER) if r.startswith(prefix)),
-                                  len(DRC_ORDER)))
-    total = {"deck": "sg13g2", "rules_in_deck": len(rules), "rules_run": [], "rules_not_run": rules,
-             "violation_count": 0, "rule_counts": {}, "batches": []}
-    for i in range(0, len(rules), size):
-        batch = rules[i:i + size]
-        response = drc(f"{name}-batch", gds, rules=",".join(batch))
-        total["rules_run"] = rules[:i + len(batch)]
-        total["rules_not_run"] = rules[i + len(batch):]
-        total["violation_count"] += response["violation_count"]
-        total["rule_counts"].update(response.get("rule_counts") or {})
-        total["batches"].append({"rules": batch, "status": response["status"],
-                                 "klt_version": (response.get("provenance") or {}).get("klt_version"),
-                                 "violation_count": response["violation_count"]})
-        total["provenance"] = response.get("provenance")
-        write_json(os.path.join(RUN, f"{name}.json"), total)
+    inventory = {r["id"] for r in listing["rules"]}
+    coverage = response["coverage"]
+    completed = set(coverage["checked"]) | set(coverage["rules_skipped"])
+    if response.get("rule_selection") or completed != inventory:
+        raise SystemExit(f"DRC did not cover the deck; missing {sorted(inventory - completed)}, "
+                         f"not in the inventory {sorted(completed - inventory)}")
 
 
 def erc(name, gds, ties=True):
@@ -292,11 +286,22 @@ def corrupt_power(spice):
     raise SystemExit("no nand2 instance to corrupt")
 
 
+def drc_checks():
+    klt(["drc", "--deck", "sg13g2", "--list-rules"], out="drc-rules.json")
+    # One run over the whole deck. It takes many minutes; stderr goes to drc.log.
+    check_deck_coverage(drc("drc", "routed.gds"), json.loads(read(os.path.join(RUN, "drc-rules.json"))))
+    # Only the targeted rule: the control asks whether this rule fires.
+    drc("drc-fault", inject("drc", "routed.gds"), rules="metal2.width.1")
+
+
 def checks():
     gds = os.path.join(PNR, f"{TOP}.gds")
     verilog = os.path.join(PNR, f"{TOP}.v")
     shutil.copy(gds, os.path.join(RUN, "routed.gds"))
     shutil.copy(verilog, os.path.join(RUN, "routed.v"))
+    # The DRC runs beside the other checks; its failure is raised by `result()` below.
+    pool = ThreadPoolExecutor(max_workers=1)
+    deck = pool.submit(drc_checks)
     klt(["extract", "routed.gds", "--deck", "sg13g2", "--abstract-cells", "sg13g2_*", "--def-net-names",
          "--pdk", PDK, "--top", TOP, "-o", "layout.spice"], out="extract.json")
     lvs("lvs", "layout.spice", "routed.v")
@@ -310,17 +315,49 @@ def checks():
         fh.write(broken)
     lvs("lvs-fault-power", "layout-power-fault.spice", "routed.v")
 
-    drc_batched("drc", "routed.gds")
-    # Only the targeted rule: the full deck takes many minutes and the control asks whether this rule fires.
-    drc("drc-fault", inject("drc", gds), rules="metal2.width.1")
     erc("erc", "routed.gds")
     # The control asks about supply islands only, so it skips the slow tie extraction.
-    erc("erc-fault-island", inject("erc-island", gds), ties=False)
+    erc("erc-fault-island", inject("erc-island", "routed.gds"), ties=False)
+    deck.result()
     write_json(os.path.join(RUN, "faults.json"),
                {"lvs-fault-signal": signal_fault, "lvs-fault-power": power_fault, "geometry": FAULTS})
 
 
 # --- record -----------------------------------------------------------------
+
+# The files each check read, relative to the run directory.
+CHECK_INPUTS = {
+    "extract": ["routed.gds"],
+    "lvs": ["layout.spice", "routed.v"],
+    "lvs-fault-signal": ["layout.spice", "routed-swapped.v"],
+    "lvs-fault-power": ["layout-power-fault.spice", "routed.v"],
+    "drc": ["routed.gds"],
+    "drc-fault": ["drc.gds"],
+    "erc": ["routed.gds", "erc-supply.json"],
+    "erc-fault-island": ["erc-island.gds", "erc-supply-no-ties.json"],
+}
+
+
+def check_identities(responses):
+    """What each check ran on, by hash. Raises if a response names an input that is not the file on disk."""
+    commands = json.loads(read(os.path.join(RUN, "commands.json")))
+    if sha256(os.path.join(RUN, "routed.gds")) != sha256(os.path.join(PNR, f"{TOP}.gds")) or \
+            sha256(os.path.join(RUN, "routed.v")) != sha256(os.path.join(PNR, f"{TOP}.v")):
+        raise SystemExit("the checked layout or netlist is not the routed one; re-run `checks`")
+    out = {}
+    for name, files in CHECK_INPUTS.items():
+        hashes = {f: sha256(os.path.join(RUN, f)) for f in files}
+        provenance = responses[name]["provenance"]
+        for key in ("input", "spec"):
+            reported = (provenance.get(key) or {}).get("content_hash")
+            if reported and reported.removeprefix("sha256:") not in hashes.values():
+                raise SystemExit(f"{name}: the response's {key} hash matches none of {files}; re-run `checks`")
+        out[name] = {"command": commands[name], "sha256": hashes, "deck": provenance.get("deck")}
+        if name.startswith("lvs"):
+            out[name]["request"] = json.loads(read(os.path.join(RUN, f"{name}.request.json")))
+    if out["drc"]["deck"] != out["drc-fault"]["deck"]:
+        raise SystemExit("the DRC check and its control used different decks")
+    return out
 
 def first_line(command):
     done = subprocess.run(command, capture_output=True, text=True, env=env())
@@ -334,11 +371,8 @@ def tool_versions(responses, sv2v, openroad):
     """
     klt_builds, engines = {}, {"openroad": {"rcx-and-pulse-width": openroad}, "yosys": {}}
     for name, data in sorted(responses.items()):
-        build = (data.get("provenance") or {}).get("klt_version")
-        if build:
-            klt_builds[name] = build
-        for i, batch in enumerate(data.get("batches", [])):
-            klt_builds[f"{name}/batch{i}"] = batch.get("klt_version")
+        if "provenance" in data:  # a klt response; a missing build is refused below
+            klt_builds[name] = (data["provenance"] or {}).get("klt_version")
         if data.get("engine") in engines:
             engines[data["engine"]][name] = data.get("engine_version")
     out = {"sv2v": sv2v}
@@ -380,11 +414,13 @@ def record(record_id):
     if os.path.exists(out):
         raise SystemExit(f"{out} exists; records are append-only")
     names = ["place-and-route", "sta-response", "clock-trace", "pulse-width", "extract", "lvs", "lvs-fault-signal",
-             "lvs-fault-power", "drc", "drc-fault", "erc", "erc-fault-island", "faults"]
+             "lvs-fault-power", "drc-rules", "drc", "drc-fault", "erc", "erc-fault-island", "faults"]
     responses = {n: json.loads(read(os.path.join(RUN, f"{n}.json"))) for n in names}
     responses["synthesize"] = json.loads(read(os.path.join(SYNTH, "response.json")))
     tools = tool_versions(responses, read(os.path.join(SYNTH, "sv2v.version")).strip(),
                           read(os.path.join(RUN, "openroad.version")).strip())
+    check_deck_coverage(responses["drc"], responses["drc-rules"])
+    checks_run = check_identities(responses)
     os.makedirs(out)
     for name, data in responses.items():
         with open(os.path.join(out, f"{name}.json"), "w") as fh:
@@ -402,7 +438,8 @@ def record(record_id):
            for c in CORNERS},
     }
     pins = json.loads(read(os.path.join(REPO, "flow", "area", "pins.json")))
-    write_json(os.path.join(out, "provenance.json"), {
+    with open(os.path.join(out, "provenance.json"), "w") as fh:
+        fh.write(scrub(json.dumps({
         "record": record_id,
         "label": "standalone core trial; not SoC physical implementation or signoff (#6, #7)",
         "core": pins["repositories"]["core"],
@@ -410,8 +447,9 @@ def record(record_id):
         "parameters": PARAMETERS,
         "tools": tools,
         "sha256": inputs,
+        "checks": checks_run,
         "physical": physical(responses["place-and-route"]),
-    })
+        }, indent=2)) + "\n")
     print(out)
 
 
