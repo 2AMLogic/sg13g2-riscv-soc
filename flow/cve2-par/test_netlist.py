@@ -79,9 +79,10 @@ class Def(unittest.TestCase):
 
 
 class ToolVersions(unittest.TestCase):
-    def responses(self, drc="a", batch="a", sta="or1"):
+    def responses(self, drc="a", listing="a", sta="or1"):
         return {
-            "drc": {"provenance": {"klt_version": "a"}, "batches": [{"klt_version": batch}]},
+            "drc": {"provenance": {"klt_version": "a"}},
+            "drc-rules": {"provenance": {"klt_version": listing}},
             "drc-fault": {"provenance": {"klt_version": drc}},
             "sta-response": {"provenance": {"klt_version": "a"}, "engine": "openroad", "engine_version": sta},
             "synthesize": {"provenance": {"klt_version": "a"}, "engine": "yosys", "engine_version": "y"},
@@ -94,9 +95,27 @@ class ToolVersions(unittest.TestCase):
         self.assertEqual(out["klt_by_artifact"]["drc-fault"], "a")
 
     def test_mixed_builds_are_refused(self):
-        for change in ({"drc": "b"}, {"batch": "b"}, {"batch": None}, {"sta": "or2"}):
+        for change in ({"drc": "b"}, {"listing": "b"}, {"listing": None}, {"sta": "or2"}):
             with self.subTest(change), self.assertRaises(SystemExit):
                 cve2par.tool_versions(self.responses(**change), "s", "or1")
+
+
+class DeckCoverage(unittest.TestCase):
+    listing = {"rules": [{"id": "a"}, {"id": "b"}]}
+
+    def check(self, checked, skipped=(), **extra):
+        response = {"coverage": {"checked": list(checked), "rules_skipped": list(skipped)}, **extra}
+        cve2par.check_deck_coverage(response, self.listing)
+
+    def test_every_rule_completed(self):
+        self.check(["a", "b"])
+        self.check(["a"], skipped=["b"])  # evaluated, input layer absent
+
+    def test_partial_runs_are_refused(self):
+        for kwargs in ({"checked": ["a"]}, {"checked": ["a", "b", "c"]},
+                       {"checked": ["a", "b"], "rule_selection": {"subset": True}}):
+            with self.subTest(kwargs), self.assertRaises(SystemExit):
+                self.check(**kwargs)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,602 @@
+{
+ "schema_version": 2,
+ "engine": "yosys",
+ "engine_version": "0.67+post",
+ "hdl_toplevel": "cve2_top",
+ "parameters": {
+  "MHPMCounterNum": 10,
+  "MHPMCounterWidth": 40,
+  "RV32E": 0,
+  "RV32M": 2,
+  "XInterface": 0
+ },
+ "defines": {},
+ "run_id": "cve2_top",
+ "status": "ok",
+ "instance_count": 20496,
+ "area_um2": 313460.6958,
+ "sequential_area_um2": 118699.8624,
+ "modules": [
+  {
+   "module": "$paramod$111119ef5a428caa245547188c3e400466f91e57\\cve2_counter",
+   "instances": 1,
+   "area_um2": 4813.1496,
+   "sequential_area_um2": 1959.552,
+   "instance_count": 364
+  },
+  {
+   "module": "$paramod$1890c80daa3faad04a142d47046eec2a99941f8c\\cve2_csr",
+   "instances": 1,
+   "area_um2": 1297.296,
+   "sequential_area_um2": 930.7872,
+   "instance_count": 41
+  },
+  {
+   "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+   "instances": 1,
+   "area_um2": 2403.9666,
+   "sequential_area_um2": 0.0,
+   "instance_count": 271
+  },
+  {
+   "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_id_stage",
+   "instances": 1,
+   "area_um2": 17813.0232,
+   "sequential_area_um2": 4360.0032,
+   "instance_count": 1481
+  },
+  {
+   "module": "$paramod$2ec495920c7df3181eda4d23cc89fb06635d320f\\cve2_register_file_ff",
+   "instances": 1,
+   "area_um2": 96849.459,
+   "sequential_area_um2": 48596.8896,
+   "instance_count": 4248
+  },
+  {
+   "module": "$paramod$34601000fe8707ce2501f5ed778e152043201712\\cve2_csr",
+   "instances": 2,
+   "area_um2": 484.4448,
+   "sequential_area_um2": 342.9216,
+   "instance_count": 16
+  },
+  {
+   "module": "$paramod$8518f471a2788739793c031051d6204ba3212c43\\cve2_core",
+   "instances": 1,
+   "area_um2": 313270.1838,
+   "sequential_area_um2": 118601.8848,
+   "instance_count": 20486
+  },
+  {
+   "module": "$paramod$85ba01ab5a28334786aba5877c1fe04472f39fba\\cve2_csr",
+   "instances": 8,
+   "area_um2": 2184.5376,
+   "sequential_area_um2": 1567.6416,
+   "instance_count": 69
+  },
+  {
+   "module": "$paramod$88debaac255ab620858ca3ec5c7de2ee677de10e\\cve2_csr",
+   "instances": 1,
+   "area_um2": 417.312,
+   "sequential_area_um2": 293.9328,
+   "instance_count": 17
+  },
+  {
+   "module": "$paramod$9a435d8f6db004a67362aa9a56f32ea481a74dbe\\cve2_csr",
+   "instances": 1,
+   "area_um2": 2195.424,
+   "sequential_area_um2": 1567.6416,
+   "instance_count": 75
+  },
+  {
+   "module": "$paramod$b3df05b882b2e48a4f353d2956e89700c28f4d2a\\cve2_ex_block",
+   "instances": 1,
+   "area_um2": 51122.2698,
+   "sequential_area_um2": 3968.0928,
+   "instance_count": 4645
+  },
+  {
+   "module": "$paramod$bc034ef4e1b4bac0b496e4b04aec5350c1a23f8c\\cve2_csr",
+   "instances": 1,
+   "area_um2": 74.3904,
+   "sequential_area_um2": 48.9888,
+   "instance_count": 3
+  },
+  {
+   "module": "$paramod$c16eccae153ba9fb8fce8498c4f7e85e78010c3f\\cve2_counter",
+   "instances": 1,
+   "area_um2": 6883.2666,
+   "sequential_area_um2": 3135.2832,
+   "instance_count": 478
+  },
+  {
+   "module": "$paramod$dbbd118b818d30c5c8968fe1ac415381d40b2ee2\\cve2_csr",
+   "instances": 1,
+   "area_um2": 2188.1664,
+   "sequential_area_um2": 1567.6416,
+   "instance_count": 71
+  },
+  {
+   "module": "$paramod$e299d0c0d3102fa9c912000e14eb31cfddb1d765\\cve2_csr",
+   "instances": 1,
+   "area_um2": 219.5424,
+   "sequential_area_um2": 146.9664,
+   "instance_count": 13
+  },
+  {
+   "module": "$paramod$eaa9894ddb8308fab98cda78b50cc933c72255b5\\cve2_cs_registers",
+   "instances": 1,
+   "area_um2": 108931.6998,
+   "sequential_area_um2": 44383.8528,
+   "instance_count": 7724
+  },
+  {
+   "module": "$paramod$eccb28a0d9c7c379466a9299a8885e9ec9033585\\cve2_csr",
+   "instances": 1,
+   "area_um2": 74.3904,
+   "sequential_area_um2": 48.9888,
+   "instance_count": 3
+  },
+  {
+   "module": "$paramod$f6f02fd34e9f29858b48f8801716484228d8e50a\\cve2_counter",
+   "instances": 9,
+   "area_um2": 4885.6122,
+   "sequential_area_um2": 1959.552,
+   "instance_count": 373
+  },
+  {
+   "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+   "instances": 1,
+   "area_um2": 10433.7072,
+   "sequential_area_um2": 0.0,
+   "instance_count": 986
+  },
+  {
+   "module": "$paramod\\cve2_counter\\CounterWidth=s32'00000000000000000000000001000000",
+   "instances": 1,
+   "area_um2": 7177.653,
+   "sequential_area_um2": 3135.2832,
+   "instance_count": 536
+  },
+  {
+   "module": "$paramod\\cve2_fetch_fifo\\NUM_REQS=32'00000000000000000000000000000010",
+   "instances": 1,
+   "area_um2": 12627.3546,
+   "sequential_area_um2": 6515.5104,
+   "instance_count": 740
+  },
+  {
+   "module": "$paramod\\cve2_multdiv_fast\\RV32M=s32'00000000000000000000000000000010",
+   "instances": 1,
+   "area_um2": 38754.4122,
+   "sequential_area_um2": 3968.0928,
+   "instance_count": 3542
+  },
+  {
+   "module": "cve2_clock_gate",
+   "instances": 1,
+   "area_um2": 54.432,
+   "sequential_area_um2": 0.0,
+   "instance_count": 4
+  },
+  {
+   "module": "cve2_compressed_decoder",
+   "instances": 1,
+   "area_um2": 2552.2182,
+   "sequential_area_um2": 0.0,
+   "instance_count": 282
+  },
+  {
+   "module": "cve2_controller",
+   "instances": 1,
+   "area_um2": 4434.9228,
+   "sequential_area_um2": 881.7984,
+   "instance_count": 399
+  },
+  {
+   "module": "cve2_if_stage",
+   "instances": 1,
+   "area_um2": 29377.593,
+   "sequential_area_um2": 13961.808,
+   "instance_count": 1740
+  },
+  {
+   "module": "cve2_load_store_unit",
+   "instances": 1,
+   "area_um2": 8398.971,
+   "sequential_area_um2": 3331.2384,
+   "instance_count": 555
+  },
+  {
+   "module": "cve2_prefetch_buffer",
+   "instances": 1,
+   "area_um2": 18564.0714,
+   "sequential_area_um2": 9748.7712,
+   "instance_count": 1018
+  },
+  {
+   "module": "cve2_top",
+   "instances": 1,
+   "area_um2": 313460.6958,
+   "sequential_area_um2": 118699.8624,
+   "instance_count": 20496
+  },
+  {
+   "module": "cve2_wb",
+   "instances": 1,
+   "area_um2": 608.4288,
+   "sequential_area_um2": 0.0,
+   "instance_count": 74
+  }
+ ],
+ "instance_counts_by_type": {
+  "sg13g2_a21o_1": 498,
+  "sg13g2_a21oi_1": 1306,
+  "sg13g2_a221oi_1": 364,
+  "sg13g2_a22oi_1": 1597,
+  "sg13g2_and2_1": 436,
+  "sg13g2_and3_1": 40,
+  "sg13g2_and4_1": 99,
+  "sg13g2_buf_1": 1334,
+  "sg13g2_dfrbpq_1": 2423,
+  "sg13g2_dllrq_1": 1,
+  "sg13g2_inv_1": 841,
+  "sg13g2_mux2_1": 2476,
+  "sg13g2_mux4_1": 259,
+  "sg13g2_nand2_1": 1706,
+  "sg13g2_nand2b_1": 383,
+  "sg13g2_nand3_1": 370,
+  "sg13g2_nand3b_1": 43,
+  "sg13g2_nand4_1": 241,
+  "sg13g2_nor2_1": 957,
+  "sg13g2_nor2b_1": 356,
+  "sg13g2_nor3_1": 214,
+  "sg13g2_nor4_1": 161,
+  "sg13g2_o21ai_1": 1658,
+  "sg13g2_or2_1": 178,
+  "sg13g2_or3_1": 65,
+  "sg13g2_or4_1": 19,
+  "sg13g2_tiehi": 4,
+  "sg13g2_tielo": 1495,
+  "sg13g2_xnor2_1": 628,
+  "sg13g2_xor2_1": 344
+ },
+ "macros": [],
+ "macro_instance_counts_by_type": {},
+ "macro_instance_count": 0,
+ "cells_without_area": [],
+ "leakage_power_nw": 3679.8322396999997,
+ "leakage_by_type_nw": {
+  "sg13g2_a21o_1": 0.158296,
+  "sg13g2_a21oi_1": 0.11447700000000001,
+  "sg13g2_a221oi_1": 0.157856,
+  "sg13g2_a22oi_1": 0.13888499999999998,
+  "sg13g2_and2_1": 0.13761,
+  "sg13g2_and3_1": 0.14666200000000001,
+  "sg13g2_and4_1": 0.151909,
+  "sg13g2_buf_1": 0.110317,
+  "sg13g2_dfrbpq_1": 0.510517,
+  "sg13g2_dllrq_1": 0.397168,
+  "sg13g2_inv_1": 0.0630032,
+  "sg13g2_mux2_1": 0.246339,
+  "sg13g2_mux4_1": 0.464975,
+  "sg13g2_nand2_1": 0.0812456,
+  "sg13g2_nand2b_1": 0.128618,
+  "sg13g2_nand3_1": 0.08718479999999999,
+  "sg13g2_nand3b_1": 0.134524,
+  "sg13g2_nand4_1": 0.0915718,
+  "sg13g2_nor2_1": 0.08292350000000001,
+  "sg13g2_nor2b_1": 0.130258,
+  "sg13g2_nor3_1": 0.0950841,
+  "sg13g2_nor4_1": 0.0997618,
+  "sg13g2_o21ai_1": 0.126648,
+  "sg13g2_or2_1": 0.114895,
+  "sg13g2_or3_1": 0.121923,
+  "sg13g2_or4_1": 0.124109,
+  "sg13g2_tiehi": 0.0580661,
+  "sg13g2_tielo": 0.057848000000000004,
+  "sg13g2_xnor2_1": 0.194767,
+  "sg13g2_xor2_1": 0.184817
+ },
+ "timing": {
+  "source": "abc_stime",
+  "wire_load": null,
+  "critical_path_ps": 5379.79,
+  "delay_target_ps": 20000,
+  "regions": [
+   {
+    "module": "$paramod$dbbd118b818d30c5c8968fe1ac415381d40b2ee2\\cve2_csr",
+    "critical_path_ps": 533.58
+   },
+   {
+    "module": "$paramod$9a435d8f6db004a67362aa9a56f32ea481a74dbe\\cve2_csr",
+    "critical_path_ps": 573.67
+   },
+   {
+    "module": "$paramod$e299d0c0d3102fa9c912000e14eb31cfddb1d765\\cve2_csr",
+    "critical_path_ps": 120.7
+   },
+   {
+    "module": "$paramod$85ba01ab5a28334786aba5877c1fe04472f39fba\\cve2_csr",
+    "critical_path_ps": 510.2
+   },
+   {
+    "module": "$paramod$34601000fe8707ce2501f5ed778e152043201712\\cve2_csr",
+    "critical_path_ps": 331.36
+   },
+   {
+    "module": "$paramod\\cve2_counter\\CounterWidth=s32",
+    "critical_path_ps": 4496.24
+   },
+   {
+    "module": "$paramod$c16eccae153ba9fb8fce8498c4f7e85e78010c3f\\cve2_counter",
+    "critical_path_ps": 5379.79
+   },
+   {
+    "module": "$paramod$111119ef5a428caa245547188c3e400466f91e57\\cve2_counter",
+    "critical_path_ps": 3347.39
+   },
+   {
+    "module": "$paramod$f6f02fd34e9f29858b48f8801716484228d8e50a\\cve2_counter",
+    "critical_path_ps": 3450.2
+   },
+   {
+    "module": "cve2_top",
+    "critical_path_ps": 305.52
+   },
+   {
+    "module": "$paramod$eaa9894ddb8308fab98cda78b50cc933c72255b5\\cve2_cs_registers",
+    "critical_path_ps": 1803.68
+   },
+   {
+    "module": "cve2_wb",
+    "critical_path_ps": 300.05
+   },
+   {
+    "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_id_stage",
+    "critical_path_ps": 773.66
+   },
+   {
+    "module": "cve2_prefetch_buffer",
+    "critical_path_ps": 2616.9
+   },
+   {
+    "module": "$paramod$b3df05b882b2e48a4f353d2956e89700c28f4d2a\\cve2_ex_block",
+    "critical_path_ps": 742.6
+   },
+   {
+    "module": "$paramod$2ec495920c7df3181eda4d23cc89fb06635d320f\\cve2_register_file_ff",
+    "critical_path_ps": 1220.41
+   },
+   {
+    "module": "$paramod$eccb28a0d9c7c379466a9299a8885e9ec9033585\\cve2_csr",
+    "critical_path_ps": 156.84
+   },
+   {
+    "module": "cve2_load_store_unit",
+    "critical_path_ps": 1375.08
+   },
+   {
+    "module": "cve2_if_stage",
+    "critical_path_ps": 735.73
+   },
+   {
+    "module": "$paramod\\cve2_fetch_fifo\\NUM_REQS=32",
+    "critical_path_ps": 2453.71
+   },
+   {
+    "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+    "critical_path_ps": 1119.37
+   },
+   {
+    "module": "$paramod\\cve2_alu\\RV32B=s32",
+    "critical_path_ps": 5020.71
+   },
+   {
+    "module": "$paramod\\cve2_multdiv_fast\\RV32M=s32",
+    "critical_path_ps": 5267.92
+   },
+   {
+    "module": "$paramod$bc034ef4e1b4bac0b496e4b04aec5350c1a23f8c\\cve2_csr",
+    "critical_path_ps": 156.84
+   },
+   {
+    "module": "$paramod$88debaac255ab620858ca3ec5c7de2ee677de10e\\cve2_csr",
+    "critical_path_ps": 183.65
+   },
+   {
+    "module": "$paramod$8518f471a2788739793c031051d6204ba3212c43\\cve2_core",
+    "critical_path_ps": 247.89
+   },
+   {
+    "module": "cve2_controller",
+    "critical_path_ps": 2597.98
+   },
+   {
+    "module": "cve2_compressed_decoder",
+    "critical_path_ps": 978.88
+   },
+   {
+    "module": "cve2_clock_gate",
+    "critical_path_ps": 108.2
+   },
+   {
+    "module": "$paramod$1890c80daa3faad04a142d47046eec2a99941f8c\\cve2_csr",
+    "critical_path_ps": 633.36
+   }
+  ],
+  "scope": "region_local",
+  "scope_note": "ABC uses the configured output load in place of actual sink load across region boundaries. Design-wide timing closure requires a separate check even when every region meets the target.",
+  "wire_load_reported": true
+ },
+ "clock_targets": {
+  "clocks": [],
+  "delay_target_ps": 20000,
+  "delay_target_basis": "clock_period_ns",
+  "per_clock_enforced": false
+ },
+ "sta": null,
+ "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+ "structural": {
+  "latches": 0,
+  "expected_latches": 0,
+  "unexpected_latches": 0,
+  "comb_loops": 0,
+  "multi_driven": 0,
+  "open_input_pins": 0,
+  "undriven_nets": 0,
+  "unchecked_cells": [],
+  "open_inputs": [],
+  "has_critical": false
+ },
+ "cell_exclusions": {
+  "mode": "additive",
+  "requested": [],
+  "library_defaults": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "effective": [
+   "sg13g2_lgcp_1",
+   "sg13g2_sighold",
+   "sg13g2_slgcp_1",
+   "sg13g2_sdfbbp_1",
+   "sg13g2_dfrbp_2"
+  ],
+  "validated": null,
+  "engine_supports_dont_use": true
+ },
+ "abc_constr": {
+  "source": "builtin",
+  "driving_cell": "sg13g2_buf_4",
+  "load_ff": 6.0
+ },
+ "warnings": {
+  "total": 9,
+  "by_category": {
+   "latch_inferred": 1,
+   "other": 8
+  },
+  "representatives": [
+   {
+    "category": "latch_inferred",
+    "count": 1,
+    "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$flow/build/cve2-par/synth/.klt/synthesize/cve2_top/cve2_top_sv2v.v:900$80': $auto$proc_dlatch.cc:547:proc_dlatch$9881"
+   },
+   {
+    "category": "other",
+    "count": 8,
+    "text": "Replacing memory \\pmp_addr_rdata with list of registers. See flow/build/cve2-par/synth/.klt/synthesize/cve2_top/cve2_top_sv2v.v:2433"
+   }
+  ]
+ },
+ "sources_unused": [],
+ "memory_mapping": {
+  "status": "mixed",
+  "reason": null,
+  "modules": [
+   {
+    "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+    "status": "optimized_away",
+    "elaborated_memories": 1,
+    "elaborated_memory_bits": 32,
+    "pre_lowering_memories": 0,
+    "final_memories": 0
+   },
+   {
+    "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+    "status": "lowered_to_logic",
+    "elaborated_memories": 1,
+    "elaborated_memory_bits": 64,
+    "pre_lowering_memories": 1,
+    "final_memories": 0
+   }
+  ],
+  "script_path": {
+   "path": null,
+   "scope": "external"
+  }
+ },
+ "blackbox_modules": [],
+ "netlist_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "netlist_sha256": "a6b71dd43def3f0af6b2d7e1fc26ea52e3813b501464fc021b1ce8b6509b21b1",
+ "netlist_sha256_banner_normalised": "1b955ce9e812fde1a4c503fd72459a1a69750bb5667a7a7324b1f5d9637eeb19",
+ "script_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "run_script_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "fsm_encoding_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "provenance": {
+  "klt_version": "0.10.16.dev580+g6ee8a0b20c5a",
+  "klt_git_commit": "6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "--pdk-root flag",
+   "version": "fetched:0.3.0",
+   "install": {
+    "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+    "version": "0.3.0",
+    "via": "artifact-broker",
+    "synced": "2026-12-11T08:38:39Z"
+   },
+   "store_layout": "flat"
+  },
+  "deck": {
+   "name": "sg13g2_stdcell__typ_1p20V_25C",
+   "content_hash": "sha256:7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+   "released": false
+  },
+  "input": {
+   "content_hash": "sha256:f2a58b0721e99f53c5121c0a192e54ea26721bd800f95aed955c196250c7ab81",
+   "role": "source"
+  },
+  "parameters": {
+   "MHPMCounterNum": 10,
+   "MHPMCounterWidth": 40,
+   "RV32E": 0,
+   "RV32M": 2,
+   "XInterface": 0
+  },
+  "defines": {},
+  "sv_frontend": {
+   "route": "sv2v",
+   "sv2v_version": "sv2v v0.0.13"
+  }
+ },
+ "equivalence": null,
+ "restructuring": null,
+ "arithmetic": null,
+ "baseline": null,
+ "latch_map": {
+  "mapped": {
+   "negative": {
+    "cell": "sg13g2_dllrq_1",
+    "enable": "GATE_N",
+    "data": "D",
+    "q": "Q",
+    "ties": {
+     "RESET_B": "high"
+    }
+   }
+  },
+  "validated": true,
+  "techmap_path": {
+   "path": null,
+   "scope": "external"
+  }
+ }
+}

@@ -40,7 +40,8 @@ only on the transcript mismatch. The `soc-gate` target belongs to the sky130 net
   At nominal utilisation, eight banks need 3.196 mm² and one bank needs 1.218 mm².
 - [`records/par/`](records/par/): standalone CVE2 core place-and-route trial, made by
   [`flow/cve2-par/`](../flow/cve2-par/). Not SoC signoff. The
-  [first record](records/par/20261230T003100Z-81ff971/README.md) misses 20 ns at the slow corner only; its DRC is incomplete.
+  [current record](records/par/20261230T033021Z-f274c9c/README.md) misses 20 ns at the slow corner only and has no curated-deck
+  DRC violations; it supersedes the physical checks of the [first record](records/par/20261230T003100Z-81ff971/README.md).
 - [`records/timing/`](records/timing/): pre-route timing estimate records, made by [`flow/timing/`](../flow/timing/).
   Not signoff evidence. The [current record](records/timing/20261229T014702Z-37fd060/README.md) times the area netlist
   at 20 ns at three corners: the unbuffered reset net misses recovery at all three; no other path group fails.

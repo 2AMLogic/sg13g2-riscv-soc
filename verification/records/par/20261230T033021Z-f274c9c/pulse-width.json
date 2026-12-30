@@ -1,0 +1,44 @@
+{
+ "typ_1p20V_25C": {
+  "gated": {
+   "checks": 4842,
+   "violations": 0,
+   "worst_slack_ns": 9.847,
+   "worst_pin": "u_cve2_core/id_stage_i/_0939_/CLK (high)"
+  },
+  "ungated": {
+   "checks": 5,
+   "violations": 0,
+   "worst_slack_ns": 9.7958,
+   "worst_pin": "_6_/CLK (low)"
+  }
+ },
+ "slow_1p08V_125C": {
+  "gated": {
+   "checks": 4842,
+   "violations": 0,
+   "worst_slack_ns": 9.7598,
+   "worst_pin": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/CLK (high)"
+  },
+  "ungated": {
+   "checks": 5,
+   "violations": 0,
+   "worst_slack_ns": 9.6773,
+   "worst_pin": "_6_/CLK (low)"
+  }
+ },
+ "fast_1p32V_m40C": {
+  "gated": {
+   "checks": 4842,
+   "violations": 0,
+   "worst_slack_ns": 9.903,
+   "worst_pin": "u_cve2_core/id_stage_i/_0939_/CLK (high)"
+  },
+  "ungated": {
+   "checks": 5,
+   "violations": 0,
+   "worst_slack_ns": 9.888,
+   "worst_pin": "_6_/CLK (low)"
+  }
+ }
+}

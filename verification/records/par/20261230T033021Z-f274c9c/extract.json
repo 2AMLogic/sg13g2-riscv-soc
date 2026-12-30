@@ -1,0 +1,444 @@
+{
+ "schema_version": 8,
+ "file": {
+  "path": null,
+  "scope": "external"
+ },
+ "deck": "sg13g2",
+ "top": "cve2_top",
+ "dbu_um": 0.001,
+ "netlist_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "netlist_sha256": "7adc4c427d3fa3696411e2d17696b1d962c439d4dde085962236236cef117288",
+ "netlist_normalized_sha256": "ed8e63809448aeaa16c652ff6898a8a14ea7dee185b62f6c3edb7c26945b9bb8",
+ "status": "extracted",
+ "device_count": 0,
+ "net_count": 22370,
+ "pin_count": 22351,
+ "device_counts": {},
+ "dummy_devices_dropped": 0,
+ "ignored_layers": [
+  {
+   "layer": 134,
+   "datatype": 2,
+   "shapes": 22
+  },
+  {
+   "layer": 189,
+   "datatype": 4,
+   "shapes": 37
+  }
+ ],
+ "device_recognition_only_layers": [
+  {
+   "layer": 8,
+   "datatype": 2,
+   "shapes": 192
+  },
+  {
+   "layer": 10,
+   "datatype": 2,
+   "shapes": 390
+  },
+  {
+   "layer": 30,
+   "datatype": 2,
+   "shapes": 400
+  },
+  {
+   "layer": 63,
+   "datatype": 0,
+   "shapes": 2
+  },
+  {
+   "layer": 99,
+   "datatype": 31,
+   "shapes": 2
+  }
+ ],
+ "device_classes": [
+  "nfet",
+  "pfet",
+  "cap_cmim",
+  "rfcmim",
+  "cap_cmomi",
+  "cap_cmomf",
+  "resistor",
+  "dantenna",
+  "dpantenna",
+  "inductor",
+  "inductor3"
+ ],
+ "devices": [],
+ "warnings": [
+  "31 --abstract-cells instance(s) resolved two or more of their separately declared pins onto the same net: sg13g2_a22oi_1_728 (cell 'sg13g2_a22oi_1'): pins A1, B2 -> net 'u_cve2_core/net6540'; sg13g2_a22oi_1_735 (cell 'sg13g2_a22oi_1'): pins A1, B2 -> net 'u_cve2_core/id_stage_i/net6286'; sg13g2_a22oi_1_743 (cell 'sg13g2_a22oi_1'): pins A1, B2 -> net 'u_cve2_core/id_stage_i/net6286'; sg13g2_a22oi_1_749 (cell 'sg13g2_a22oi_1'): pins A1, B2 -> net 'u_cve2_core/id_stage_i/net6297'; sg13g2_a22oi_1_773 (cell 'sg13g2_a22oi_1'): pins A1, B2 -> net 'u_cve2_core/id_stage_i/net6295'; ... and 26 more instance(s). This is legal for a deliberately tied-off pin, but an abstracted cell is a black box whose interior cannot be inspected to confirm that, and it is also the signature of a pin-to-net binding fault (a ground-role pin resolved onto the power net, or an output resolved onto one of its own instance's inputs) -- confirm these against the design's intent before trusting a downstream `klt lvs` verdict built on this netlist",
+  "7345 nets carried hierarchical names containing '.' (ngspice's own hierarchy separator, which makes the node unaddressable by its written name) and were renamed with '_' instead (u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_next[15] -> u_cve2_core/cs_registers_i/gen_cntrs[2]_gen_imp_mhpmcounter_next[15], u_cve2_core/cs_registers_i/gen_cntrs[0].gen_imp.mhpmcounter_next[13] -> u_cve2_core/cs_registers_i/gen_cntrs[0]_gen_imp_mhpmcounter_next[13], u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_next[33] -> u_cve2_core/cs_registers_i/gen_cntrs[2]_gen_imp_mhpmcounter_next[33], u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_next[27] -> u_cve2_core/cs_registers_i/gen_cntrs[8]_gen_imp_mhpmcounter_next[27], u_cve2_core/cs_registers_i/gen_cntrs[6].gen_imp.mhpmcounter_next[30] -> u_cve2_core/cs_registers_i/gen_cntrs[6]_gen_imp_mhpmcounter_next[30], +7340 more) -- nets[], the written netlist, the SPEF and any `klt lvs` output all use the renamed spelling, and so must --critical-net/--distributed-rc/--mom-net/--mom-rlc-net",
+  "50140 routing-stack clusters (50140 shapes on 8/0) join no extracted net -- no via lands on this geometry and no same-layer wiring touches it, so it is invisible to the extracted netlist and to every downstream `klt lvs`/`klt sim` view; deliberate dead metal (artwork, fill) is expected here, unexplained dead metal usually means the connection you intended is missing -- see dead_metal[] for the per-cluster layer/bbox/shape count.",
+  "deck 'sg13g2' declares MOS flavour 'hv' scoped by marker layer 44/0, but that layer has no shapes in the layout; every MOS device binds to the deck's default flavour",
+  "2 layers (134/2, 189/4) carrying 59 shapes are outside 'sg13g2' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+ ],
+ "black_box_regions": [],
+ "abstracted_cells": [
+  {
+   "cell": "sg13g2_a21o_1",
+   "instance_count": 498,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_a21oi_1",
+   "instance_count": 1306,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_a221oi_1",
+   "instance_count": 364,
+   "pin_count": 8,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_a22oi_1",
+   "instance_count": 1597,
+   "pin_count": 7,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_and2_1",
+   "instance_count": 436,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_and3_1",
+   "instance_count": 40,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_and4_1",
+   "instance_count": 99,
+   "pin_count": 7,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_antennanp",
+   "instance_count": 139,
+   "pin_count": 3,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_buf_1",
+   "instance_count": 2484,
+   "pin_count": 4,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_buf_16",
+   "instance_count": 403,
+   "pin_count": 4,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_buf_2",
+   "instance_count": 3,
+   "pin_count": 4,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_dfrbpq_1",
+   "instance_count": 2423,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_dllrq_1",
+   "instance_count": 1,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_fill_1",
+   "instance_count": 8969,
+   "pin_count": 2,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_fill_2",
+   "instance_count": 73881,
+   "pin_count": 2,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_inv_1",
+   "instance_count": 842,
+   "pin_count": 4,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_inv_2",
+   "instance_count": 1,
+   "pin_count": 4,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_mux2_1",
+   "instance_count": 2476,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_mux4_1",
+   "instance_count": 259,
+   "pin_count": 9,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nand2_1",
+   "instance_count": 1706,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nand2b_1",
+   "instance_count": 383,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nand3_1",
+   "instance_count": 370,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nand3b_1",
+   "instance_count": 43,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nand4_1",
+   "instance_count": 241,
+   "pin_count": 7,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nor2_1",
+   "instance_count": 957,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nor2b_1",
+   "instance_count": 356,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nor3_1",
+   "instance_count": 214,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_nor4_1",
+   "instance_count": 161,
+   "pin_count": 7,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_o21ai_1",
+   "instance_count": 1658,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_or2_1",
+   "instance_count": 178,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_or3_1",
+   "instance_count": 65,
+   "pin_count": 6,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_or4_1",
+   "instance_count": 19,
+   "pin_count": 7,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_tiehi",
+   "instance_count": 4,
+   "pin_count": 3,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_tielo",
+   "instance_count": 1495,
+   "pin_count": 3,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_xnor2_1",
+   "instance_count": 628,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  },
+  {
+   "cell": "sg13g2_xor2_1",
+   "instance_count": 344,
+   "pin_count": 5,
+   "resolution_source": "in_cell_labels",
+   "lef_path": null
+  }
+ ],
+ "unmodelled_poly": [],
+ "merged_net_labels": [],
+ "split_net_labels": [],
+ "voltage_domain_warnings": [],
+ "missing_flavour_markers": [
+  {
+   "deck": "sg13g2",
+   "flavour": "hv",
+   "marker": "44/0"
+  }
+ ],
+ "unsupported_devices": [],
+ "resistor_bend_approximations": [],
+ "unbiased_pmos_body_nets": [],
+ "single_terminal_nets": [],
+ "dead_metal_omitted": false,
+ "dead_metal_summary": {
+  "clusters": 50140,
+  "shapes": 50140,
+  "area_um2": 47974.390625,
+  "by_layer": [
+   {
+    "role": "metal0",
+    "layer": 8,
+    "datatype": 0,
+    "clusters": 50140,
+    "shapes": 50140,
+    "area_um2": 47974.390625
+   }
+  ]
+ },
+ "matched_device_groups": [],
+ "def_pin_promotion": null,
+ "pin_renames": null,
+ "rename_declared_pins": false,
+ "declared_pins": null,
+ "def_pins": null,
+ "label_layers": null,
+ "device_models": null,
+ "probes": [],
+ "pdk": {
+  "variant": "ihp-sg13g2",
+  "root": {
+   "path": null,
+   "scope": "external"
+  },
+  "version": "fetched:0.3.0"
+ },
+ "provenance": {
+  "klt_version": "0.10.16.dev580+g6ee8a0b20c5a",
+  "klt_git_commit": "6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": "fetched:0.3.0",
+   "install": {
+    "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+    "version": "0.3.0",
+    "via": "artifact-broker",
+    "synced": "2026-12-11T08:38:39Z"
+   },
+   "store_layout": "flat"
+  },
+  "deck": {
+   "name": "sg13g2",
+   "content_hash": "sha256:d90f217c3d428d3fa561e77ed43c34ed5671f5b085ee0f97c0896bdf2b4ccc40",
+   "released": false
+  },
+  "input": {
+   "content_hash": "sha256:4d17878aca6de1e4e8780a7ab7856ec58309ea6706a8e74cfe9072b0c5dc0ff9",
+   "role": "layout"
+  },
+  "klayout_version_mismatch": false
+ },
+ "parasitics": null,
+ "spef_path": null,
+ "spef_content_hash": null,
+ "spef_sha256": null,
+ "subcircuit": null,
+ "metrics": {
+  "extract__device__count": 0,
+  "extract__net__count": 22370,
+  "extract__pin__count": 22351
+ },
+ "timing": {
+  "stages": {
+   "read_layout": 0.708,
+   "l2n_extract_netlist": 37.46,
+   "region_preparation": 6.417,
+   "abstract_cell_pin_joins": 57.866,
+   "abstract_cell_tied_pin_check": 0.608,
+   "abstract_cell_wiring": 52.007,
+   "netlist_postprocess": 46.53,
+   "device_extraction": 0.0,
+   "diagnostics": 0.0,
+   "unsupported_devices": 0.0,
+   "unmodeled_marker_diagnostic": 0.0,
+   "netlist_spellings": 3.188,
+   "netlist_write": 0.569,
+   "netlist_hash": 0.012,
+   "netlist_normalized_hash": 0.14
+  },
+  "total_seconds": 214.169,
+  "unattributed_seconds": 8.663
+ }
+}
