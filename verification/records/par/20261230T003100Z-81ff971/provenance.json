@@ -1,0 +1,123 @@
+{
+  "record": "20261230T003100Z-81ff971",
+  "label": "standalone core trial; not SoC physical implementation or signoff (#6, #7)",
+  "core": {
+    "url": "openhwgroup/cve2",
+    "commit": "d7f21568028a1114be663599bd42145dccf28928",
+    "file_list": "origin:reuse.lock.json, the openhwgroup/cve2 import"
+  },
+  "pdk": {
+    "url": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0",
+    "variant": "ihp-sg13g2"
+  },
+  "parameters": {
+    "MHPMCounterNum": 10,
+    "MHPMCounterWidth": 40,
+    "RV32E": 0,
+    "RV32M": 2,
+    "XInterface": 0
+  },
+  "tools": {
+    "klt": "mixed: see klt_by_artifact and the record's Limits",
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+    "sv2v": "sv2v v0.0.13",
+    "klt_by_artifact": {
+      "drc-fault": "0.10.16.dev454+g230a4c88fe52",
+      "drc": "0.10.16.dev562+g112e1aafc092",
+      "erc-fault-island": "0.10.16.dev562+g112e1aafc092",
+      "erc": "0.10.16.dev454+g230a4c88fe52",
+      "extract": "0.10.16.dev454+g230a4c88fe52",
+      "lvs-fault-power": "0.10.16.dev454+g230a4c88fe52",
+      "lvs-fault-signal": "0.10.16.dev454+g230a4c88fe52",
+      "lvs": "0.10.16.dev454+g230a4c88fe52",
+      "place-and-route": "0.10.16.dev454+g230a4c88fe52",
+      "sta-response": "0.10.16.dev454+g230a4c88fe52",
+      "synthesize": "0.10.16.dev454+g230a4c88fe52"
+    }
+  },
+  "sha256": {
+    "netlist_synthesized": "a6b71dd43def3f0af6b2d7e1fc26ea52e3813b501464fc021b1ce8b6509b21b1",
+    "netlist_routed": "c34d390d4615014b47378725ea63f26ee3ef712e3cd92d10625682fefcfca8a5",
+    "def": "e9fb396db864d18c260e3ee3516c602efb03b94a707adc238617302cb1a9c7c2",
+    "gds": "4d17878aca6de1e4e8780a7ab7856ec58309ea6706a8e74cfe9072b0c5dc0ff9",
+    "spef_openrcx": "b6b96207c5bd827bc040d261555ce4541f2e32dc2e8677ed2e041045bdcff5e0",
+    "reuse_lock": "c67205ca35d669cb3d947aed282fa1622c70db05ced883662ac96e2d9fcddd2b",
+    "openrcx_rules": "ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905",
+    "request/erc-supply.json": "740f313017a88b1e443623118a38b361b0027d8da71ff3d7d6a21688fee9fb39",
+    "request/place-and-route.json": "2c166a54f0036599a9bd2b43e4a2b34a775f8052c4d428b8f895b9e923f20bfc",
+    "request/sta.json": "804244531b145658fcd2e6412400a383c39fc3efce8216910fa3ef60dcafc5a9",
+    "liberty/typ_1p20V_25C": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "liberty/slow_1p08V_125C": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "liberty/fast_1p32V_m40C": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701"
+  },
+  "physical": {
+    "die_um": [
+      0.0,
+      0.0,
+      811.86,
+      811.86
+    ],
+    "core_um": [
+      10.08,
+      11.34,
+      801.6,
+      801.36
+    ],
+    "die_size_um": [
+      811.86,
+      811.86
+    ],
+    "core_size_um": [
+      791.52,
+      790.02
+    ],
+    "die_area_um2": 659117,
+    "core_area_um2": 625316.63,
+    "instances_without_fill": 22193,
+    "fill_instances": 82850,
+    "cell_area_without_fill_um2": 340883.537,
+    "utilization_pct_cell_area_over_row_area": 54.51,
+    "klt_utilization_pct": 54.5234,
+    "components": {
+      "sg13g2_a21o_1": 498,
+      "sg13g2_a21oi_1": 1306,
+      "sg13g2_a221oi_1": 364,
+      "sg13g2_a22oi_1": 1597,
+      "sg13g2_and2_1": 436,
+      "sg13g2_and3_1": 40,
+      "sg13g2_and4_1": 99,
+      "sg13g2_antennanp": 139,
+      "sg13g2_buf_1": 2484,
+      "sg13g2_buf_16": 403,
+      "sg13g2_buf_2": 3,
+      "sg13g2_dfrbpq_1": 2423,
+      "sg13g2_dllrq_1": 1,
+      "sg13g2_fill_1": 8969,
+      "sg13g2_fill_2": 73881,
+      "sg13g2_inv_1": 842,
+      "sg13g2_inv_2": 1,
+      "sg13g2_mux2_1": 2476,
+      "sg13g2_mux4_1": 259,
+      "sg13g2_nand2_1": 1706,
+      "sg13g2_nand2b_1": 383,
+      "sg13g2_nand3_1": 370,
+      "sg13g2_nand3b_1": 43,
+      "sg13g2_nand4_1": 241,
+      "sg13g2_nor2_1": 957,
+      "sg13g2_nor2b_1": 356,
+      "sg13g2_nor3_1": 214,
+      "sg13g2_nor4_1": 161,
+      "sg13g2_o21ai_1": 1658,
+      "sg13g2_or2_1": 178,
+      "sg13g2_or3_1": 65,
+      "sg13g2_or4_1": 19,
+      "sg13g2_tiehi": 4,
+      "sg13g2_tielo": 1495,
+      "sg13g2_xnor2_1": 628,
+      "sg13g2_xor2_1": 344
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+ "deck": "sg13g2",
+ "rules_in_deck": 68,
+ "rules_run": [
+  "via1.width.1",
+  "via1.space.1",
+  "via2.width.1",
+  "via2.space.1",
+  "via3.width.1",
+  "via3.space.1",
+  "via4.width.1",
+  "via4.space.1",
+  "metal2.enclosing.via1.1",
+  "metal2.width.1",
+  "metal2.space.1",
+  "metal2.enclosing.via2.1",
+  "metal3.enclosing.via2.1",
+  "metal3.width.1",
+  "metal3.space.1",
+  "metal3.enclosing.via3.1",
+  "metal4.enclosing.via3.1",
+  "metal4.width.1",
+  "metal4.space.1",
+  "metal4.enclosing.via4.1",
+  "metal5.enclosing.via4.1",
+  "metal5.width.1",
+  "metal5.space.1",
+  "metal5.enclosing.topvia1.1",
+  "metal5.enclosing.mim.1",
+  "topvia1.width.1",
+  "topvia1.space.1",
+  "topvia2.width.1",
+  "topvia2.space.1",
+  "topmetal1.enclosing.topvia1.1",
+  "topmetal1.width.1",
+  "topmetal1.space.1",
+  "topmetal1.enclosing.topvia2.1",
+  "topmetal2.enclosing.topvia2.1",
+  "topmetal2.width.1",
+  "topmetal2.space.1",
+  "mim.enclosing.topvia1.1",
+  "psd.width.1",
+  "psd.space.1",
+  "psd.area.1",
+  "nwell.width.1",
+  "nwell.space.1",
+  "nwell.enclosing.pactiv.1",
+  "nwell.enclosing.pactiv.hv.1",
+  "nwell.enclosing.nactiv.1",
+  "nwell.enclosing.nactiv.hv.1",
+  "nwell.space.nactiv.1",
+  "nwell.space.nactiv.hv.1",
+  "nwell.space.pactiv.1",
+  "nwell.space.pactiv.hv.1",
+  "nwell.enclosing.pactiv.dig.1"
+ ],
+ "rules_not_run": [
+  "nwell.enclosing.nactiv.dig.1",
+  "nwell.space.nactiv.dig.1",
+  "nwell.space.pactiv.dig.1",
+  "metal1.enclosing.cont.1",
+  "metal1.width.1",
+  "metal1.space.1",
+  "metal1.enclosing.via1.1",
+  "cont.width.1",
+  "cont.space.1",
+  "cont.ongrid.1",
+  "gatpoly.width.1",
+  "gatpoly.space.1",
+  "gatpoly.separation.activ.1",
+  "gatpoly.enclosing.cont.1",
+  "activ.width.1",
+  "activ.space.1",
+  "activ.enclosing.cont.1"
+ ],
+ "violation_count": 0,
+ "rule_counts": {},
+ "batches": [
+  {
+   "rules": [
+    "via1.width.1",
+    "via1.space.1",
+    "via2.width.1",
+    "via2.space.1",
+    "via3.width.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "via3.space.1",
+    "via4.width.1",
+    "via4.space.1",
+    "metal2.enclosing.via1.1",
+    "metal2.width.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "metal2.space.1",
+    "metal2.enclosing.via2.1",
+    "metal3.enclosing.via2.1",
+    "metal3.width.1",
+    "metal3.space.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "metal3.enclosing.via3.1",
+    "metal4.enclosing.via3.1",
+    "metal4.width.1",
+    "metal4.space.1",
+    "metal4.enclosing.via4.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "metal5.enclosing.via4.1",
+    "metal5.width.1",
+    "metal5.space.1",
+    "metal5.enclosing.topvia1.1",
+    "metal5.enclosing.mim.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "topvia1.width.1",
+    "topvia1.space.1",
+    "topvia2.width.1",
+    "topvia2.space.1",
+    "topmetal1.enclosing.topvia1.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "topmetal1.width.1",
+    "topmetal1.space.1",
+    "topmetal1.enclosing.topvia2.1",
+    "topmetal2.enclosing.topvia2.1",
+    "topmetal2.width.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "topmetal2.space.1",
+    "mim.enclosing.topvia1.1",
+    "psd.width.1",
+    "psd.space.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "psd.area.1",
+    "nwell.width.1",
+    "nwell.space.1",
+    "nwell.enclosing.pactiv.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "nwell.enclosing.pactiv.hv.1",
+    "nwell.enclosing.nactiv.1",
+    "nwell.enclosing.nactiv.hv.1",
+    "nwell.space.nactiv.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  },
+  {
+   "rules": [
+    "nwell.space.nactiv.hv.1",
+    "nwell.space.pactiv.1",
+    "nwell.space.pactiv.hv.1",
+    "nwell.enclosing.pactiv.dig.1"
+   ],
+   "status": "clean_partial",
+   "violation_count": 0
+  }
+ ],
+ "provenance": {
+  "klt_version": "0.10.16.dev562+g112e1aafc092",
+  "klt_git_commit": "112e1aafc09289fe52cac912198b8c917bb0d2de",
+  "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@112e1aafc09289fe52cac912198b8c917bb0d2de",
+  "klayout_version": "0.30.14",
+  "pdk": null,
+  "deck": {
+   "name": "sg13g2",
+   "content_hash": "sha256:d90f217c3d428d3fa561e77ed43c34ed5671f5b085ee0f97c0896bdf2b4ccc40",
+   "released": false
+  },
+  "input": {
+   "content_hash": "sha256:4d17878aca6de1e4e8780a7ab7856ec58309ea6706a8e74cfe9072b0c5dc0ff9",
+   "role": "layout"
+  },
+  "klayout_version_mismatch": false
+ }
+}

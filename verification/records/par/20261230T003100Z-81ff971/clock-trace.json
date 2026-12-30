@@ -1,0 +1,31 @@
+{
+ "gate": {
+  "latch": "\\core_clock_gate_i/_4_",
+  "latch_cell": "sg13g2_dllrq_1",
+  "and": "\\core_clock_gate_i/_3_",
+  "and_cell": "sg13g2_and2_1",
+  "reset_b": "tied high",
+  "data_driver": "sg13g2_or2_1"
+ },
+ "registers": {
+  "gated": 2421,
+  "free": 2,
+  "other": 0
+ },
+ "buffers_after_source_min_max": {
+  "free": [
+   11,
+   11
+  ],
+  "gated": [
+   4,
+   4
+  ]
+ },
+ "other_sample": [],
+ "ungated_clock_instances": [
+  "_6_",
+  "_7_",
+  "core_clock_gate_i/_4_"
+ ]
+}

@@ -7,6 +7,9 @@ Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 [`power-smoke/`](power-smoke/) is a flow test of the power grid around one SRAM
 macro. It makes no area, timing or signoff claim.
 
+[`cve2-par/`](cve2-par/) places and routes the pinned CVE2 core alone, for its routed footprint and its timing
+at 20 ns. A standalone core trial, not SoC signoff. Its records are under `verification/records/par/`.
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`
