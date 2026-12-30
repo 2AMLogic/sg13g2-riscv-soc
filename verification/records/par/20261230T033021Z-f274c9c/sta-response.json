@@ -1,0 +1,1836 @@
+{
+ "schema_version": 2,
+ "engine": "openroad",
+ "engine_version": "26Q3-1510-g6cb3f2b704",
+ "hdl_toplevel": "cve2_top",
+ "status": "ok",
+ "def_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "verilog_path": null,
+ "geometry_source": "routed",
+ "wire_load_model": null,
+ "wire_load_mode": null,
+ "macros": [],
+ "blackboxed_cells": [],
+ "clock_mode": "propagated",
+ "clock_targets": {
+  "clocks": [
+   {
+    "port": "clk_i",
+    "period_ns": 20.0
+   }
+  ],
+  "clock_groups": []
+ },
+ "clock_uncertainty": {
+  "applied": false
+ },
+ "clock_transition": {
+  "applied": false
+ },
+ "timing_derate": {
+  "applied": false
+ },
+ "io_constraints": {
+  "input_delay_ns": 4.0,
+  "output_delay_ns": 4.0,
+  "input_delays": null,
+  "output_delays": null,
+  "output_load_pf": 0.02,
+  "output_loads": null
+ },
+ "spef_path": {
+  "path": null,
+  "scope": "external"
+ },
+ "provenance": {
+  "klt_version": "0.10.16.dev580+g6ee8a0b20c5a",
+  "klt_git_commit": "6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6ee8a0b20c5a8ee70dacbf63fc5c456dd531663b",
+  "klayout_version": "0.30.14",
+  "pdk": {
+   "name": "ihp-sg13g2",
+   "source": "PDK_ROOT environment variable",
+   "version": "fetched:0.3.0",
+   "install": {
+    "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+    "version": "0.3.0",
+    "via": "artifact-broker",
+    "synced": "2026-12-11T08:38:39Z"
+   },
+   "store_layout": "flat"
+  },
+  "deck": null,
+  "input": {
+   "content_hash": "sha256:e9fb396db864d18c260e3ee3516c602efb03b94a707adc238617302cb1a9c7c2",
+   "role": "layout"
+  },
+  "request_sha256": "1b2a6d56b2c0eae214f7e77c6029110e5b93af5c84c8c7a82ead08e559d8e410"
+ },
+ "corners": [
+  {
+   "corner": "typ_1p20V_25C",
+   "engine_log": {
+    "invocation_id": "1974fb10a8d2489fae29fd1da7450689",
+    "script_name": "sta_cve2_top__typ_1p20V_25C.tcl",
+    "script_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "script_sha256": "e5f178a9107593762cbbefaa99e74361a00f3fab9455ce7cd8e200b31467bd6e",
+    "metrics_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "argv": [
+     "openroad",
+     "-no_init",
+     "-exit",
+     "-metrics",
+     "<external>",
+     "<external>"
+    ],
+    "env_overrides": {
+     "KLT_OPENROAD_INVOCATION_ID": "1974fb10a8d2489fae29fd1da7450689",
+     "KLT_OPENROAD_CIDFILE": "<external>"
+    },
+    "outcome": "exited",
+    "returncode": 0,
+    "container_id": "aed4a926045b0f69e5295131a255a79ddf07b609a9349b0225d08aa8912d3836",
+    "directory": {
+     "path": null,
+     "scope": "external"
+    },
+    "stdout_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "stderr_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "metadata_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "retention_errors": []
+   },
+   "worst_slack_ns": 4.45116,
+   "total_negative_slack_ns": 0,
+   "worst_hold_slack_ns": 0.20749,
+   "total_negative_hold_slack_ns": 0,
+   "fmax_mhz": 64.3135,
+   "timing_status": "constrained",
+   "constraint_completeness": {
+    "status": "complete",
+    "unconstrained_endpoints": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unclocked_registers": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unconstrained_inputs": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "sample_limit": 20
+   },
+   "liberty_warnings": {
+    "count": 0,
+    "by_code": {
+     "STA-1253": 0,
+     "STA-1311": 0
+    },
+    "sample": [],
+    "sample_limit": 5,
+    "truncated": false
+   },
+   "macro_liberties": [],
+   "setup_violation_count": 0,
+   "hold_violation_count": 0,
+   "worst_setup_path": {
+    "status": "ok",
+    "check_type": "output_setup",
+    "engine_check_role": "output setup",
+    "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+    "endpoint": "instr_addr_o[31]",
+    "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+    "endpoint_register_net": null,
+    "slack_ns": 4.45116,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_hold_path": {
+    "status": "ok",
+    "check_type": "hold",
+    "engine_check_role": "hold",
+    "startpoint": "_6_/Q",
+    "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+    "startpoint_register_net": "fetch_enable_q",
+    "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+    "slack_ns": 0.20748,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_paths_by_group": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "output_setup",
+      "engine_check_role": "output setup",
+      "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+      "endpoint": "instr_addr_o[31]",
+      "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+      "endpoint_register_net": null,
+      "slack_ns": 4.45116
+     },
+     {
+      "check_type": "clock_gating_setup",
+      "engine_check_role": "clock gating setup",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 9.09414
+     },
+     {
+      "check_type": "recovery",
+      "engine_check_role": "recovery",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+      "slack_ns": 12.93612
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.20748
+     },
+     {
+      "check_type": "clock_gating_hold",
+      "engine_check_role": "clock gating hold",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 0.8167
+     },
+     {
+      "check_type": "removal",
+      "engine_check_role": "removal",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+      "slack_ns": 3.78313
+     }
+    ]
+   },
+   "clock_skew_ns": 0.15364,
+   "clock_skew_basis": "propagated_in_slacks",
+   "estimated_power_mw": 28.8746,
+   "power_basis": {
+    "activity_source": "engine_default",
+    "activity": null,
+    "duty": null,
+    "parasitics": "spef_annotated"
+   },
+   "power_breakdown_mw": {
+    "internal": 14.8217,
+    "switching": 14.0487,
+    "leakage": 0.00424325,
+    "total": 28.8746,
+    "by_group": {
+     "sequential": {
+      "internal": 7.25,
+      "switching": 0.709,
+      "leakage": 0.00117,
+      "total": 7.96
+     },
+     "combinational": {
+      "internal": 4.67,
+      "switching": 11.7,
+      "leakage": 0.00251,
+      "total": 16.4
+     },
+     "clock": {
+      "internal": 2.9,
+      "switching": 1.67,
+      "leakage": 0.00056,
+      "total": 4.56
+     },
+     "macro": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     },
+     "pad": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     }
+    }
+   },
+   "reg_to_reg": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "setup",
+      "engine_check_role": "setup",
+      "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+      "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+      "slack_ns": 5.63383
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.20748
+     }
+    ]
+   },
+   "path_classes": {
+    "status": "ok",
+    "reason": null,
+    "reg_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "setup",
+       "engine_check_role": "setup",
+       "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+       "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+       "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+       "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+       "slack_ns": 5.63383
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "_6_/Q",
+       "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+       "startpoint_register_net": "fetch_enable_q",
+       "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+       "slack_ns": 0.20748
+      }
+     }
+    },
+    "input_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "core_clock_gate_i/_4_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "core_clock_gate_i/clk_en",
+       "slack_ns": 5.22609
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "instr_rdata_i[19]",
+       "endpoint": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/rdata_q[83]",
+       "slack_ns": 3.368
+      }
+     }
+    },
+    "input_to_async": {
+     "setup": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "recovery",
+       "engine_check_role": "recovery",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+       "slack_ns": 12.93612
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "removal",
+       "engine_check_role": "removal",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+       "slack_ns": 3.78313
+      }
+     }
+    },
+    "reg_to_output": {
+     "setup": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+       "endpoint": "instr_addr_o[31]",
+       "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+       "endpoint_register_net": null,
+       "slack_ns": 4.45116
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_hold",
+       "engine_check_role": "output hold",
+       "startpoint": "u_cve2_core/load_store_unit_i/_924_/Q",
+       "endpoint": "crash_dump_o[53]",
+       "startpoint_register_net": "crash_dump_o[53]",
+       "endpoint_register_net": null,
+       "slack_ns": 5.05794
+      }
+     }
+    },
+    "outside_classes": {
+     "setup": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "instr_addr_o[5]",
+       "startpoint_register_net": null,
+       "endpoint_register_net": null,
+       "slack_ns": 7.00344
+      }
+     },
+     "hold": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "core_clock_gate_i/_4_/Q",
+       "endpoint": "core_clock_gate_i/_3_/B",
+       "startpoint_register_net": "core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 0.8167
+      }
+     }
+    }
+   },
+   "spef_annotation": {
+    "nets_annotated": 21362,
+    "nets_total": 21362,
+    "design_nets_annotated": 21362,
+    "design_nets_total": 21362,
+    "design_nets_exempt": 1012,
+    "design_nets_missing_sample": [],
+    "reader_warning_count": 0,
+    "reader_warning_sample": [],
+    "unannotated_driver_count": 1006,
+    "partially_unannotated_driver_count": 0,
+    "floating_driver_count": 911,
+    "floating_driver_sample": [
+     "clkload0/Y",
+     "clkload1/X",
+     "clkload10/X",
+     "clkload11/X",
+     "clkload12/X",
+     "clkload13/X",
+     "clkload14/X",
+     "clkload15/X",
+     "clkload16/X",
+     "clkload17/X",
+     "clkload18/Y",
+     "clkload2/X",
+     "clkload3/X",
+     "clkload4/X",
+     "clkload5/X",
+     "clkload6/X",
+     "clkload7/X",
+     "clkload8/X",
+     "clkload9/X",
+     "u_cve2_core/cs_registers_i/_3483_/Y"
+    ],
+    "loadless_input_driver_count": 95,
+    "loadless_input_driver_sample": [
+     "boot_addr_i[0]",
+     "boot_addr_i[1]",
+     "dm_exception_addr_i[0]",
+     "dm_halt_addr_i[0]",
+     "ram_cfg_i[0]",
+     "ram_cfg_i[1]",
+     "ram_cfg_i[2]",
+     "ram_cfg_i[3]",
+     "ram_cfg_i[4]",
+     "ram_cfg_i[5]",
+     "ram_cfg_i[6]",
+     "ram_cfg_i[7]",
+     "ram_cfg_i[8]",
+     "ram_cfg_i[9]",
+     "x_issue_ready_i",
+     "x_issue_resp_i[0]",
+     "x_issue_resp_i[1]",
+     "x_issue_resp_i[2]",
+     "x_issue_resp_i[3]",
+     "x_issue_resp_i[4]"
+    ],
+    "unannotated_driver_sample": [],
+    "unannotated_driver_detail": [],
+    "partially_unannotated_driver_sample": [],
+    "delay_changed": true,
+    "annotation_complete": true,
+    "annotation_warning": null
+   },
+   "electrical_checks": {
+    "parasitics_source": "spef",
+    "max_transition": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "net_count": 0,
+     "worst_excess": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 75339,
+      "unlimited_count": 479,
+      "unlimited_sample": [
+       "VDD",
+       "VSS",
+       "clk_i",
+       "core_sleep_o",
+       "data_req_o"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "max_capacitance": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "pF",
+     "violation_count": 0,
+     "net_count": 0,
+     "worst_excess": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 20742,
+      "unlimited_count": 1,
+      "unlimited_sample": [
+       "clk_i"
+      ],
+      "skipped_count": 55075
+     }
+    },
+    "min_pulse_width": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "checks",
+      "population": 4886,
+      "limited_count": 4847,
+      "unlimited_count": 39,
+      "unlimited_sample": [
+       "clkload0/Y (low)",
+       "clkload0/Y (high)",
+       "clkload1/X (low)",
+       "clkload1/X (high)",
+       "clkload10/X (low)"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "min_period": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 2443,
+      "limited_count": 0,
+      "unlimited_count": 2443,
+      "unlimited_sample": [
+       "_6_/CLK",
+       "_7_/CLK",
+       "clkload0/Y",
+       "clkload1/X",
+       "clkload10/X"
+      ],
+      "skipped_count": 0
+     }
+    }
+   },
+   "clock_propagation": {
+    "clock": "clk_i",
+    "clock_sinks": 2424,
+    "max_network_latency_ns": 1.788846,
+    "clock_sinks_sample": [
+     "_7_/CLK",
+     "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/CLK",
+     "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+    ],
+    "by_clock": {
+     "clk_i": {
+      "clock_sinks": 2424,
+      "max_network_latency_ns": 1.788846,
+      "clock_sinks_sample": [
+       "_7_/CLK",
+       "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/CLK",
+       "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+      ]
+     }
+    }
+   },
+   "sdf": null,
+   "deck": {
+    "name": "sg13g2_stdcell__typ_1p20V_25C",
+    "content_hash": "sha256:7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "released": false,
+    "path": {
+     "path": null,
+     "scope": "external"
+    }
+   }
+  },
+  {
+   "corner": "slow_1p08V_125C",
+   "engine_log": {
+    "invocation_id": "14fdb248778640d0a53a2f270abd21fa",
+    "script_name": "sta_cve2_top__slow_1p08V_125C.tcl",
+    "script_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "script_sha256": "f705c69a1e39b6226ff1c27f0b2fefc66973380ca8cc41d649b963660cabf036",
+    "metrics_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "argv": [
+     "openroad",
+     "-no_init",
+     "-exit",
+     "-metrics",
+     "<external>",
+     "<external>"
+    ],
+    "env_overrides": {
+     "KLT_OPENROAD_INVOCATION_ID": "14fdb248778640d0a53a2f270abd21fa",
+     "KLT_OPENROAD_CIDFILE": "<external>"
+    },
+    "outcome": "exited",
+    "returncode": 0,
+    "container_id": "8d1d1e4c6dac08e0ff9e36282fb8ea4f29010b2931ac9b81b93a5b89e54c1832",
+    "directory": {
+     "path": null,
+     "scope": "external"
+    },
+    "stdout_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "stderr_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "metadata_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "retention_errors": []
+   },
+   "worst_slack_ns": -2.78083,
+   "total_negative_slack_ns": -1208.17,
+   "worst_hold_slack_ns": 0.36092,
+   "total_negative_hold_slack_ns": 0,
+   "fmax_mhz": 43.8966,
+   "timing_status": "constrained",
+   "constraint_completeness": {
+    "status": "complete",
+    "unconstrained_endpoints": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unclocked_registers": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unconstrained_inputs": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "sample_limit": 20
+   },
+   "liberty_warnings": {
+    "count": 0,
+    "by_code": {
+     "STA-1253": 0,
+     "STA-1311": 0
+    },
+    "sample": [],
+    "sample_limit": 5,
+    "truncated": false
+   },
+   "macro_liberties": [],
+   "setup_violation_count": 975,
+   "hold_violation_count": 0,
+   "worst_setup_path": {
+    "status": "ok",
+    "check_type": "setup",
+    "engine_check_role": "setup",
+    "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+    "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+    "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+    "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+    "slack_ns": -2.78083,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_hold_path": {
+    "status": "ok",
+    "check_type": "hold",
+    "engine_check_role": "hold",
+    "startpoint": "_6_/Q",
+    "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+    "startpoint_register_net": "fetch_enable_q",
+    "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+    "slack_ns": 0.36092,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_paths_by_group": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "setup",
+      "engine_check_role": "setup",
+      "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+      "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+      "slack_ns": -2.78083
+     },
+     {
+      "check_type": "clock_gating_setup",
+      "engine_check_role": "clock gating setup",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 8.59822
+     },
+     {
+      "check_type": "recovery",
+      "engine_check_role": "recovery",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+      "slack_ns": 11.21585
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.36092
+     },
+     {
+      "check_type": "clock_gating_hold",
+      "engine_check_role": "clock gating hold",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 1.2726
+     },
+     {
+      "check_type": "removal",
+      "engine_check_role": "removal",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+      "slack_ns": 3.73064
+     }
+    ]
+   },
+   "clock_skew_ns": 0.20704,
+   "clock_skew_basis": "propagated_in_slacks",
+   "estimated_power_mw": 22.8488,
+   "power_basis": {
+    "activity_source": "engine_default",
+    "activity": null,
+    "duty": null,
+    "parasitics": "spef_annotated"
+   },
+   "power_breakdown_mw": {
+    "internal": 11.7695,
+    "switching": 11.0612,
+    "leakage": 0.0179916,
+    "total": 22.8488,
+    "by_group": {
+     "sequential": {
+      "internal": 5.88,
+      "switching": 0.562,
+      "leakage": 0.00546,
+      "total": 6.44
+     },
+     "combinational": {
+      "internal": 3.63,
+      "switching": 9.21,
+      "leakage": 0.0098,
+      "total": 12.8
+     },
+     "clock": {
+      "internal": 2.26,
+      "switching": 1.29,
+      "leakage": 0.00273,
+      "total": 3.55
+     },
+     "macro": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     },
+     "pad": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     }
+    }
+   },
+   "reg_to_reg": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "setup",
+      "engine_check_role": "setup",
+      "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+      "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+      "slack_ns": -2.78083
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.36092
+     }
+    ]
+   },
+   "path_classes": {
+    "status": "ok",
+    "reason": null,
+    "reg_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 961,
+      "worst_path": {
+       "check_type": "setup",
+       "engine_check_role": "setup",
+       "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+       "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mcounters_variable_i/_504_/D",
+       "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+       "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[2].gen_imp.mhpmcounter_raw[14]",
+       "slack_ns": -2.78083
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "_6_/Q",
+       "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+       "startpoint_register_net": "fetch_enable_q",
+       "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+       "slack_ns": 0.36092
+      }
+     }
+    },
+    "input_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "core_clock_gate_i/_4_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "core_clock_gate_i/clk_en",
+       "slack_ns": 4.68604
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "instr_rdata_i[19]",
+       "endpoint": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/rdata_q[83]",
+       "slack_ns": 3.05936
+      }
+     }
+    },
+    "input_to_async": {
+     "setup": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "recovery",
+       "engine_check_role": "recovery",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+       "slack_ns": 11.21585
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "removal",
+       "engine_check_role": "removal",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+       "slack_ns": 3.73064
+      }
+     }
+    },
+    "reg_to_output": {
+     "setup": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 14,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+       "endpoint": "instr_addr_o[31]",
+       "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+       "endpoint_register_net": null,
+       "slack_ns": -2.29523
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_hold",
+       "engine_check_role": "output hold",
+       "startpoint": "u_cve2_core/load_store_unit_i/_924_/Q",
+       "endpoint": "crash_dump_o[53]",
+       "startpoint_register_net": "crash_dump_o[53]",
+       "endpoint_register_net": null,
+       "slack_ns": 5.6473
+      }
+     }
+    },
+    "outside_classes": {
+     "setup": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "instr_addr_o[5]",
+       "startpoint_register_net": null,
+       "endpoint_register_net": null,
+       "slack_ns": 3.82396
+      }
+     },
+     "hold": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "core_clock_gate_i/_4_/Q",
+       "endpoint": "core_clock_gate_i/_3_/B",
+       "startpoint_register_net": "core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 1.2726
+      }
+     }
+    }
+   },
+   "spef_annotation": {
+    "nets_annotated": 21362,
+    "nets_total": 21362,
+    "design_nets_annotated": 21362,
+    "design_nets_total": 21362,
+    "design_nets_exempt": 1012,
+    "design_nets_missing_sample": [],
+    "reader_warning_count": 0,
+    "reader_warning_sample": [],
+    "unannotated_driver_count": 1006,
+    "partially_unannotated_driver_count": 0,
+    "floating_driver_count": 911,
+    "floating_driver_sample": [
+     "clkload0/Y",
+     "clkload1/X",
+     "clkload10/X",
+     "clkload11/X",
+     "clkload12/X",
+     "clkload13/X",
+     "clkload14/X",
+     "clkload15/X",
+     "clkload16/X",
+     "clkload17/X",
+     "clkload18/Y",
+     "clkload2/X",
+     "clkload3/X",
+     "clkload4/X",
+     "clkload5/X",
+     "clkload6/X",
+     "clkload7/X",
+     "clkload8/X",
+     "clkload9/X",
+     "u_cve2_core/cs_registers_i/_3483_/Y"
+    ],
+    "loadless_input_driver_count": 95,
+    "loadless_input_driver_sample": [
+     "boot_addr_i[0]",
+     "boot_addr_i[1]",
+     "dm_exception_addr_i[0]",
+     "dm_halt_addr_i[0]",
+     "ram_cfg_i[0]",
+     "ram_cfg_i[1]",
+     "ram_cfg_i[2]",
+     "ram_cfg_i[3]",
+     "ram_cfg_i[4]",
+     "ram_cfg_i[5]",
+     "ram_cfg_i[6]",
+     "ram_cfg_i[7]",
+     "ram_cfg_i[8]",
+     "ram_cfg_i[9]",
+     "x_issue_ready_i",
+     "x_issue_resp_i[0]",
+     "x_issue_resp_i[1]",
+     "x_issue_resp_i[2]",
+     "x_issue_resp_i[3]",
+     "x_issue_resp_i[4]"
+    ],
+    "unannotated_driver_sample": [],
+    "unannotated_driver_detail": [],
+    "partially_unannotated_driver_sample": [],
+    "delay_changed": true,
+    "annotation_complete": true,
+    "annotation_warning": null
+   },
+   "electrical_checks": {
+    "parasitics_source": "spef",
+    "max_transition": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 88,
+     "net_count": 20,
+     "worst_excess": 0.81127,
+     "worst_pin": "u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6577_/A",
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 75339,
+      "unlimited_count": 479,
+      "unlimited_sample": [
+       "VDD",
+       "VSS",
+       "clk_i",
+       "core_sleep_o",
+       "data_req_o"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "max_capacitance": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "pF",
+     "violation_count": 0,
+     "net_count": 0,
+     "worst_excess": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 20742,
+      "unlimited_count": 1,
+      "unlimited_sample": [
+       "clk_i"
+      ],
+      "skipped_count": 55075
+     }
+    },
+    "min_pulse_width": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "checks",
+      "population": 4886,
+      "limited_count": 4847,
+      "unlimited_count": 39,
+      "unlimited_sample": [
+       "clkload0/Y (low)",
+       "clkload0/Y (high)",
+       "clkload1/X (low)",
+       "clkload1/X (high)",
+       "clkload10/X (low)"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "min_period": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 2443,
+      "limited_count": 0,
+      "unlimited_count": 2443,
+      "unlimited_sample": [
+       "_6_/CLK",
+       "_7_/CLK",
+       "clkload0/Y",
+       "clkload1/X",
+       "clkload10/X"
+      ],
+      "skipped_count": 0
+     }
+    }
+   },
+   "clock_propagation": {
+    "clock": "clk_i",
+    "clock_sinks": 2424,
+    "max_network_latency_ns": 2.747086,
+    "clock_sinks_sample": [
+     "_7_/CLK",
+     "u_cve2_core/cs_registers_i/u_dcsr_csr/_109_/CLK",
+     "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+    ],
+    "by_clock": {
+     "clk_i": {
+      "clock_sinks": 2424,
+      "max_network_latency_ns": 2.747086,
+      "clock_sinks_sample": [
+       "_7_/CLK",
+       "u_cve2_core/cs_registers_i/u_dcsr_csr/_109_/CLK",
+       "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+      ]
+     }
+    }
+   },
+   "sdf": null,
+   "deck": {
+    "name": "sg13g2_stdcell__slow_1p08V_125C",
+    "content_hash": "sha256:1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "released": false,
+    "path": {
+     "path": null,
+     "scope": "external"
+    }
+   }
+  },
+  {
+   "corner": "fast_1p32V_m40C",
+   "engine_log": {
+    "invocation_id": "5ea268b381214f3db7a54a7a159432fb",
+    "script_name": "sta_cve2_top__fast_1p32V_m40C.tcl",
+    "script_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "script_sha256": "936fb11281ac6f1a37d66b195a82cf7f3f690cbf51a776b7c29da69006785199",
+    "metrics_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "argv": [
+     "openroad",
+     "-no_init",
+     "-exit",
+     "-metrics",
+     "<external>",
+     "<external>"
+    ],
+    "env_overrides": {
+     "KLT_OPENROAD_INVOCATION_ID": "5ea268b381214f3db7a54a7a159432fb",
+     "KLT_OPENROAD_CIDFILE": "<external>"
+    },
+    "outcome": "exited",
+    "returncode": 0,
+    "container_id": "4a2bcfde1c302905c9eb6e3fc4177a56fe259b843f28a349a60fbdf8fc65f713",
+    "directory": {
+     "path": null,
+     "scope": "external"
+    },
+    "stdout_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "stderr_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "metadata_path": {
+     "path": null,
+     "scope": "external"
+    },
+    "retention_errors": []
+   },
+   "worst_slack_ns": 5.51974,
+   "total_negative_slack_ns": 0,
+   "worst_hold_slack_ns": 0.14309,
+   "total_negative_hold_slack_ns": 0,
+   "fmax_mhz": 85.9878,
+   "timing_status": "constrained",
+   "constraint_completeness": {
+    "status": "complete",
+    "unconstrained_endpoints": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unclocked_registers": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "unconstrained_inputs": {
+     "status": "ok",
+     "count": 0,
+     "sample": [],
+     "truncated": false,
+     "reason": null
+    },
+    "sample_limit": 20
+   },
+   "liberty_warnings": {
+    "count": 0,
+    "by_code": {
+     "STA-1253": 0,
+     "STA-1311": 0
+    },
+    "sample": [],
+    "sample_limit": 5,
+    "truncated": false
+   },
+   "macro_liberties": [],
+   "setup_violation_count": 0,
+   "hold_violation_count": 0,
+   "worst_setup_path": {
+    "status": "ok",
+    "check_type": "latch_setup",
+    "engine_check_role": "latch setup",
+    "startpoint": "irq_fast_i[6]",
+    "endpoint": "core_clock_gate_i/_4_/D",
+    "startpoint_register_net": null,
+    "endpoint_register_net": "core_clock_gate_i/clk_en",
+    "slack_ns": 5.51974,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_hold_path": {
+    "status": "ok",
+    "check_type": "hold",
+    "engine_check_role": "hold",
+    "startpoint": "_6_/Q",
+    "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+    "startpoint_register_net": "fetch_enable_q",
+    "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+    "slack_ns": 0.14309,
+    "consistent_with_aggregate": true,
+    "reason": null
+   },
+   "worst_paths_by_group": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "latch_setup",
+      "engine_check_role": "latch setup",
+      "startpoint": "irq_fast_i[6]",
+      "endpoint": "core_clock_gate_i/_4_/D",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "core_clock_gate_i/clk_en",
+      "slack_ns": 5.51974
+     },
+     {
+      "check_type": "clock_gating_setup",
+      "engine_check_role": "clock gating setup",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 9.38984
+     },
+     {
+      "check_type": "recovery",
+      "engine_check_role": "recovery",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+      "slack_ns": 14.04255
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.14309
+     },
+     {
+      "check_type": "clock_gating_hold",
+      "engine_check_role": "clock gating hold",
+      "startpoint": "core_clock_gate_i/_4_/Q",
+      "endpoint": "core_clock_gate_i/_3_/B",
+      "startpoint_register_net": "core_clock_gate_i/clk_en",
+      "endpoint_register_net": null,
+      "slack_ns": 0.55102
+     },
+     {
+      "check_type": "removal",
+      "engine_check_role": "removal",
+      "startpoint": "rst_ni",
+      "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+      "startpoint_register_net": null,
+      "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+      "slack_ns": 3.80252
+     }
+    ]
+   },
+   "clock_skew_ns": 0.10355,
+   "clock_skew_basis": "propagated_in_slacks",
+   "estimated_power_mw": 35.9277,
+   "power_basis": {
+    "activity_source": "engine_default",
+    "activity": null,
+    "duty": null,
+    "parasitics": "spef_annotated"
+   },
+   "power_breakdown_mw": {
+    "internal": 18.3297,
+    "switching": 17.5883,
+    "leakage": 0.00958431,
+    "total": 35.9277,
+    "by_group": {
+     "sequential": {
+      "internal": 8.8,
+      "switching": 0.88,
+      "leakage": 0.0025,
+      "total": 9.68
+     },
+     "combinational": {
+      "internal": 5.8,
+      "switching": 14.6,
+      "leakage": 0.00603,
+      "total": 20.4
+     },
+     "clock": {
+      "internal": 3.72,
+      "switching": 2.12,
+      "leakage": 0.00105,
+      "total": 5.85
+     },
+     "macro": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     },
+     "pad": {
+      "internal": 0.0,
+      "switching": 0.0,
+      "leakage": 0.0,
+      "total": 0.0
+     }
+    }
+   },
+   "reg_to_reg": {
+    "status": "ok",
+    "reason": null,
+    "setup": [
+     {
+      "check_type": "latch_setup",
+      "engine_check_role": "latch setup",
+      "startpoint": "u_cve2_core/cs_registers_i/u_mie_csr/_46_/Q",
+      "endpoint": "core_clock_gate_i/_4_/D",
+      "startpoint_register_net": "u_cve2_core/cs_registers_i/mie_q[4]",
+      "endpoint_register_net": "core_clock_gate_i/clk_en",
+      "slack_ns": 9.01992
+     }
+    ],
+    "hold": [
+     {
+      "check_type": "hold",
+      "engine_check_role": "hold",
+      "startpoint": "_6_/Q",
+      "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+      "startpoint_register_net": "fetch_enable_q",
+      "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+      "slack_ns": 0.14309
+     }
+    ]
+   },
+   "path_classes": {
+    "status": "ok",
+    "reason": null,
+    "reg_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "u_cve2_core/cs_registers_i/u_mie_csr/_46_/Q",
+       "endpoint": "core_clock_gate_i/_4_/D",
+       "startpoint_register_net": "u_cve2_core/cs_registers_i/mie_q[4]",
+       "endpoint_register_net": "core_clock_gate_i/clk_en",
+       "slack_ns": 9.01992
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2424,
+      "timed_endpoints": 2424,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "_6_/Q",
+       "endpoint": "u_cve2_core/id_stage_i/controller_i/_706_/D",
+       "startpoint_register_net": "fetch_enable_q",
+       "endpoint_register_net": "u_cve2_core/id_stage_i/controller_i/ctrl_fsm_cs[5]",
+       "slack_ns": 0.14309
+      }
+     }
+    },
+    "input_to_reg": {
+     "setup": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "latch_setup",
+       "engine_check_role": "latch setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "core_clock_gate_i/_4_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "core_clock_gate_i/clk_en",
+       "slack_ns": 5.51974
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2266,
+      "timed_endpoints": 2266,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "hold",
+       "engine_check_role": "hold",
+       "startpoint": "instr_rdata_i[19]",
+       "endpoint": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1196_/D",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/rdata_q[83]",
+       "slack_ns": 3.54585
+      }
+     }
+    },
+    "input_to_async": {
+     "setup": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "recovery",
+       "engine_check_role": "recovery",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mcounters_variable_i/_498_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/cs_registers_i/gen_cntrs[8].gen_imp.mhpmcounter_raw[8]",
+       "slack_ns": 14.04255
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 2423,
+      "timed_endpoints": 2423,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "removal",
+       "engine_check_role": "removal",
+       "startpoint": "rst_ni",
+       "endpoint": "u_cve2_core/id_stage_i/_0942_/RESET_B",
+       "startpoint_register_net": null,
+       "endpoint_register_net": "u_cve2_core/imd_val_q_ex[33]",
+       "slack_ns": 3.80252
+      }
+     }
+    },
+    "reg_to_output": {
+     "setup": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "u_cve2_core/if_stage_i/_696_/Q",
+       "endpoint": "instr_addr_o[31]",
+       "startpoint_register_net": "u_cve2_core/instr_rdata_alu_id[22]",
+       "endpoint_register_net": null,
+       "slack_ns": 8.37044
+      }
+     },
+     "hold": {
+      "reachable_endpoints": 228,
+      "timed_endpoints": 228,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_hold",
+       "engine_check_role": "output hold",
+       "startpoint": "u_cve2_core/load_store_unit_i/_924_/Q",
+       "endpoint": "crash_dump_o[53]",
+       "startpoint_register_net": "crash_dump_o[53]",
+       "endpoint_register_net": null,
+       "slack_ns": 4.7262
+      }
+     }
+    },
+    "outside_classes": {
+     "setup": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "output_setup",
+       "engine_check_role": "output setup",
+       "startpoint": "irq_fast_i[6]",
+       "endpoint": "instr_addr_o[5]",
+       "startpoint_register_net": null,
+       "endpoint_register_net": null,
+       "slack_ns": 8.69567
+      }
+     },
+     "hold": {
+      "timed_endpoints": 33,
+      "violating_endpoints": 0,
+      "worst_path": {
+       "check_type": "clock_gating_hold",
+       "engine_check_role": "clock gating hold",
+       "startpoint": "core_clock_gate_i/_4_/Q",
+       "endpoint": "core_clock_gate_i/_3_/B",
+       "startpoint_register_net": "core_clock_gate_i/clk_en",
+       "endpoint_register_net": null,
+       "slack_ns": 0.55102
+      }
+     }
+    }
+   },
+   "spef_annotation": {
+    "nets_annotated": 21362,
+    "nets_total": 21362,
+    "design_nets_annotated": 21362,
+    "design_nets_total": 21362,
+    "design_nets_exempt": 1012,
+    "design_nets_missing_sample": [],
+    "reader_warning_count": 0,
+    "reader_warning_sample": [],
+    "unannotated_driver_count": 1006,
+    "partially_unannotated_driver_count": 0,
+    "floating_driver_count": 911,
+    "floating_driver_sample": [
+     "clkload0/Y",
+     "clkload1/X",
+     "clkload10/X",
+     "clkload11/X",
+     "clkload12/X",
+     "clkload13/X",
+     "clkload14/X",
+     "clkload15/X",
+     "clkload16/X",
+     "clkload17/X",
+     "clkload18/Y",
+     "clkload2/X",
+     "clkload3/X",
+     "clkload4/X",
+     "clkload5/X",
+     "clkload6/X",
+     "clkload7/X",
+     "clkload8/X",
+     "clkload9/X",
+     "u_cve2_core/cs_registers_i/_3483_/Y"
+    ],
+    "loadless_input_driver_count": 95,
+    "loadless_input_driver_sample": [
+     "boot_addr_i[0]",
+     "boot_addr_i[1]",
+     "dm_exception_addr_i[0]",
+     "dm_halt_addr_i[0]",
+     "ram_cfg_i[0]",
+     "ram_cfg_i[1]",
+     "ram_cfg_i[2]",
+     "ram_cfg_i[3]",
+     "ram_cfg_i[4]",
+     "ram_cfg_i[5]",
+     "ram_cfg_i[6]",
+     "ram_cfg_i[7]",
+     "ram_cfg_i[8]",
+     "ram_cfg_i[9]",
+     "x_issue_ready_i",
+     "x_issue_resp_i[0]",
+     "x_issue_resp_i[1]",
+     "x_issue_resp_i[2]",
+     "x_issue_resp_i[3]",
+     "x_issue_resp_i[4]"
+    ],
+    "unannotated_driver_sample": [],
+    "unannotated_driver_detail": [],
+    "partially_unannotated_driver_sample": [],
+    "delay_changed": true,
+    "annotation_complete": true,
+    "annotation_warning": null
+   },
+   "electrical_checks": {
+    "parasitics_source": "spef",
+    "max_transition": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "net_count": 0,
+     "worst_excess": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 75339,
+      "unlimited_count": 479,
+      "unlimited_sample": [
+       "VDD",
+       "VSS",
+       "clk_i",
+       "core_sleep_o",
+       "data_req_o"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "max_capacitance": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "pF",
+     "violation_count": 0,
+     "net_count": 0,
+     "worst_excess": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 75818,
+      "limited_count": 20742,
+      "unlimited_count": 1,
+      "unlimited_sample": [
+       "clk_i"
+      ],
+      "skipped_count": 55075
+     }
+    },
+    "min_pulse_width": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "checks",
+      "population": 4886,
+      "limited_count": 4847,
+      "unlimited_count": 39,
+      "unlimited_sample": [
+       "clkload0/Y (low)",
+       "clkload0/Y (high)",
+       "clkload1/X (low)",
+       "clkload1/X (high)",
+       "clkload10/X (low)"
+      ],
+      "skipped_count": 0
+     }
+    },
+    "min_period": {
+     "coverage": "checked",
+     "limit_source": "liberty",
+     "unit": "ns",
+     "violation_count": 0,
+     "worst_slack_ns": null,
+     "worst_pin": null,
+     "limit_census": {
+      "count_unit": "pins",
+      "population": 2443,
+      "limited_count": 0,
+      "unlimited_count": 2443,
+      "unlimited_sample": [
+       "_6_/CLK",
+       "_7_/CLK",
+       "clkload0/Y",
+       "clkload1/X",
+       "clkload10/X"
+      ],
+      "skipped_count": 0
+     }
+    }
+   },
+   "clock_propagation": {
+    "clock": "clk_i",
+    "clock_sinks": 2424,
+    "max_network_latency_ns": 1.222823,
+    "clock_sinks_sample": [
+     "_7_/CLK",
+     "u_cve2_core/cs_registers_i/gen_cntrs[1].gen_imp.mcounters_variable_i/_511_/CLK",
+     "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+    ],
+    "by_clock": {
+     "clk_i": {
+      "clock_sinks": 2424,
+      "max_network_latency_ns": 1.222823,
+      "clock_sinks_sample": [
+       "_7_/CLK",
+       "u_cve2_core/cs_registers_i/gen_cntrs[1].gen_imp.mcounters_variable_i/_511_/CLK",
+       "u_cve2_core/if_stage_i/prefetch_buffer_i/_382_/CLK"
+      ]
+     }
+    }
+   },
+   "sdf": null,
+   "deck": {
+    "name": "sg13g2_stdcell__fast_1p32V_m40C",
+    "content_hash": "sha256:f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "released": false,
+    "path": {
+     "path": null,
+     "scope": "external"
+    }
+   }
+  }
+ ],
+ "spef_content_hash": "sha256:81b3b29c0b0bedcbe05a977a8d7700efa2d100eb2513b75e67fb0d869223b445"
+}
