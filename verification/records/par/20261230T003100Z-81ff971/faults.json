@@ -1,0 +1,39 @@
+{
+ "lvs-fault-signal": "swapped the A nets of _5_ (fetch_enable_q) and \\core_clock_gate_i/_2_ (clock_en)",
+ "lvs-fault-power": "Xsg13g2_nand2_1_0 (sg13g2_nand2_1): VDD pin moved onto its A net",
+ "geometry": {
+  "drc": {
+   "layer": [
+    10,
+    0
+   ],
+   "box": [
+    2.0,
+    2.0,
+    2.05,
+    4.0
+   ]
+  },
+  "erc-island": {
+   "layer": [
+    8,
+    0
+   ],
+   "box": [
+    2.0,
+    2.0,
+    3.0,
+    3.0
+   ],
+   "label": [
+    "VDD",
+    [
+     8,
+     25
+    ],
+    2.5,
+    2.5
+   ]
+  }
+ }
+}

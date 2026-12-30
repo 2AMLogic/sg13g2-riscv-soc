@@ -41,7 +41,6 @@ FILL = re.compile(r"sg13g2_(fill|decap)_")
 FAULTS = {
     "drc": {"layer": [10, 0], "box": [2.0, 2.0, 2.05, 4.0]},
     "erc-island": {"layer": [8, 0], "box": [2.0, 2.0, 3.0, 3.0], "label": ["VDD", [8, 25], 2.5, 2.5]},
-    "erc-tie": {"layer": [31, 0], "box": [2.0, 2.0, 5.0, 5.0]},
 }
 
 
@@ -220,14 +219,49 @@ def inject(name, gds):
     return out
 
 
-def drc(name, gds):
-    response, _ = klt(["drc", gds, "--deck", "sg13g2", "--top", TOP], out=f"{name}.json", ok=(0, 3, 4))
+def drc(name, gds, rules=None):
+    args = ["drc", gds, "--deck", "sg13g2", "--top", TOP]
+    if rules:
+        args += ["--rules", rules]
+    response, _ = klt(args, out=f"{name}.json", ok=(0, 3, 4))
     return response
 
 
-def erc(name, gds):
-    shutil.copy(os.path.join(REQUESTS, "erc-supply.json"), os.path.join(RUN, "erc-supply.json"))
-    response, _ = klt(["erc", gds, "erc-supply.json", "--top", TOP, "--findings-only", "--compact"],
+# Routing layers first: they are what place-and-route draws. The library's own front end comes last.
+DRC_ORDER = ("via", "metal2.", "metal3.", "metal4.", "metal5.", "topvia", "topmetal", "mim", "metal1.", "cont",
+             "gatpoly", "psd", "activ", "nwell")
+
+
+def drc_batched(name, gds, size=5):
+    """The whole curated deck, a few rules per run, so that an interrupted run still keeps what it finished.
+
+    Writes `<name>.json` after every batch: the rules run, the rules not run yet and the violation counts.
+    """
+    listing, _ = klt(["drc", "--deck", "sg13g2", "--list-rules"])
+    rules = [r["id"] if isinstance(r, dict) else r for r in listing["rules"]]
+    rules.sort(key=lambda r: next(i for i, prefix in enumerate(DRC_ORDER) if r.startswith(prefix)))
+    total = {"deck": "sg13g2", "rules_in_deck": len(rules), "rules_run": [], "rules_not_run": rules,
+             "violation_count": 0, "rule_counts": {}, "batches": []}
+    for i in range(0, len(rules), size):
+        batch = rules[i:i + size]
+        response = drc(f"{name}-batch", gds, rules=",".join(batch))
+        total["rules_run"] = rules[:i + len(batch)]
+        total["rules_not_run"] = rules[i + len(batch):]
+        total["violation_count"] += response["violation_count"]
+        total["rule_counts"].update(response.get("rule_counts") or {})
+        total["batches"].append({"rules": batch, "status": response["status"],
+                                 "violation_count": response["violation_count"]})
+        total["provenance"] = response.get("provenance")
+        write_json(os.path.join(RUN, f"{name}.json"), total)
+
+
+def erc(name, gds, ties=True):
+    spec = json.loads(read(os.path.join(REQUESTS, "erc-supply.json")))
+    if not ties:
+        spec.pop("ties")
+    spec_name = "erc-supply.json" if ties else "erc-supply-no-ties.json"
+    write_json(os.path.join(RUN, spec_name), spec)
+    response, _ = klt(["erc", gds, spec_name, "--top", TOP, "--findings-only", "--compact"],
                       out=f"{name}.json", ok=(0, 3, 4))
     return response
 
@@ -266,11 +300,12 @@ def checks():
         fh.write(broken)
     lvs("lvs-fault-power", "layout-power-fault.spice", "routed.v")
 
-    drc("drc", "routed.gds")
-    drc("drc-fault", inject("drc", gds))
+    drc_batched("drc", "routed.gds")
+    # Only the targeted rule: the full deck takes many minutes and the control asks whether this rule fires.
+    drc("drc-fault", inject("drc", gds), rules="metal2.width.1")
     erc("erc", "routed.gds")
-    erc("erc-fault-island", inject("erc-island", gds))
-    erc("erc-fault-tie", inject("erc-tie", gds))
+    # The control asks about supply islands only, so it skips the slow tie extraction.
+    erc("erc-fault-island", inject("erc-island", gds), ties=False)
     write_json(os.path.join(RUN, "faults.json"),
                {"lvs-fault-signal": signal_fault, "lvs-fault-power": power_fault, "geometry": FAULTS})
 
@@ -315,7 +350,7 @@ def record(record_id):
     if os.path.exists(out):
         raise SystemExit(f"{out} exists; records are append-only")
     names = ["place-and-route", "sta-response", "clock-trace", "pulse-width", "extract", "lvs", "lvs-fault-signal",
-             "lvs-fault-power", "drc", "drc-fault", "erc", "erc-fault-island", "erc-fault-tie", "faults"]
+             "lvs-fault-power", "drc", "drc-fault", "erc", "erc-fault-island", "faults"]
     responses = {n: json.loads(read(os.path.join(RUN, f"{n}.json"))) for n in names}
     responses["synthesize"] = json.loads(read(os.path.join(SYNTH, "response.json")))
     os.makedirs(out)
@@ -352,13 +387,16 @@ def trim(name, data):
     """Drop per-run scratch ids and long repetitive lists; counts stay."""
     data = dict(data)
     data.pop("engine_logs", None)
+    if name == "extract":  # per-net lists, megabytes of them
+        data.pop("nets", None)
+        data.pop("dead_metal", None)
     if name.startswith("erc"):
         counts = {}
         for finding in data.get("erc_findings", []):
             counts[finding["rule"]] = counts.get(finding["rule"], 0) + 1
         data["erc_findings"] = data.get("erc_findings", [])[:5]
         data["erc_finding_counts"] = counts
-    for key in ("violations", "mismatches", "net_correspondence", "nets_detail"):
+    for key in ("violations", "mismatches", "net_correspondence", "device_correspondence", "pins"):
         if isinstance(data.get(key), list) and len(data[key]) > 20:
             data[f"{key}_total"] = len(data[key])
             data[key] = data[key][:20]

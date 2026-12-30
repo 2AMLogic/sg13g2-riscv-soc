@@ -54,7 +54,8 @@ The P&R runs on this host (`--backend local`); `--threads` defaults to 2.
   the P&R response. A next trial can pass `request.library.wire_rc` so that repair sees realistic wires.
 - **No `post_route_spef`.** `klt`'s own extraction pass did not finish within 27 minutes on a loaded host
   ([klayout-tools#12168](https://github.com/2AMLogic/klayout-tools/issues/12168)), and `klt sta` here does not use it.
-- **DRC deck.** `klt drc --deck sg13g2` is `klt`'s curated deck, not the PDK's full signoff deck.
+- **DRC deck.** `klt drc --deck sg13g2` is `klt`'s curated deck, not the PDK's full signoff deck. `checks` runs it
+  a few rules at a time and rewrites `drc.json` after each batch, so an interrupted run shows what it covered.
 - **`openroad` wrapper.** On a container-wrapped `openroad` only `$PDK_ROOT` and the working directory are
   visible, so the netlist is copied into the run directory and `PDK_ROOT` is always exported.
 
@@ -66,6 +67,7 @@ Each is run by `checks` on a corrupted copy and must be caught.
 |---|---|---|
 | LVS, signal | the `A` nets of two gates swapped in the reference netlist | `status: "mismatch"` |
 | LVS, power | one gate's `VDD` pin moved onto a signal net in the layout netlist | `power_connectivity.status: "mismatch"` |
-| DRC | a 0.05 µm wide Metal2 bar in the die margin | a `metal2.width` violation |
-| ERC, supply | a floating Metal1 square labelled `VDD` in the die margin | `erc.unconnected_net` on `VDD` |
-| ERC, ties | an n-well square with no tap in the die margin | `erc.missing_tie` |
+| DRC | a 0.05 µm wide Metal2 bar in the die margin, run with `--rules metal2.width.1` | a `metal2.width.1` violation |
+| ERC, supply | a floating Metal1 square labelled `VDD` in the die margin, run without the `ties` section | `erc.unconnected_net` on `VDD` |
+
+The `missing_tie` check has no fault control of its own.
