@@ -10,8 +10,20 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #51**: Standalone CVE2 place-and-route trial at 20 ns (DRC incomplete)
+
 ### 2026-12-29
 
+- **PR #47**: Buffer the reset fan-out and re-time the SoC logic before placement
+- **PR #45**: fix: accept the area study's open inputs by name with evidence; record with klt 0.10.15
+- **PR #42**: flow(power-smoke): rerun the SRAM power-grid trial with klt 0.10.14
+- **PR #44**: Estimate pre-route logic timing at 20 ns across the three SG13G2 corners
+- **Issue #46** (closed): Buffer the reset fan-out and re-time the SoC logic before placement
+- **Issue #43** (closed): Area harness fails 'the structural report is clean' with newer klt on an unchanged netlist
+- **Issue #38** (closed): Rerun the SRAM power-grid trial with klt 0.10.14 and its macro supply-pin connection
+- **Issue #37** (closed): Estimate pre-route logic timing at 20 ns across the three SG13G2 corners
 - **PR #40**: Import the SoC RTL, firmware and benches and boot them with behavioural SRAM
 - **Issue #36** (closed): Import the SoC RTL, firmware and benches and boot them with behavioural SRAM (first split of #3)
 
