@@ -415,12 +415,6 @@ def check(fp):
     return checks
 
 
-def largest_under(bound_um2, params_for, macro_w, macro_h, grid, at_most=32):
-    """The floorplan with the most banks whose core stays under `bound_um2` (zero banks when none does)."""
-    plans = (build(params_for(n), macro_w, macro_h, grid) for n in range(at_most + 1))
-    return largest_fitting(plans, bound_um2)
-
-
 def largest_fitting(plans, bound_um2):
     """Select from plans in increasing bank count, starting with the zero-bank fallback."""
     plans = iter(plans)
