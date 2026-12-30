@@ -20,10 +20,23 @@
     "XInterface": 0
   },
   "tools": {
-    "klt": "klt 0.10.16.dev562+g112e1aafc092",
+    "klt": "mixed: see klt_by_artifact and the record's Limits",
     "openroad": "26Q3-1510-g6cb3f2b704",
     "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
-    "sv2v": "sv2v v0.0.13"
+    "sv2v": "sv2v v0.0.13",
+    "klt_by_artifact": {
+      "drc-fault": "0.10.16.dev454+g230a4c88fe52",
+      "drc": "0.10.16.dev562+g112e1aafc092",
+      "erc-fault-island": "0.10.16.dev562+g112e1aafc092",
+      "erc": "0.10.16.dev454+g230a4c88fe52",
+      "extract": "0.10.16.dev454+g230a4c88fe52",
+      "lvs-fault-power": "0.10.16.dev454+g230a4c88fe52",
+      "lvs-fault-signal": "0.10.16.dev454+g230a4c88fe52",
+      "lvs": "0.10.16.dev454+g230a4c88fe52",
+      "place-and-route": "0.10.16.dev454+g230a4c88fe52",
+      "sta-response": "0.10.16.dev454+g230a4c88fe52",
+      "synthesize": "0.10.16.dev454+g230a4c88fe52"
+    }
   },
   "sha256": {
     "netlist_synthesized": "a6b71dd43def3f0af6b2d7e1fc26ea52e3813b501464fc021b1ce8b6509b21b1",

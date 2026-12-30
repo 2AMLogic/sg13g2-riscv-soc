@@ -1,5 +1,6 @@
 import unittest
 
+import cve2par
 import netlist
 
 GOOD = r"""
@@ -75,6 +76,27 @@ class Def(unittest.TestCase):
         self.assertEqual(out["die_um"], [0, 0, 30, 30])
         self.assertEqual(out["core_um"], [10, 10, 19.6, 17.56])
         self.assertEqual(out["components"], {"sg13g2_inv_1": 1, "sg13g2_fill_1": 1})
+
+
+class ToolVersions(unittest.TestCase):
+    def responses(self, drc="a", batch="a", sta="or1"):
+        return {
+            "drc": {"provenance": {"klt_version": "a"}, "batches": [{"klt_version": batch}]},
+            "drc-fault": {"provenance": {"klt_version": drc}},
+            "sta-response": {"provenance": {"klt_version": "a"}, "engine": "openroad", "engine_version": sta},
+            "synthesize": {"provenance": {"klt_version": "a"}, "engine": "yosys", "engine_version": "y"},
+            "faults": {},
+        }
+
+    def test_one_build_is_recorded_per_artifact(self):
+        out = cve2par.tool_versions(self.responses(), "s", "or1")
+        self.assertEqual((out["klt"], out["openroad"], out["yosys"], out["sv2v"]), ("a", "or1", "y", "s"))
+        self.assertEqual(out["klt_by_artifact"]["drc-fault"], "a")
+
+    def test_mixed_builds_are_refused(self):
+        for change in ({"drc": "b"}, {"batch": "b"}, {"batch": None}, {"sta": "or2"}):
+            with self.subTest(change), self.assertRaises(SystemExit):
+                cve2par.tool_versions(self.responses(**change), "s", "or1")
 
 
 if __name__ == "__main__":

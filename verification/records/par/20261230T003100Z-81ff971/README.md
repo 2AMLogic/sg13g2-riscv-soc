@@ -36,7 +36,8 @@ The area study's figure for `u_core` inside `soc_top` is 20,497 cells and 318,41
 
 20 ns, clock propagated through the built tree, parasitics extracted from the routed database (OpenRCX,
 one nominal interconnect corner for all three Liberty corners). All 21,362 nets of the SPEF are in the design
-and annotation is complete. There are 0 unconstrained endpoints, 0 unclocked registers and 0 inputs without
+and annotation is complete by `klt sta`'s measure, which exempts 1,012 design nets from needing parasitics
+(`spef_annotation.design_nets_exempt`). There are 0 unconstrained endpoints, 0 unclocked registers and 0 inputs without
 an arrival. There are no false or multicycle paths. I/O: 4 ns input delay, 4 ns output delay,
 `sg13g2_buf_1` driver, 0.02 pF load. Source: [`sta-response.json`](sta-response.json),
 [`pulse-width.json`](pulse-width.json).
@@ -85,6 +86,7 @@ Clock-gating setup and hold checks are met at all three corners.
 
 Results: [`lvs.json`](lvs.json), [`erc.json`](erc.json), [`drc.json`](drc.json) and the `*-fault*.json` files;
 [`faults.json`](faults.json) says what each fault changed. `drc.json` lists the rules run and not run.
+**Neither the DRC nor the ERC control ran under the same `klt` build as its check** (see Limits).
 The ERC control ran without the `ties` section, and the `missing_tie` check has no control of its own.
 `erc.supply_short` was inapplicable (the request names no `--deck`).
 
@@ -101,3 +103,13 @@ The ERC control ran without the `ties` section, and the `missing_tie` check has 
   request no longer asks for it and `place-and-route.json` is the `--resume` response over the same stages.
   The routed DEF, netlist, GDS and database hashed identically before and after the resume.
 - The DRC fault control ran only the targeted rule.
+- **The artifacts come from two `klt` builds**, because `klt` was upgraded on the host partway through.
+  `provenance.json` lists the build of each (`klt_by_artifact`).
+  `0.10.16.dev454+g230a4c88fe52`: synthesis, P&R, STA, extraction, the three LVS runs, `erc.json`, `drc-fault.json`.
+  `0.10.16.dev562+g112e1aafc092`: `drc.json`, `erc-fault-island.json`. `drc.json` kept the build of its last batch
+  only, so the builds of its earlier batches are not recorded.
+- **So the DRC and ERC controls do not show that the build behind the clean verdict catches the fault.**
+  `drc.json` and `drc-fault.json` report the same deck hash and KLayout 0.30.14; `erc.json` and
+  `erc-fault-island.json` report KLayout 0.30.14. That narrows the gap but does not close it. The controls were not
+  re-run: the routed layout was not kept. A next record needs each control and its check under one build, which
+  `cve2par.py record` now requires.

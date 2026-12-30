@@ -20,6 +20,8 @@ python3 cve2par.py checks       # klt extract/lvs/drc/erc and their fault contro
 python3 cve2par.py record       # append a record from flow/build/cve2-par/
 ```
 
+`record` takes tool builds from the artifacts and refuses a run that mixes two builds of one tool.
+
 Work files go to `flow/build/cve2-par/` (git-ignored). `prepare` deletes that directory first.
 The P&R runs on this host (`--backend local`); `--threads` defaults to 2.
 

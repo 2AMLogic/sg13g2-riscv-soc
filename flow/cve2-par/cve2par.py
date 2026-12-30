@@ -115,6 +115,8 @@ def prepare():
     core = os.path.join(REPO, "build", "cve2", "upstream")
     verilog = os.path.join(SYNTH, "cve2_top.v")
     synth.convert(core, synth.sv2v_command(files, verilog))
+    with open(os.path.join(SYNTH, "sv2v.version"), "w") as fh:
+        fh.write(first_line(["sv2v", "--version"]) + "\n")
     request = synth.request([verilog], TOP, SYNTH, PARAMETERS, {}, [], [], synth.LATCH_MAP)
     request["constraints"] = {"clock_period_ns": 20.0}
     write_json(os.path.join(SYNTH, "request.json"), request)
@@ -160,6 +162,8 @@ def rcx():
 
 def sta():
     rcx()
+    with open(os.path.join(RUN, "openroad.version"), "w") as fh:
+        fh.write(first_line(["openroad", "-version"]) + "\n")
     shutil.copy(os.path.join(REQUESTS, "sta.json"), os.path.join(RUN, "sta.json"))
     klt(["sta", "sta.json", "--pdk", PDK], out="sta-response.json", log="sta.log")
     trace = netlist.Netlist(read(os.path.join(PNR, f"{TOP}.v"))).clock_domains(CLOCK)
@@ -211,8 +215,11 @@ def lvs(name, layout_spice, reference):
 
 def inject(name, gds):
     """Copy `gds` with the fault geometry of `FAULTS[name]`, using klt's own Python for its `klayout`."""
-    with open(shutil.which("klt")) as fh:
-        python = fh.readline()[2:].strip()
+    with open(shutil.which("klt"), "rb") as fh:
+        shebang = fh.readline()
+    if not shebang.startswith(b"#!"):
+        raise SystemExit("`klt` is not a Python script; cannot find the interpreter that has `klayout`")
+    python = shebang[2:].decode().strip()
     out = os.path.join(RUN, f"{name}.gds")
     subprocess.run([python, "-I", os.path.join(HERE, "inject.py"), gds, out, TOP, json.dumps(FAULTS[name])],
                    check=True)
@@ -239,7 +246,9 @@ def drc_batched(name, gds, size=5):
     """
     listing, _ = klt(["drc", "--deck", "sg13g2", "--list-rules"])
     rules = [r["id"] if isinstance(r, dict) else r for r in listing["rules"]]
-    rules.sort(key=lambda r: next(i for i, prefix in enumerate(DRC_ORDER) if r.startswith(prefix)))
+    # A rule the order does not name runs last.
+    rules.sort(key=lambda r: next((i for i, prefix in enumerate(DRC_ORDER) if r.startswith(prefix)),
+                                  len(DRC_ORDER)))
     total = {"deck": "sg13g2", "rules_in_deck": len(rules), "rules_run": [], "rules_not_run": rules,
              "violation_count": 0, "rule_counts": {}, "batches": []}
     for i in range(0, len(rules), size):
@@ -250,6 +259,7 @@ def drc_batched(name, gds, size=5):
         total["violation_count"] += response["violation_count"]
         total["rule_counts"].update(response.get("rule_counts") or {})
         total["batches"].append({"rules": batch, "status": response["status"],
+                                 "klt_version": (response.get("provenance") or {}).get("klt_version"),
                                  "violation_count": response["violation_count"]})
         total["provenance"] = response.get("provenance")
         write_json(os.path.join(RUN, f"{name}.json"), total)
@@ -312,13 +322,33 @@ def checks():
 
 # --- record -----------------------------------------------------------------
 
-def tool_versions():
-    def first(command):
-        done = subprocess.run(command, capture_output=True, text=True, env=env())
-        return (done.stdout or done.stderr).strip().split("\n")[0]
+def first_line(command):
+    done = subprocess.run(command, capture_output=True, text=True, env=env())
+    return (done.stdout or done.stderr).strip().split("\n")[0]
 
-    return {"klt": first(["klt", "--version"]), "openroad": first(["openroad", "-version"]),
-            "yosys": first(["yosys", "-V"]), "sv2v": first(["sv2v", "--version"])}
+
+def tool_versions(responses, sv2v, openroad):
+    """Tool builds as the artifacts report them, not as installed at record time.
+
+    `sv2v` and `openroad` were noted when `prepare` and `sta` ran them. Raises if one tool has two builds.
+    """
+    klt_builds, engines = {}, {"openroad": {"rcx-and-pulse-width": openroad}, "yosys": {}}
+    for name, data in sorted(responses.items()):
+        build = (data.get("provenance") or {}).get("klt_version")
+        if build:
+            klt_builds[name] = build
+        for i, batch in enumerate(data.get("batches", [])):
+            klt_builds[f"{name}/batch{i}"] = batch.get("klt_version")
+        if data.get("engine") in engines:
+            engines[data["engine"]][name] = data.get("engine_version")
+    out = {"sv2v": sv2v}
+    for tool, builds in {"klt": klt_builds, **engines}.items():
+        distinct = set(builds.values())
+        if len(distinct) != 1 or None in distinct:
+            raise SystemExit(f"{tool} builds differ or are missing; re-run under one build: {builds}")
+        out[tool] = distinct.pop()
+    out["klt_by_artifact"] = klt_builds
+    return out
 
 
 def physical(par_response):
@@ -353,6 +383,8 @@ def record(record_id):
              "lvs-fault-power", "drc", "drc-fault", "erc", "erc-fault-island", "faults"]
     responses = {n: json.loads(read(os.path.join(RUN, f"{n}.json"))) for n in names}
     responses["synthesize"] = json.loads(read(os.path.join(SYNTH, "response.json")))
+    tools = tool_versions(responses, read(os.path.join(SYNTH, "sv2v.version")).strip(),
+                          read(os.path.join(RUN, "openroad.version")).strip())
     os.makedirs(out)
     for name, data in responses.items():
         with open(os.path.join(out, f"{name}.json"), "w") as fh:
@@ -376,7 +408,7 @@ def record(record_id):
         "core": pins["repositories"]["core"],
         "pdk": pins["repositories"]["pdk"],
         "parameters": PARAMETERS,
-        "tools": tool_versions(),
+        "tools": tools,
         "sha256": inputs,
         "physical": physical(responses["place-and-route"]),
     })
