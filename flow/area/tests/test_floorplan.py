@@ -274,15 +274,13 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(areas, [2576.0, 2958.0, 3339.0, 3705.0, 4080.0, 4453.0, 4818.0])
 
     def test_largest_bank_count_under_a_bound(self):
-        three = self.build(3)
-        self.assertEqual((three.cols, three.rows), (3, 1))
-        found = floorplan.largest_under(3800.0, self.params, TINY["macro_w"], TINY["macro_h"], GRID)
+        plans = [self.build(banks) for banks in range(10)]
+        found = floorplan.largest_fitting(plans, 3800.0)
         self.assertEqual(found.banks, 3)
+        self.assertEqual((found.cols, found.rows), (3, 1))
         self.assertEqual(found.core_um2, 3705.0)
-        self.assertEqual(floorplan.largest_under(2900.0, self.params, TINY["macro_w"], TINY["macro_h"], GRID).banks, 0)
-        self.assertEqual(
-            floorplan.largest_under(1e9, self.params, TINY["macro_w"], TINY["macro_h"], GRID, at_most=9).banks, 9
-        )
+        self.assertEqual(floorplan.largest_fitting(plans, 2900.0).banks, 0)
+        self.assertEqual(floorplan.largest_fitting(plans, 1e9).banks, 9)
 
 
 if __name__ == "__main__":
