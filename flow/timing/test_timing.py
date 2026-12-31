@@ -73,7 +73,7 @@ def stage(pin, incr, path, fanout):
 
 class Netlist(unittest.TestCase):
     def test_only_the_parameter_override_is_removed(self):
-        stripped, removed = timing.strip_parameters(NETLIST)
+        stripped, removed = reset_buffer.strip_parameters(NETLIST)
         self.assertEqual(removed, 1)
         override = " #(\n    .AW(32'sd2),\n    .USE_PORT1(1'h0)\n  )"
         self.assertEqual(stripped, NETLIST.replace(override, ""))

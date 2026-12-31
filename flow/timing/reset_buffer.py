@@ -22,6 +22,15 @@ class RepairError(Exception):
     pass
 
 
+def strip_parameters(text, cell=MEMORY):
+    """Remove the `#(...)` override from every `cell` instance; OpenSTA's Verilog reader rejects it.
+
+    Returns the new text and the number of overrides removed. Nothing else changes.
+    """
+    pattern = re.compile(r"^([ \t]*" + re.escape(cell) + r")[ \t]+#\(\n(?:[ \t]*\.\w+\([^\n]*\n)*?[ \t]*\)", re.M)
+    return pattern.subn(r"\1", text)
+
+
 def black_box_ports(blackbox, address_width, cell=MEMORY):
     """`(name, direction, width or None)` of the black box's ports, with `AW` at `address_width`."""
     out = []
@@ -272,10 +281,10 @@ def _netlist_json(run_dir, env, pdk_dir, netlist):
         return Netlist(json.load(fh))
 
 
-def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, env, strip):
+def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, env):
     """Write `buffered.v` in `run_dir` from the `synthesized` netlist; returns the two netlists and the facts.
 
-    `flat.v` is the synthesis netlist flattened by Yosys, without the `#(...)` overrides (`strip`).
+    `flat.v` is the synthesis netlist flattened by Yosys, without the SRAM `#(...)` overrides.
     """
     shutil.copy(synthesized, os.path.join(run_dir, "synth.v"))
     blackbox = black_box_at(_read(blackbox_path), parameters)
@@ -287,7 +296,7 @@ def buffer(run_dir, synthesized, blackbox_path, parameters, dont_use, pdk_dir, e
     script += ["write_verilog -noattr -simple-lhs flat.v"]
     _write(os.path.join(run_dir, "flat.ys"), "\n".join(script) + "\n")
     _tool(["yosys", "-q", "flat.ys"], run_dir, env)
-    text, removed = strip(_read(os.path.join(run_dir, "flat.v")))
+    text, removed = strip_parameters(_read(os.path.join(run_dir, "flat.v")))
     _write(os.path.join(run_dir, "flat.v"), text)
 
     before = _netlist_json(run_dir, env, pdk_dir, "flat.v")
