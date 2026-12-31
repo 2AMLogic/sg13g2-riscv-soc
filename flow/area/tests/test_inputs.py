@@ -1,11 +1,13 @@
 """Pinned inputs: loaded, resolved from a sibling checkout, a URL or the PDK install, and hash-checked."""
 
 import hashlib
+import json
 import os
 import subprocess
 import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from unittest import mock
 
 from harness import inputs
@@ -98,6 +100,48 @@ class ResolveTest(unittest.TestCase):
         self.assertEqual(seen, [f"https://raw.githubusercontent.com/example/origin/{self.commit}/rtl/a.sv"])
         self.assertEqual({r.role: r.via for r in resolved}["rtl"], "pinned URL")
 
+    def locked_core(self):
+        core = inputs.Repository("example/cve2", "c" * 40, file_list="soc:reuse.lock.json")
+        sources = {"rtl/z.sv": "module z; endmodule\n", "rtl/a.sv": "module a; endmodule\n"}
+        entries = [{"upstream": path, "sha256": digest(text)} for path, text in sources.items()]
+        lock = json.dumps({"imports": [{"from": core.url, "commit": core.commit, "files": entries}]})
+        _, commit, _ = sibling_repo(self.root, "soc-upstream", {"reuse.lock.json": lock})
+        lock_file = inputs.File("soc", "core-lock", "reuse.lock.json", digest(lock))
+        repositories = {"soc": inputs.Repository("example/soc-upstream", commit), "cpu": core}
+        return inputs.Pins(repositories, (lock_file,), SPEC), sources
+
+    def test_lock_expansion_preserves_file_identity_and_order(self):
+        pins, sources = self.locked_core()
+        base_url = f"https://raw.githubusercontent.com/example/cve2/{pins.commit('cpu')}"
+        downloads = {f"{base_url}/{path}": text.encode() for path, text in sources.items()}
+        with mock.patch.object(inputs, "download", side_effect=downloads.__getitem__):
+            lock, *core = inputs.resolve(pins, self.out, siblings_root=self.root)
+
+        self.assertEqual(lock.file, pins.files[0])
+        self.assertEqual(lock.via, "sibling:soc-upstream")
+        self.assertEqual(lock.local, os.path.join(self.out, "soc", "reuse.lock.json"))
+        self.assertEqual([r.path for r in core], list(sources))
+        for r in core:
+            content = sources[r.path]
+            self.assertEqual(r.file, inputs.File("cpu", "core", r.path, digest(content)))
+            self.assertEqual(r.commit, pins.commit("cpu"))
+            self.assertEqual(r.via, "pinned URL")
+            self.assertTrue(r.verified)
+            self.assertEqual(r.local, os.path.join(self.out, "cpu", r.path))
+            self.assertEqual(Path(r.local).read_bytes(), content.encode())
+
+    def test_final_lock_entry_digest_mismatch_leaves_destination_absent(self):
+        pins, sources = self.locked_core()
+        with mock.patch.object(inputs, "download", side_effect=[sources["rtl/z.sv"].encode(), b"damaged"]):
+            with self.assertRaises(inputs.InputsError) as caught:
+                inputs.resolve(pins, self.out, siblings_root=self.root)
+        self.assertEqual(
+            str(caught.exception),
+            f"example/cve2 {pins.commit('cpu')[:12]} rtl/a.sv: "
+            f"sha256 {digest('damaged')}, pinned {digest(sources['rtl/a.sv'])}",
+        )
+        self.assertFalse(os.path.exists(self.out))
+
     def test_a_hash_mismatch_fails_and_leaves_nothing_behind(self):
         pins = replace(self.pins, files=(inputs.File("origin", "rtl", "rtl/a.sv", "0" * 64), self.pins.files[1]))
         with self.assertRaises(inputs.InputsError) as caught:
@@ -128,8 +172,6 @@ class LoadTest(unittest.TestCase):
     def write(self, doc):
         path = os.path.join(tempfile.mkdtemp(), "pins.json")
         with open(path, "w") as fh:
-            import json
-
             json.dump(doc, fh)
         return path
 
