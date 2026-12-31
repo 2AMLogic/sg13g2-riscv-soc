@@ -16,7 +16,7 @@ import os
 import re
 import subprocess
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 RAW = "https://raw.githubusercontent.com"
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -164,15 +164,11 @@ def _from_sibling(siblings_root, repo, path):
     return shown.stdout if shown.returncode == 0 else None
 
 
-def _fetch(pins, repo, path, sha256, siblings_root, staged, target):
+def _fetch(repo, path, siblings_root):
     data = _from_sibling(siblings_root, repo, path) if siblings_root else None
-    url = f"{RAW}/{repo.url}/{repo.commit}/{path}"
-    via = f"sibling:{repo.name}" if data is not None else "pinned URL"
-    if data is None:
-        data = download(url)
-    _verify(data, sha256, f"{repo.url} {repo.commit[:12]} {path}")
-    staged[target] = data
-    return Resolved(File(repo.name, "", path, sha256), repo.commit, "", via)
+    if data is not None:
+        return data, f"sibling:{repo.name}"
+    return download(f"{RAW}/{repo.url}/{repo.commit}/{path}"), "pinned URL"
 
 
 def _verify(data, sha256, what):
@@ -185,9 +181,16 @@ def resolve(pins, out_dir, siblings_root=None, pdk_root=None):
     """Fetch every pinned file into `out_dir` and return how each arrived. All or nothing."""
     siblings_root = os.path.abspath(siblings_root) if siblings_root else None
     staged, resolved = {}, []
+
+    def stage(f, data, via):
+        repo = pins.repositories[f.repo]
+        _verify(data, f.sha256, f"{repo.url} {repo.commit[:12]} {f.path}")
+        target = os.path.join(out_dir, f.repo, f.path)
+        staged[target] = data
+        resolved.append(Resolved(f, repo.commit, target, via))
+
     for f in pins.files:
         repo = pins.repositories[f.repo]
-        target = os.path.join(out_dir, f.repo, f.path)
         if repo.variant:
             if not pdk_root:
                 raise InputsError(f"no PDK root: {f.path} is read from the {repo.variant} install; pass pdk_root")
@@ -197,12 +200,10 @@ def resolve(pins, out_dir, siblings_root=None, pdk_root=None):
                     data = fh.read()
             except OSError as e:
                 raise InputsError(f"cannot read {f.path} under the PDK root {pdk_root}: {e}") from None
-            _verify(data, f.sha256, f"{repo.url} {repo.commit[:12]} {f.path}")
-            staged[target] = data
-            resolved.append(Resolved(f, repo.commit, target, "PDK install"))
+            via = "PDK install"
         else:
-            got = _fetch(pins, repo, f.path, f.sha256, siblings_root, staged, target)
-            resolved.append(replace(got, file=f, local=target))
+            data, via = _fetch(repo, f.path, siblings_root)
+        stage(f, data, via)
 
     locks = [r for r in resolved if r.file.role == "core-lock"]
     core_key, core = next(((key, repo) for key, repo in pins.repositories.items() if repo.file_list), (None, None))
@@ -211,9 +212,8 @@ def resolve(pins, out_dir, siblings_root=None, pdk_root=None):
             raise InputsError(f"no file with role `core-lock` to read the {core.url} file list from")
         entries = core_files(staged[locks[0].local], core.url, core.commit)
         for path, sha256 in entries:
-            target = os.path.join(out_dir, core_key, path)
-            got = _fetch(pins, core, path, sha256, siblings_root, staged, target)
-            resolved.append(Resolved(File(core_key, "core", path, sha256), core.commit, target, got.via))
+            data, via = _fetch(core, path, siblings_root)
+            stage(File(core_key, "core", path, sha256), data, via)
 
     if os.path.exists(out_dir):
         raise InputsError(f"{out_dir} already exists; remove it first")
