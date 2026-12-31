@@ -10,6 +10,13 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #58**: Strip SRAM parameter overrides inside reset buffering
+- **PR #57**: Construct area input provenance once per verified file
+- **Issue #52** (closed): Remove the fixed SRAM override callback from reset buffering
+- **Issue #50** (closed): Construct area input provenance once when staging each file
+
 ### 2026-12-30
 
 - **PR #55**: Remove the test-only SRAM floorplan search wrapper
