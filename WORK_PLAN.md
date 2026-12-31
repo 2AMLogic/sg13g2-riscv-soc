@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T08:30:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T21:47:22Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -67,8 +67,7 @@ _None._
 - **#14**: Run RV32IMC architecture tests on the SG13G2 SoC simulation *(architect)* *(held)*
 - **#15**: Replay the boot regression on the mapped SG13G2 netlist *(architect)* *(held)*
 - **#49**: Drop the baseline crash-probe dependency from the power-grid comparison *(hermit)*
-- **#50**: Construct area input provenance once when staging each file *(hermit)*
-- **#52**: Remove the fixed SRAM override callback from reset buffering *(hermit)*
+- **#59**: Reuse the reset buffer SRAM port parser for timing pin counts *(hermit)*
 
 ## Epics
 
@@ -87,6 +86,6 @@ _None._
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 0 |
-| Architect / Hermit proposals | 5 |
+| Architect / Hermit proposals | 4 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
