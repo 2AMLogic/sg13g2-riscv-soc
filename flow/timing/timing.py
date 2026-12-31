@@ -58,15 +58,6 @@ def sha256_file(path):
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def strip_parameters(text, cell=MEMORY):
-    """Remove the `#(...)` override from every `cell` instance; OpenSTA's Verilog reader rejects it.
-
-    Returns the new text and the number of overrides removed. Nothing else changes.
-    """
-    pattern = re.compile(r"^([ \t]*" + re.escape(cell) + r")[ \t]+#\(\n(?:[ \t]*\.\w+\([^\n]*\n)*?[ \t]*\)", re.M)
-    return pattern.subn(r"\1", text)
-
-
 def memory_pins(text, blackbox, cell=MEMORY):
     """Per memory instance, the connected pin bits, from the netlist as synthesized (with its overrides).
 
@@ -668,7 +659,6 @@ def measure(record_id):
         response["cell_exclusions"]["effective"],
         pdk_dir,
         env,
-        strip_parameters,
     )
     removed = buffered["overrides_removed"]
     if len(instances) != 2 or removed != 2:
