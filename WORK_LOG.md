@@ -12,7 +12,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-30
 
+- **PR #55**: Remove the test-only SRAM floorplan search wrapper
+- **PR #54**: Full curated DRC and same-build checks for the standalone CVE2 trial
 - **PR #51**: Standalone CVE2 place-and-route trial at 20 ns (DRC incomplete)
+- **Issue #39** (closed): Remove the test-only largest_under wrapper from the SRAM floorplan harness
+- **Issue #48** (closed): Place and route the CVE2 core alone to learn its real timing and area
 
 ### 2026-12-29
 

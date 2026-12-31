@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T01:56:52Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T08:30:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,7 +25,6 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#3**: Pin SoC RTL and cocotb firmware boot suite from sky130-riscv-soc and wire sg13g2-sram macro wrapper *(held)*
-- **#48**: Place and route the CVE2 core alone to learn its real timing and area
 
 ## Ready
 
@@ -43,7 +42,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#48**: Place and route the CVE2 core alone to learn its real timing and area
+_None._
 
 ## PRs Awaiting Review
 
@@ -61,13 +60,12 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#48**: Place and route the CVE2 core alone to learn its real timing and area *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
 - **#14**: Run RV32IMC architecture tests on the SG13G2 SoC simulation *(architect)* *(held)*
 - **#15**: Replay the boot regression on the mapped SG13G2 netlist *(architect)* *(held)*
-- **#39**: Remove the test-only largest_under wrapper from the SRAM floorplan harness *(hermit)* *(held)*
 - **#49**: Drop the baseline crash-probe dependency from the power-grid comparison *(hermit)*
 - **#50**: Construct area input provenance once when staging each file *(hermit)*
 - **#52**: Remove the fixed SRAM override callback from reset buffering *(hermit)*
@@ -82,13 +80,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
-| Architect / Hermit proposals | 6 |
+| Curated | 0 |
+| Architect / Hermit proposals | 5 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
